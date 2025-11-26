@@ -1,0 +1,622 @@
+\documentclass[12pt]{beamer}
+
+% ==============================
+% Tema e impostazioni generali
+% ==============================
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{footline}[frame number]
+
+% Codifica e font
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+% Pacchetti utili
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+
+% --- Box in rosso uniformi ---
+\setbeamercolor{block title}{bg=red!75!black, fg=white}
+\setbeamercolor{block body}{bg=red!5, fg=black}
+\setbeamercolor{alertblock title}{bg=red!85!black, fg=white}
+\setbeamercolor{alertblock body}{bg=red!7, fg=black}
+\setbeamercolor{exampleblock title}{bg=red!75!black, fg=white}
+\setbeamercolor{exampleblock body}{bg=red!5, fg=black}
+
+% Tipografia titoli più grande
+\setbeamerfont{title}{size=\Huge}
+\setbeamerfont{frametitle}{size=\Large}
+\setbeamerfont{section title}{size=\Huge}
+\setbeamerfont{subsection title}{size=\large}
+
+% Pagina sezione ben visibile
+\setbeamertemplate{section page}{%
+  \begin{centering}
+    \vfill
+    {\usebeamerfont{section title}\color{red!70!black}\bfseries \insertsection}\par
+    \vspace{0.8em}
+    \rule{0.6\textwidth}{0.6pt}
+    \vfill
+  \end{centering}}
+\AtBeginSection{\begin{frame}[plain]\sectionpage\end{frame}}
+
+% Titolo
+\title[R \& Analisi Dati (Geologia I)]{R e Analisi Dati per la Geologia}
+\author{Marzio De Corato}
+\date{\today}
+
+% ============================================================
+\begin{document}
+
+% Titolo
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% Indice
+\begin{frame}{Outline}
+  \tableofcontents[hideallsubsections]
+\end{frame}
+
+% ============================================================
+\section{R}
+% ============================================================
+
+\begin{frame}{Cos'è R}
+\begin{block}{Definizione}
+R è un linguaggio e un ambiente open-source orientato al calcolo statistico e alla visualizzazione. Nasce negli anni Novanta come evoluzione del linguaggio S e oggi è supportato da una grande comunità e da migliaia di pacchetti. Non è solo “un programma che fa conti”, ma un laboratorio digitale in cui ogni passaggio è riproducibile.
+\end{block}
+\begin{exampleblock}{Implicazioni pratiche}
+\begin{itemize}
+  \item Gratuito, multi–piattaforma, adottabile in laboratorio e su portatili personali.
+  \item Flusso completo: import, pulizia, analisi, grafici e report riproducibili.
+  \item Ecosistema e documentazione ampi
+\end{itemize}
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{R nelle scienze della Terra}
+\begin{block}{Perché R e non Excel?}
+\begin{itemize}
+  \item \textbf{Dati}: integra campagna, laboratorio e serie storiche (tabellari, raster, vettoriali).
+  \item \textbf{Analisi riproducibili}: script versionati e tracciabilità di ogni scelta.
+  \item \textbf{Grafica e mappe}: figure coerenti, esportabili per articoli e relazioni.
+  \item \textbf{Automazione}: pipeline per rifare tutto quando arrivano nuovi dati.
+  \item \textbf{Interoperabilità}: dialoga con GIS, Python e database.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+\begin{frame}{Dove si colloca R}
+\begin{block}{Confronto ad alto livello}
+\begin{itemize}
+  \item Rispetto a fogli di calcolo: più controllo, meno errori nascosti, massima riproducibilità.
+  \item Rispetto a linguaggi generali: più vicino alla statistica, ricco di strumenti per l'analisi e la grafica.
+  \item Insieme ad altri strumenti: dialoga con GIS, database, markdown, LaTeX.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Peculiarità di R}
+% ============================================================
+
+\begin{frame}{Filosofia e strutture dati}
+\begin{block}{Caratteristiche chiave}
+Vettori (misure), fattori (categorie), data frame (tabelle miste) spingono a ragionare in termini statistici. La grafica è dichiarativa (si specifica cosa mostrare) e l’ecosistema copre tempo, spazio, modelli e report.
+\end{block}
+\begin{exampleblock}{Cosa significa per te}
+Dal file grezzo alla figura finale: ogni passaggio è in uno script riproducibile e condivisibile.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Progetto e riproducibilità}
+\begin{alertblock}{Consigli operativi}
+\begin{itemize}
+  \item Struttura cartelle: dati, script, output, figure.
+  \item Documenta assunzioni e salva versioni dei dati puliti.
+  \item Controlla unità di misura, codifiche e mancanti.
+\end{itemize}
+\end{alertblock}
+\begin{exampleblock}{Buone pratiche}
+Schema grafico coerente nel progetto; didascalie esplicite che chiariscono la domanda a cui risponde ogni figura.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Comunicazione e grafica}
+\begin{block}{Dalla domanda alla figura}
+Una figura efficace nasce da scelte dichiarate: variabili, gruppi, aggregazioni. Coerenza di etichette, scale e legende rende il progetto leggibile come un racconto unico.
+\end{block}
+\begin{exampleblock}{Impatto pratico}
+Figure riproducibili facilitano revisioni e varianti per esplorare ipotesi alternative.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Dati, metadati e versionamento}
+
+  \begin{block}{Metadati = \emph{dati sui dati}}
+  \begin{itemize}\itemsep2pt
+    \item \textbf{Chi/Cosa/Dove/Quando/Come/Perché} del dataset.
+    \item \textbf{Esempi}: unità di misura; strumento \& calibrazione;
+          coordinate (+EPSG/metodo); periodo di raccolta; criteri di selezione; QA/QC eseguiti.
+    \item \textbf{Dove scriverli}: README o foglio “metadati” accanto al file dati.
+  \end{itemize}
+  \end{block}
+
+\end{frame}
+
+% ============================================================
+\section{Cos'è un'analisi dati}
+% ============================================================
+
+\begin{frame}{Definizione e obiettivi}
+\begin{block}{Che cosa intendiamo}
+Percorso che trasforma osservazioni grezze in conoscenza utile per rispondere a domande scientifiche/tecniche. La domanda guida ogni scelta; l’equilibrio tra pulizia e conservazione dei segnali si trova documentando le decisioni.
+\end{block}
+\begin{exampleblock}{Fasi tipiche}
+Definizione domanda \(\to\) audit dati \(\to\) pulizia \(\to\) esplorazione \(\to\) modellazione quando serve \(\to\) sintesi con incertezze e limiti.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Esempi in geologia}
+\begin{block}{Domande possibili}
+\begin{itemize}
+  \item Granulometria vs profondità/contesto deposizionale.
+  \item Densità medie tra litologie/affioramenti: differenze e incertezza.
+  \item Indicatori climatici locali (T medie, indici di siccità, ritiro glaciale) e segni di global warming.
+  \item Distribuzione territoriale di campioni e pattern a scala di bacino.
+\end{itemize}
+\end{block}
+\begin{alertblock}{Esito atteso}
+Tabelle e figure che rispondono alla domanda iniziale; incertezze dichiarate.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Disegno di campionamento}
+\begin{block}{Perché conta}
+\begin{itemize}
+  \item Casuale semplice, stratificato, sistematico: pro e contro.
+  \item Copertura spaziale/temporale e risorse disponibili.
+  \item Evitare bias di selezione e di sopravvivenza dei dati.
+\end{itemize}
+\end{block}
+\begin{exampleblock}{Regola d'oro}
+Meglio pochi dati ben campionati che molti dati mal distribuiti.
+\end{exampleblock}
+\end{frame}
+
+% ============================================================
+\section{Panoramica delle possibilità}
+% ============================================================
+
+\begin{frame}{Analisi descrittiva}
+\begin{block}{A cosa serve}
+Valori tipici, variabilità, differenze tra gruppi, outlier. Statistiche di posizione/dispersione, istogrammi, boxplot e scatter guidano le scelte successive.
+\end{block}
+\begin{exampleblock}{Buone domande}
+La variabilità è coerente col fenomeno? Esistono differenze sistematiche? Cosa approfondire dopo?
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Inferenza di base}
+\begin{block}{Quantificare l'incertezza}
+Intervalli di confidenza e test per differenze di medie/proporzioni distinguono effetti reali da fluttuazioni casuali.
+\end{block}
+\begin{alertblock}{Accortezze}
+Significatività \(\neq\) rilevanza pratica; dimensione dell’effetto e contesto contano quanto (o più) del \(p\)-value.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Relazioni e previsioni semplici}
+\begin{block}{Correlazione e regressione}
+Misure di associazione e modelli lineari semplici descrivono come cambia una grandezza al variare di un’altra. Non provano causalità.
+\end{block}
+\begin{exampleblock}{Lettura critica}
+Un buon modello spiega una quota sensata della variabilità e ha residui senza pattern evidenti.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Serie climatiche e global warming}
+\begin{block}{Trend e segnali locali}
+Temperature, precipitazioni e indici di siccità sono un banco di prova: documentare trend, coerenza con segnali noti ed eterogeneità spaziale.
+\end{block}
+\begin{alertblock}{Cosa evitare}
+Finestre troppo brevi, discontinuità strumentali non considerate; sempre indicare cambi di stazione/strumento.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Dati spaziali basilari}
+\begin{block}{Mappe rapide e interpretazione}
+Punti lon/lat per riconoscere concentrazioni e vuoti. Per confronti quantitativi accurati servono proiezioni e GIS.
+\end{block}
+\begin{exampleblock}{Messaggi pratici}
+Quota, esposizione e distanza da sorgenti influenzano spesso le misure: inserire il contesto geografico.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Resampling, bootstrap, CV}
+\begin{block}{Perché utili}
+\begin{itemize}
+  \item Bootstrap: approssima l’incertezza quando la teoria è scomoda.
+  \item Cross–validation: stima onesta delle prestazioni predittive.
+  \item Robustezza: verifica stabilità delle conclusioni a piccole variazioni.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Nozioni di statistica di base}
+% ============================================================
+
+\begin{frame}{Tipi di variabili}
+\begin{block}{Classificazione utile}
+Quantitative (continue/discrete) e qualitative (nominali/ordinali). La scelta degli strumenti dipende dal tipo.
+\end{block}
+\begin{exampleblock}{Esempi geologici}
+Densità, diametri (quantitative); profondità/quote (continue); litologia (nominale); classe granulometrica (ordinata).
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Campione e popolazione}
+\begin{block}{Ambito dell'inferenza}
+Popolazione = insieme cui generalizzare; campione = porzione osservata. Criteri di selezione e copertura influenzano la solidità delle inferenze.
+\end{block}
+\begin{alertblock}{Rischi comuni}
+Campioni piccoli/sbilanciati portano a conclusioni fragili; dichiarare limiti e verificare sensibilità è parte del rigore.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Posizione e dispersione}
+\begin{block}{Centri di sintesi}
+Media (sensibile a outlier), mediana (robusta), moda (per discreti/categoriali).
+\end{block}
+\begin{block}{Variabilità}
+Deviazione standard/varianza; ampiezza/IQR come alternative robuste con asimmetria.
+\end{block}
+\end{frame}
+
+\begin{frame}{Forma e dati categoriali}
+\begin{block}{Forma della distribuzione}
+Simmetria/asimmetria, code, uni/multimodalità orientano strumenti successivi.
+\end{block}
+\begin{block}{Tabelle e proporzioni}
+Frequenze e contingenze; differenze nelle proporzioni come base per verifiche formali.
+\end{block}
+\end{frame}
+
+\begin{frame}{Relazioni quantitative}
+\begin{block}{Correlazione}
+Associazione lineare \(\in [-1,1]\); valori prossimi a 0 non escludono relazioni non lineari.
+\end{block}
+\begin{block}{Regressione lineare semplice}
+Risposta media: \(y_i = \beta_0 + \beta_1 x_i + \varepsilon_i\); \(R^2\) riassume la quota di variabilità spiegata.
+\end{block}
+\end{frame}
+
+\begin{frame}{Distribuzioni, stima e test}
+\begin{block}{Distribuzioni di riferimento}
+Normale per molte medie; Binomiale/Poisson per conteggi; modelli per proporzioni.
+\end{block}
+\begin{block}{Intervalli di confidenza e test}
+IC per comunicare incertezza; test partono da \(H_0\) e valutano l’evidenza contro di essa.
+\end{block}
+\end{frame}
+
+\begin{frame}{Effetti, potenza e campioni}
+\begin{block}{Oltre il p-value}
+Dimensione dell’effetto (es. differenza di medie, rapporto di proporzioni) e potenza guidano decisioni e disegno degli studi.
+\end{block}
+\begin{exampleblock}{Ordini di grandezza}
+Campioni più grandi \(\to\) IC più stretti e maggiore potenza; ma attenzione al costo e alla qualità.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Metodi robusti e non parametrici}
+\begin{block}{Perché considerarli}
+Quando ipotesi forti (normalità, omoscedasticità) sono dubbie: mediane, ranghi, test su ranghi offrono alternative semplici e spesso efficaci.
+\end{block}
+\end{frame}
+
+\begin{frame}{ANOVA a una via (concetti)}
+\begin{block}{Obiettivo}
+Confrontare medie di più gruppi con un unico test, scomponendo la variabilità in “tra gruppi” e “entro gruppi”.
+\end{block}
+\begin{exampleblock}{Messaggio}
+Se le differenze ci sono, l’ANOVA indica che almeno una media differisce; servono confronti post–hoc per capire quali.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Bias, confondenti, etica}
+\begin{block}{Cautela e contesto}
+Errori sistematici di campionamento e variabili non misurate alterano le conclusioni. Etica dei dati: consenso, anonimizzazione, uso responsabile e proporzionato allo scopo.
+\end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+\subsection{Formule essenziali}
+
+\begin{frame}{Statistiche descrittive — formule}
+\begin{block}{Definizioni}
+\[
+\bar x = \frac{1}{n}\sum_{i=1}^n x_i,\quad
+s^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar x)^2,\quad
+s = \sqrt{s^2},\quad
+IQR = Q_3 - Q_1.
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{Covarianza e correlazione}
+\begin{block}{Formule}
+\[
+\operatorname{Cov}(X,Y)=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),\quad
+r=\frac{\operatorname{Cov}(X,Y)}{s_x s_y}.
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{Regressione lineare semplice}
+\begin{block}{Modello}
+\[
+y_i = \beta_0 + \beta_1 x_i + \varepsilon_i,\quad
+\hat\beta_1 = \frac{\operatorname{Cov}(X,Y)}{\operatorname{Var}(X)},\quad
+R^2 = 1 - \frac{SS_{res}}{SS_{tot}}.
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{Intervalli di confidenza}
+\begin{block}{Media}
+Varianza nota (o \(n\) grande): \[
+\bar x \pm z_{\alpha/2}\, \frac{\sigma}{\sqrt{n}}.
+\]
+Varianza ignota: \[
+\bar x \pm t_{\alpha/2,\,n-1}\, \frac{s}{\sqrt{n}}.
+\]
+\end{block}
+\begin{block}{Proporzione}
+\[
+\hat p \pm z_{\alpha/2}\sqrt{ \frac{ \hat p(1-\hat p)}{n} }.
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{Test di ipotesi — statistiche}
+\begin{block}{Media (campione singolo)}
+\[
+t = \frac{ \bar x - \mu_0 }{ s/\sqrt{n} }.
+\]
+\end{block}
+\begin{block}{Differenza tra due medie (varianze uguali)}
+\[
+t = \frac{ (\bar x_1 - \bar x_2) - \Delta_0 }{ s_p \sqrt{ \frac{1}{n_1} + \frac{1}{n_2} } },\quad
+s_p^2 = \frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}.
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{ANOVA — idea in formula}
+\begin{block}{Scomposizione}
+\[
+SS_{tot} = SS_{tra} + SS_{entro},\quad F = \frac{MS_{tra}}{MS_{entro}}.
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{Campionamento e potenza — formule utili}
+\begin{block}{Ordini di grandezza}
+Per la media (stima grezza): \[
+n \approx \left( z_{\alpha/2}\, \frac{\sigma}{E} \right)^2,
+\]
+dove \(E\) è l'errore massimo tollerato.
+\end{block}
+\begin{block}{Cohen d (effetto)}
+\[
+d = \frac{\bar x_1 - \bar x_2}{s_p}.
+\]
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Import e gestione dati}
+% ============================================================
+
+\begin{frame}{Formati e importazione}
+\begin{block}{Cosa incontrerai}
+CSV/TSV, fogli elettronici, testo delimitato, file da strumenti, database, shapefile/GeoPackage per dati geografici. La scelta del formato influenza stabilità, metadati e riproducibilità.
+\end{block}
+\begin{exampleblock}{Messaggi pratici}
+Preferire formati aperti (CSV + dizionario variabili). Salvare sempre metadati minimi: unità, coordinate, periodo, strumenti, criteri di selezione.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Struttura dei dati}
+\begin{block}{Tidy data (concetto)}
+Ogni variabile in una colonna, ogni osservazione in una riga, ogni tabella rappresenta un'unità di analisi. Una buona struttura riduce errori e facilita ogni passo successivo.
+\end{block}
+\begin{alertblock}{Perché conta}
+Evita colonne miste, nomi ambigui, duplicati; facilita filtri, raggruppamenti e grafici coerenti in tutto il progetto.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Valori mancanti e outlier}
+\begin{block}{Gestione consapevole}
+\begin{itemize}
+  \item Mancanti: distinguere tra “non misurato” e “non applicabile”; documentare sostituzioni o esclusioni.
+  \item Outlier: controllare errori, poi interpretare (possono essere segnali reali).
+\end{itemize}
+\end{block}
+\begin{exampleblock}{Trasparenza}
+Annotare motivazioni e impatti delle scelte sui risultati; salvare versioni intermedie dei dati.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Unità, conversioni, coerenza}
+\begin{block}{Controlli di qualità}
+Uniformare unità e sistemi di riferimento; verificare intervalli plausibili; controllare coerenza temporale e geografica prima di analizzare.
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Visualizzazione dei dati}
+% ============================================================
+
+\begin{frame}{Principi di base}
+\begin{block}{Figure che aiutano a pensare}
+Domanda chiara, assi etichettati, scale adeguate, legende leggibili. Ridurre il rumore visivo, usare annotazioni minime ma precise.
+\end{block}
+\begin{exampleblock}{Scelte consapevoli}
+Istogrammi per forma, boxplot per confronto gruppi, scatter per relazioni; evitare 3D decorativo.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Scale e trasformazioni}
+\begin{block}{Perché trasformare}
+Ridurre asimmetrie, rendere confrontabili ordini di grandezza, mettere in evidenza differenze relative. Esempi: log per variabili positive, z–score per standardizzare.
+\end{block}
+\begin{exampleblock}{z–score (formula)}
+\[
+z_i = \frac{x_i - \bar x}{s}.
+\]
+\end{exampleblock}
+\end{frame}
+
+% ============================================================
+\section{Serie temporali climatiche — approfondimenti}
+% ============================================================
+
+\begin{frame}{Componenti di base}
+\begin{block}{Cosa osservare}
+Trend di lungo periodo, variabilità interannuale, possibili stagionalità (per variabili meteo), effetti di cambi di strumento/sito.
+\end{block}
+\begin{alertblock}{Attenzioni}
+Finestre di analisi sufficientemente lunghe; anomalie rispetto a un periodo di riferimento; note sulle discontinuità di misura.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Trend e smoothing}
+\begin{block}{Lettura robusta}
+Medie mobili e smoothing aiutano a distinguere il segnale dal rumore senza imporre modelli complessi; la scelta della finestra va motivata e indicata in legenda.
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Dati spaziali — approfondimenti}
+% ============================================================
+
+\begin{frame}{Contesto geografico}
+\begin{block}{Mappe preliminari}
+Punti lon/lat per esplorazione, attenzione a proiezioni quando si misurano distanze/superfici. A livello introduttivo: mappa come supporto interpretativo.
+\end{block}
+\begin{exampleblock}{Esempi}
+Distribuzione di stazioni, campioni o siti glaciali; relazione con quota ed esposizione.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Autocorrelazione spaziale (concetto)}
+\begin{block}{Perché interessa}
+Osservazioni vicine possono somigliarsi: ignorarlo porta a sovrastimare l'evidenza. A livello base, riconoscere il fenomeno e descriverlo qualitativamente.
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Approfondimenti di inferenza}
+% ============================================================
+
+\begin{frame}{Dimensione dell'effetto}
+\begin{block}{Oltre la significatività}
+Quantificare quanto è grande una differenza o un'associazione: utile per decisioni pratiche e confronti tra studi.
+\end{block}
+\begin{exampleblock}{Esempi}
+Differenza di medie in unità naturali; \(d\) di Cohen su scala standardizzata; rapporti di proporzioni.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Potenza e pianificazione}
+\begin{block}{Idee chiave}
+Più campioni \(\to\) IC più stretti e maggiore probabilità di individuare effetti reali; costi e qualità impongono compromessi. Pianificare prima riduce sprechi e ambiguità.
+\end{block}
+\end{frame}
+
+\begin{frame}{Confronti multipli (concetto)}
+\begin{block}{Rischio inflazionato}
+Più test \(\to\) più falsi positivi attesi. Correzioni semplici (es. Bonferroni: soglia \(\alpha/m\)) aiutano a contenere il rischio.
+\end{block}
+\end{frame}
+
+\begin{frame}{Dati categoriali: misure}
+\begin{block}{Odds ratio (idea e formula)}
+In una tabella 2x2, l'odds ratio riassume la forza dell'associazione:
+\[
+OR = \frac{a/b}{c/d} = \frac{ad}{bc}.
+\]
+Interpretazione sempre nel contesto del disegno e delle frequenze.
+\end{block}
+\end{frame}
+
+\begin{frame}{Introduzione bayesiana (una slide)}
+\begin{block}{Teorema di Bayes}
+\[
+P(H\mid D) = \frac{P(D\mid H)\,P(H)}{P(D)}.
+\]
+A livello introduttivo, pensare alla conoscenza come aggiornamento: le evidenze spostano la credenza iniziale \(P(H)\) verso \(P(H\mid D)\).
+\end{block}
+\end{frame}
+
+\begin{frame}{Bootstrap e incertezza}
+\begin{block}{Idea}
+Ri–campionare con rimpiazzo dal campione osservato per stimare variabilità di stime quando le formule sono difficili o i presupposti incerti.
+\end{block}
+\end{frame}
+
+\begin{frame}{Standardizzazione e confronti}
+\begin{block}{z–score}
+Per rendere confrontabili variabili su scale diverse:
+\[
+z_i = \frac{x_i - \bar x}{s}.
+\]
+Utile per grafici comparativi e per evitare che unità diverse guidino interpretazioni fuorvianti.
+\end{block}
+\end{frame}
+
+\begin{frame}{Check–list di progetto}
+\begin{block}{Prima di chiudere}
+Domanda chiara; dati con metadati; controlli su unità/mancanti/outlier; grafici leggibili; stime con incertezze; limiti esplicitati; script salvati e commentati.
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Chiusura}
+% ============================================================
+
+\begin{frame}{Cosa portarsi a casa}
+\begin{block}{Messaggi principali}
+R offre un linguaggio comune per passare dai dati alla conoscenza con rigore e trasparenza. Un’analisi ben fatta segue fasi chiare e documentate, usa strumenti proporzionati all’obiettivo e comunica incertezze e limiti.
+\end{block}
+\begin{exampleblock}{Prossimi passi}
+Applicare i concetti a piccoli dataset reali del corso, discutendo scelte, figure e limiti in modo riproducibile.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Riferimenti essenziali}
+\begin{thebibliography}{9}
+\bibitem{RBase} R Core Team (2025). \emph{R: A Language and Environment for Statistical Computing}. R Foundation.
+\bibitem{ISLR} James, G. et al. (2021). \emph{An Introduction to Statistical Learning} (2nd ed.). Springer.
+\bibitem{OpenIntro} Diez, D.M.; Barr, C.D.; Çetinkaya-Rundel, M. (2019). \emph{OpenIntro Statistics}.
+\end{thebibliography}
+\end{frame}
+
+\end{document}
+
+
+
+
+

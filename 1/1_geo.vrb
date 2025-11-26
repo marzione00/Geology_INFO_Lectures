@@ -1,0 +1,8 @@
+\frametitle{Script E — Conteggio mensile}
+\begin{lstlisting}
+sismi <- read.csv("catalogo_sismico.csv", header = TRUE)
+sismi$dt <- as.POSIXct(sismi$data_time)
+sismi$ym <- format(sismi$dt, "%Y-%m")
+conta <- as.data.frame(table(sismi$ym))
+plot(as.factor(conta$ym), conta$n, type = "h")
+\end{lstlisting}
