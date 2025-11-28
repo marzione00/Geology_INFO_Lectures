@@ -166,19 +166,17 @@ Definizione domanda \(\to\) audit dati \(\to\) pulizia \(\to\) esplorazione \(\t
 \end{exampleblock}
 \end{frame}
 
-\begin{frame}{Esempi in geologia}
-\begin{block}{Domande possibili}
+\begin{frame}{Esempi in geologia: focus Global Warming}
+\begin{block}{Domande semplici (clima che cambia)}
 \begin{itemize}
-  \item Granulometria vs profondità/contesto deposizionale.
-  \item Densità medie tra litologie/affioramenti: differenze e incertezza.
-  \item Indicatori climatici locali (T medie, indici di siccità, ritiro glaciale) e segni di global warming.
-  \item Distribuzione territoriale di campioni e pattern a scala di bacino.
+  \item \textbf{Temperature locali}: oggi è più caldo di 30--50 anni fa?
+  \item \textbf{Siccità/precipitazioni}: piove meno o in modo più irregolare?
+  \item \textbf{Ghiacciai}: il fronte glaciale si è ritirato? a che ritmo?
+  \item \textbf{Neve}: la \emph{snowline} sale? la stagione nevosa è più corta?
 \end{itemize}
 \end{block}
-\begin{alertblock}{Esito atteso}
-Tabelle e figure che rispondono alla domanda iniziale; incertezze dichiarate.
-\end{alertblock}
 \end{frame}
+
 
 \begin{frame}{Disegno di campionamento}
 \begin{block}{Perché conta}
@@ -206,23 +204,52 @@ La variabilità è coerente col fenomeno? Esistono differenze sistematiche? Cosa
 \end{exampleblock}
 \end{frame}
 
-\begin{frame}{Inferenza di base}
-\begin{block}{Quantificare l'incertezza}
-Intervalli di confidenza e test per differenze di medie/proporzioni distinguono effetti reali da fluttuazioni casuali.
+\begin{frame}{Inferenza di base (intuizione)}
+\begin{block}{L'idea}
+I dati oscillano per caso. L'inferenza serve a capire se ciò che vediamo è un segnale (effetto reale) o solo rumore.
 \end{block}
-\begin{alertblock}{Accortezze}
-Significatività \(\neq\) rilevanza pratica; dimensione dell’effetto e contesto contano quanto (o più) del \(p\)-value.
-\end{alertblock}
+
+\begin{block}{Intervallo di confidenza (senza formule)}
+È una forchetta plausibile per il valore vero. 
+Se rifacessimo lo studio molte volte, la forchetta catturerebbe spesso il valore reale.
+Più dati \(\Rightarrow\) forchetta più stretta.
+\end{block}
+
+\begin{block}{Test e \textit{p}-value (in parole)}
+Domanda: ``È troppo grande per essere soltanto fortuna?''  
+Un p piccolo dice che il risultato sarebbe raro se non ci fosse effetto. 
+Non dice quanto è grande l'effetto.
+\end{block}
+
+\end{frame}
+
+
+\begin{frame}{Relazioni e previsioni semplici}
+\begin{block}{Correlazione e regressione: l'idea}
+La correlazione descrive quanto due variabili si muovono insieme (direzione e forza dell'associazione). 
+La regressione lineare aggiunge una retta che riassume come, in media, una variabile cambia al variare dell'altra.
+\end{block}
+
+\begin{block}{Intuizione visiva}
+Punti in uno scatter plot: se formano una nuvola con tendenza verso l'alto, l'associazione è positiva; verso il basso, negativa; senza forma, debole o nulla.
+La retta di regressione è la sintesi più semplice di questa tendenza.
+\end{block}
+
 \end{frame}
 
 \begin{frame}{Relazioni e previsioni semplici}
-\begin{block}{Correlazione e regressione}
-Misure di associazione e modelli lineari semplici descrivono come cambia una grandezza al variare di un’altra. Non provano causalità.
+
+\begin{block}{Cosa ci dà la retta}
+Pendenza: quanto cambia y per un'unità di x (con unità di misura chiare).
+Intercetta: valore di y quando x = 0 (non sempre ha senso pratico).
+R\^2: quanta parte della variabilità di y è spiegata dalla retta.
 \end{block}
-\begin{exampleblock}{Lettura critica}
-Un buon modello spiega una quota sensata della variabilità e ha residui senza pattern evidenti.
-\end{exampleblock}
+
+\begin{alertblock}{Limite fondamentale}
+Correlazione e regressione descrivono associazioni, non provano causalità.
+\end{alertblock}
 \end{frame}
+
 
 \begin{frame}{Serie climatiche e global warming}
 \begin{block}{Trend e segnali locali}
@@ -233,197 +260,205 @@ Finestre troppo brevi, discontinuità strumentali non considerate; sempre indica
 \end{alertblock}
 \end{frame}
 
-\begin{frame}{Dati spaziali basilari}
-\begin{block}{Mappe rapide e interpretazione}
-Punti lon/lat per riconoscere concentrazioni e vuoti. Per confronti quantitativi accurati servono proiezioni e GIS.
-\end{block}
-\begin{exampleblock}{Messaggi pratici}
-Quota, esposizione e distanza da sorgenti influenzano spesso le misure: inserire il contesto geografico.
-\end{exampleblock}
-\end{frame}
 
-\begin{frame}{Resampling, bootstrap, CV}
-\begin{block}{Perché utili}
-\begin{itemize}
-  \item Bootstrap: approssima l’incertezza quando la teoria è scomoda.
-  \item Cross–validation: stima onesta delle prestazioni predittive.
-  \item Robustezza: verifica stabilità delle conclusioni a piccole variazioni.
-\end{itemize}
-\end{block}
-\end{frame}
 
 % ============================================================
 \section{Nozioni di statistica di base}
 % ============================================================
 
-\begin{frame}{Tipi di variabili}
+\begin{frame}{Tipi di variabili — esempi semplici (global warming)}
 \begin{block}{Classificazione utile}
 Quantitative (continue/discrete) e qualitative (nominali/ordinali). La scelta degli strumenti dipende dal tipo.
 \end{block}
-\begin{exampleblock}{Esempi geologici}
-Densità, diametri (quantitative); profondità/quote (continue); litologia (nominale); classe granulometrica (ordinata).
+
+\begin{exampleblock}{Esempi semplici}
+\begin{itemize}
+  \item Temperatura media annua (\(^\circ\)C) — \textbf{quantitativa continua}
+  \item Giorni con ondate di calore in un anno — \textbf{quantitativa discreta}
+  \item Presenza di neve a fine inverno (sì/no) — \textbf{qualitativa nominale}
+  \item Livello di allerta siccità (basso/medio/alto) — \textbf{qualitativa ordinale}
+  \item Altezza del livello del mare (cm) — \textbf{quantitativa continua}
+\end{itemize}
 \end{exampleblock}
 \end{frame}
 
+% Slide 1 — definizioni
 \begin{frame}{Campione e popolazione}
 \begin{block}{Ambito dell'inferenza}
-Popolazione = insieme cui generalizzare; campione = porzione osservata. Criteri di selezione e copertura influenzano la solidità delle inferenze.
+\textbf{Popolazione} = insieme cui voglio generalizzare.\\
+\textbf{Campione} = porzione osservata.\\
+I criteri di selezione e la copertura influenzano la solidità delle inferenze.
 \end{block}
-\begin{alertblock}{Rischi comuni}
-Campioni piccoli/sbilanciati portano a conclusioni fragili; dichiarare limiti e verificare sensibilità è parte del rigore.
+\end{frame}
+
+% Slide 2 — esempio 1
+\begin{frame}{Esempio — Ritiro dei ghiacciai alpini}
+\begin{exampleblock}{Impostazione}
+\textbf{Popolazione}: tutti i ghiacciai delle Alpi.\\
+\textbf{Campione}: 25 ghiacciai con serie fotografiche dal 1950.
+\end{exampleblock}
+\begin{block}{Nota}
+Se scelgo solo ghiacciai facilmente accessibili potrei sovrastimare/ sottostimare il ritiro.
+\end{block}
+\end{frame}
+
+% Slide 3 — esempio 2
+\begin{frame}{Esempio — Innalzamento del livello del mare}
+\begin{exampleblock}{Impostazione}
+\textbf{Popolazione}: tutte le località costiere del Mediterraneo.\\
+\textbf{Campione}: 12 mareografi attivi da $\geq$ 30 anni.
+\end{exampleblock}
+\begin{block}{Nota}
+Mareografi solo in grandi porti $\Rightarrow$ campione sbilanciato rispetto a coste basse/non urbanizzate.
+\end{block}
+\end{frame}
+
+% Slide 4 — esempio 3
+\begin{frame}{Esempio — Permafrost in alta quota}
+\begin{exampleblock}{Impostazione}
+\textbf{Popolazione}: versanti sopra 2500 m con permafrost.\\
+\textbf{Campione}: 8 fori di sondaggio con logger di temperatura.
+\end{exampleblock}
+\begin{block}{Nota}
+Serie troppo brevi (5 anni) rendono difficile separare trend da variabilità interannuale.
+\end{block}
+\end{frame}
+
+
+% Slide 6 — esempio 5
+\begin{frame}{Esempio — Eventi alluvionali nei depositi fluviali}
+\begin{exampleblock}{Impostazione}
+\textbf{Popolazione}: piane alluvionali del bacino del Po.\\
+\textbf{Campione}: 10 carote sedimentarie datate (ultimi 150 anni).
+\end{exampleblock}
+\begin{block}{Nota}
+Carote troppo vicine nello stesso canale $\Rightarrow$ pseudoreplicazione.
+\end{block}
+\end{frame}
+
+
+% --- POSIZIONE E DISPERSIONE (BASICS CON BLOCCHI) ---
+
+% Slide 1 — Posizione (concetti base)
+\begin{frame}{Posizione: come riassumere un insieme di numeri}
+\begin{block}{Centri di sintesi (base)}
+\textbf{Media}: media aritmetica dei valori.\\
+\textbf{Mediana}: valore centrale ordinando i dati (robusta a valori strani).\\
+\textbf{Moda}: valore/categoria più frequente.
+\end{block}
+\begin{alertblock}{Idea chiave}
+Se ci sono \emph{outlier} o misure dubbie, la \textbf{mediana} descrive meglio il “tipico”.
 \end{alertblock}
 \end{frame}
 
-\begin{frame}{Posizione e dispersione}
-\begin{block}{Centri di sintesi}
-Media (sensibile a outlier), mediana (robusta), moda (per discreti/categoriali).
-\end{block}
-\begin{block}{Variabilità}
-Deviazione standard/varianza; ampiezza/IQR come alternative robuste con asimmetria.
-\end{block}
-\end{frame}
-
-\begin{frame}{Forma e dati categoriali}
-\begin{block}{Forma della distribuzione}
-Simmetria/asimmetria, code, uni/multimodalità orientano strumenti successivi.
-\end{block}
-\begin{block}{Tabelle e proporzioni}
-Frequenze e contingenze; differenze nelle proporzioni come base per verifiche formali.
-\end{block}
-\end{frame}
-
-\begin{frame}{Relazioni quantitative}
-\begin{block}{Correlazione}
-Associazione lineare \(\in [-1,1]\); valori prossimi a 0 non escludono relazioni non lineari.
-\end{block}
-\begin{block}{Regressione lineare semplice}
-Risposta media: \(y_i = \beta_0 + \beta_1 x_i + \varepsilon_i\); \(R^2\) riassume la quota di variabilità spiegata.
-\end{block}
-\end{frame}
-
-\begin{frame}{Distribuzioni, stima e test}
-\begin{block}{Distribuzioni di riferimento}
-Normale per molte medie; Binomiale/Poisson per conteggi; modelli per proporzioni.
-\end{block}
-\begin{block}{Intervalli di confidenza e test}
-IC per comunicare incertezza; test partono da \(H_0\) e valutano l’evidenza contro di essa.
-\end{block}
-\end{frame}
-
-\begin{frame}{Effetti, potenza e campioni}
-\begin{block}{Oltre il p-value}
-Dimensione dell’effetto (es. differenza di medie, rapporto di proporzioni) e potenza guidano decisioni e disegno degli studi.
-\end{block}
-\begin{exampleblock}{Ordini di grandezza}
-Campioni più grandi \(\to\) IC più stretti e maggiore potenza; ma attenzione al costo e alla qualità.
+% Slide 2 — Posizione (esempi)
+\begin{frame}{Posizione — esempi semplici (global warming)}
+\begin{exampleblock}{Esempi geologici}
+\begin{itemize}
+  \item \textbf{Temperatura giornaliera} (stazione costiera): un giorno anomalo molto caldo sposta molto la \textbf{media}, poco la \textbf{mediana}.
+  \item \textbf{Quota fronte glaciale} (m): una misura errata altera la \textbf{media}; la \textbf{mediana} resta stabile.
+  \item \textbf{Tipo di sedimento} (sabbia/ghiaia/fango): la \textbf{moda} indica il tipo più comune prima/dopo una mareggiata.
+\end{itemize}
 \end{exampleblock}
 \end{frame}
 
-\begin{frame}{Metodi robusti e non parametrici}
-\begin{block}{Perché considerarli}
-Quando ipotesi forti (normalità, omoscedasticità) sono dubbie: mediane, ranghi, test su ranghi offrono alternative semplici e spesso efficaci.
+% Slide 3 — Dispersione (concetti base)
+\begin{frame}{Dispersione: quanto i dati sono sparsi}
+\begin{block}{Variabilità (base)}
+\textbf{Ampiezza} = massimo $-$ minimo (sensibile agli estremi).\\
+\textbf{Deviazione standard} : indica quanto i dati stanno vicini/lontani dal centro.\\
+\textbf{IQR} (interquartile range): “larghezza” della parte centrale, poco sensibile agli estremi.
 \end{block}
+\begin{alertblock}{Idea chiave}
+Con estremi presenti, l’\textbf{IQR} riassume meglio della sola ampiezza.
+\end{alertblock}
 \end{frame}
 
-\begin{frame}{ANOVA a una via (concetti)}
-\begin{block}{Obiettivo}
-Confrontare medie di più gruppi con un unico test, scomponendo la variabilità in “tra gruppi” e “entro gruppi”.
-\end{block}
-\begin{exampleblock}{Messaggio}
-Se le differenze ci sono, l’ANOVA indica che almeno una media differisce; servono confronti post–hoc per capire quali.
+% Slide 4 — Dispersione (esempi)
+\begin{frame}{Dispersione — (global warming)}
+\begin{exampleblock}{Esempi geologici}
+\begin{itemize}
+  \item \textbf{Livello del mare} (cm): le tempeste alzano i massimi; l’\textbf{IQR} descrive la variabilità “normale”.
+  \item \textbf{Spessore dello strato attivo del permafrost}: qualche valore anomalo gonfia l’ampiezza; l’\textbf{IQR} resta stabile.
+  \item \textbf{Ritiro glaciale annuo} (m/anno): \textbf{SD} grande $\Rightarrow$ andamento irregolare di anno in anno.
+\end{itemize}
 \end{exampleblock}
 \end{frame}
 
-\begin{frame}{Bias, confondenti, etica}
-\begin{block}{Cautela e contesto}
-Errori sistematici di campionamento e variabili non misurate alterano le conclusioni. Etica dei dati: consenso, anonimizzazione, uso responsabile e proporzionato allo scopo.
-\end{block}
+
+\begin{frame}{Pioggia giornaliera — Roma/Ciampino 2024}
+\centering
+\includegraphics[width=0.6\textwidth]{Codes/plot_median_media.pdf}
 \end{frame}
 
-% ------------------------------------------------------------
-\subsection{Formule essenziali}
 
-\begin{frame}{Statistiche descrittive — formule}
-\begin{block}{Definizioni}
-\[
-\bar x = \frac{1}{n}\sum_{i=1}^n x_i,\quad
-s^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar x)^2,\quad
-s = \sqrt{s^2},\quad
-IQR = Q_3 - Q_1.
-\]
+% --- RELAZIONI QUANTITATIVE (BASICS CON BLOCCHI) ---
+
+% Slide 5 — Correlazione (concetti base)
+\begin{frame}{Relazioni quantitative — Correlazione (base)}
+\begin{block}{Concetto}
+\textbf{Positiva}: quando una grandezza aumenta, anche l’altra tende ad aumentare.\\
+\textbf{Negativa}: quando una aumenta, l’altra tende a diminuire.\\
+\textbf{Vicino a zero}: non si vede una relazione chiara.
 \end{block}
+\begin{alertblock}{Attenzione}
+\textbf{Correlazione $\neq$ causalità}. 
+\end{alertblock}
 \end{frame}
 
-\begin{frame}{Covarianza e correlazione}
-\begin{block}{Formule}
-\[
-\operatorname{Cov}(X,Y)=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),\quad
-r=\frac{\operatorname{Cov}(X,Y)}{s_x s_y}.
-\]
-\end{block}
+% Se hai salvato in fig/, attiva questa riga:
+\graphicspath{{fig/}}
+
+\begin{frame}{Relazioni quantitative — Esempi di correlazione}
+\centering
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Codes/fig/cor_pos_2024.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Codes/fig/cor_neg_2024.pdf}
+\end{minipage}
 \end{frame}
 
-\begin{frame}{Regressione lineare semplice}
-\begin{block}{Modello}
-\[
-y_i = \beta_0 + \beta_1 x_i + \varepsilon_i,\quad
-\hat\beta_1 = \frac{\operatorname{Cov}(X,Y)}{\operatorname{Var}(X)},\quad
-R^2 = 1 - \frac{SS_{res}}{SS_{tot}}.
-\]
+
+% Slide 7 — Regressione (concetti base)
+\begin{frame}{Relazioni quantitative — Regressione (base)}
+\begin{block}{Idea}
+Usiamo una \textbf{linea di tendenza} per descrivere come $y$ cambia quando $x$ aumenta.\\
+La \textbf{pendenza} dice di quanto, in media, cambia $y$ se $x$ cresce di 1 (con le sue unità).
 \end{block}
+\begin{alertblock}{Uso pratico}
+Serve per \textbf{previsioni semplici} vicino ai dati osservati. Evitare di \textbf{extrapolare} troppo oltre.
+\end{alertblock}
 \end{frame}
 
-\begin{frame}{Intervalli di confidenza}
-\begin{block}{Media}
-Varianza nota (o \(n\) grande): \[
-\bar x \pm z_{\alpha/2}\, \frac{\sigma}{\sqrt{n}}.
-\]
-Varianza ignota: \[
-\bar x \pm t_{\alpha/2,\,n-1}\, \frac{s}{\sqrt{n}}.
-\]
-\end{block}
-\begin{block}{Proporzione}
-\[
-\hat p \pm z_{\alpha/2}\sqrt{ \frac{ \hat p(1-\hat p)}{n} }.
-\]
-\end{block}
+% Slide 8 — Regressione (esempi)
+\begin{frame}{Regressione — esempi semplici (global warming)}
+\begin{exampleblock}{Esempi geologici}
+\begin{itemize}
+  \item \textbf{Ritiro glaciale} (m/anno) in funzione dell’\textbf{anomalia di temperatura estiva} ($^\circ$C): la pendenza dice quanti m/anno in più per ogni $^\circ$C.
+  \item \textbf{Erosione di scogliera} (m) in funzione del \textbf{numero di tempeste forti}: se i punti stanno vicini alla linea, la relazione è affidabile.
+\end{itemize}
+\end{exampleblock}
+\begin{alertblock}{Occhio a…}
+\textbf{Pochi dati} o \textbf{un valore estremo} possono cambiare molto la linea: controllare sempre lo scatterplot.
+\end{alertblock}
 \end{frame}
 
-\begin{frame}{Test di ipotesi — statistiche}
-\begin{block}{Media (campione singolo)}
-\[
-t = \frac{ \bar x - \mu_0 }{ s/\sqrt{n} }.
-\]
-\end{block}
-\begin{block}{Differenza tra due medie (varianze uguali)}
-\[
-t = \frac{ (\bar x_1 - \bar x_2) - \Delta_0 }{ s_p \sqrt{ \frac{1}{n_1} + \frac{1}{n_2} } },\quad
-s_p^2 = \frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}.
-\]
-\end{block}
+
+
+
+
+\begin{frame}{Relazioni quantitative — Regressione (base)}
+\centering
+\includegraphics[width=\textwidth]{Codes/fig/regressione_tmax_tmin_2024.pdf}
 \end{frame}
 
-\begin{frame}{ANOVA — idea in formula}
-\begin{block}{Scomposizione}
-\[
-SS_{tot} = SS_{tra} + SS_{entro},\quad F = \frac{MS_{tra}}{MS_{entro}}.
-\]
-\end{block}
-\end{frame}
 
-\begin{frame}{Campionamento e potenza — formule utili}
-\begin{block}{Ordini di grandezza}
-Per la media (stima grezza): \[
-n \approx \left( z_{\alpha/2}\, \frac{\sigma}{E} \right)^2,
-\]
-dove \(E\) è l'errore massimo tollerato.
-\end{block}
-\begin{block}{Cohen d (effetto)}
-\[
-d = \frac{\bar x_1 - \bar x_2}{s_p}.
-\]
-\end{block}
-\end{frame}
+
+
+
 
 % ============================================================
 \section{Import e gestione dati}
@@ -489,115 +524,189 @@ z_i = \frac{x_i - \bar x}{s}.
 \end{exampleblock}
 \end{frame}
 
+
+% (opzionale) se i PDF sono in fig/
+\graphicspath{{fig/}}
+
+% --- Slide 1: Pioggia — grezza vs log1p ---
+\begin{frame}{Scale e trasformazioni — Pioggia (confronto)}
+\centering
+\begin{minipage}{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Codes/fig/hist_pioggia_2024.pdf}\\[2pt]
+  {\scriptsize Distribuzione grezza (mm/giorno)}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Codes/fig/hist_pioggia_log1p_2024.pdf}\\[2pt]
+  {\scriptsize Trasformazione \(\log(1+x)\): asimmetria ridotta}
+\end{minipage}
+\end{frame}
+
+% --- Slide 2: Temperatura massima — originale vs z-score ---
+\begin{frame}{Scale e trasformazioni — Temperatura (confronto)}
+\centering
+\begin{minipage}{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Codes/fig/tmax_raw_2024.pdf}\\[2pt]
+  {\scriptsize Serie originale (°C)}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Codes/fig/zscore_tmax_2024.pdf}\\[2pt]
+  {\scriptsize Serie standardizzata (\(z\)-score)}
+\end{minipage}
+\end{frame}
+
+
 % ============================================================
-\section{Serie temporali climatiche — approfondimenti}
+\section{Serie temporali} 
 % ============================================================
 
-\begin{frame}{Componenti di base}
-\begin{block}{Cosa osservare}
-Trend di lungo periodo, variabilità interannuale, possibili stagionalità (per variabili meteo), effetti di cambi di strumento/sito.
+% --- Serie temporali: Componenti di base (1/3) ---
+\begin{frame}{Componenti di base — Cosa osservare}
+\begin{block}{A colpo d’occhio}
+\begin{itemize}
+  \item \textbf{Trend di lungo periodo}: la linea “sale”, “scende” o è stabile?
+  \item \textbf{Variabilità interannuale}: anni molto sopra/sotto la media (eventi notevoli).
+  \item \textbf{Stagionalità} (meteo/clima): pattern che si ripetono ogni anno.
+  \item \textbf{Discontinuità di misura}: salti non spiegati dal fenomeno (cambio strumento/sito/algoritmo).
+\end{itemize}
 \end{block}
-\begin{alertblock}{Attenzioni}
-Finestre di analisi sufficientemente lunghe; anomalie rispetto a un periodo di riferimento; note sulle discontinuità di misura.
+\end{frame}
+
+% --- Serie temporali: Componenti di base (2/3) ---
+\begin{frame}{Componenti di base — Strumenti “minimi”}
+\begin{block}{Per capirla meglio}
+\begin{itemize}
+  \item \emph{Media di riferimento} (es. 1991–2020) per calcolare \textbf{anomalie}.
+  \item \emph{z–score} per confrontare variabili con unità diverse (in deviazioni standard).
+  \item \emph{Grafici doppi}: serie grezza + linea di riferimento (media/mediana).
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --- Serie temporali: Componenti di base (3/3) ---
+\begin{frame}{Componenti di base — Attenzioni pratiche}
+\begin{alertblock}{Linee guida}
+\begin{itemize}
+  \item \textbf{Finestra abbastanza lunga}: pochi anni possono ingannare sul trend.
+  \item \textbf{Annotare cambi noti}: data di relocation, sensore nuovo, manutenzione.
+  \item \textbf{Contesto fisico}: un “salto” reale ha cause (eventi estremi, eruzioni, siccità).
+\end{itemize}
 \end{alertblock}
 \end{frame}
 
-\begin{frame}{Trend e smoothing}
+% --- Trend e smoothing (1/4) ---
+\begin{frame}{Trend e smoothing — Perché usarli}
 \begin{block}{Lettura robusta}
-Medie mobili e smoothing aiutano a distinguere il segnale dal rumore senza imporre modelli complessi; la scelta della finestra va motivata e indicata in legenda.
+\begin{itemize}
+  \item Ridurre il \textbf{rumore} e rendere leggibile l’andamento di fondo.
+  \item Separare \textbf{trend} da \textbf{oscillazioni stagionali} o casuali.
+\end{itemize}
 \end{block}
 \end{frame}
+
+% --- Trend e smoothing (2/4) ---
+\begin{frame}{Trend e smoothing }
+\begin{block}{Opzioni comuni}
+\begin{itemize}
+  \item \textbf{Media mobile} (finestra $k$): 7 g (meteo), 30 g (mensile smussato), 365 g (annuale scorrevole).
+  \item \textbf{Mediana mobile}: più \emph{robusta} agli outlier (spike).
+  \item \textbf{LOESS}: smoothing flessibile
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+\begin{frame}{LOESS — smoothing locale}
+\begin{block}{Cos’è}
+\textbf{LOESS} (LOcally Estimated Scatterplot Smoothing) traccia una \emph{curva liscia} senza imporre un modello globale: per ogni $x_0$ adatta una piccola regressione sui \emph{punti vicini} a $x_0$, pesandoli per distanza.
+\end{block}
+
+\begin{block}{Come funziona (in breve)}
+\begin{itemize}
+  \item \textbf{Località}: scegli un intorno di $x_0$ (finestre mobili).
+  \item \textbf{Pesi}: più vicino $\Rightarrow$ peso maggiore (kernel tricubico).
+  \item \textbf{Regressione locale}: polinomio di grado 1 o 2 fornisce $\hat y(x_0)$.
+  \item \textbf{Opzione robusta}: iterazioni che riducono l’influenza degli \emph{outlier}.
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\begin{frame}{LOESS — smoothing locale}
+
+\begin{block}{Parametri chiave da dichiarare}
+\begin{itemize}
+  \item \textbf{span} (frazione 0--1): ampiezza della finestra. \\
+  piccolo = curva più flessibile; grande = curva più liscia.
+  \item \textbf{degree}: 1 (lineare) o 2 (quadratico) per la regressione locale.
+  \item \textbf{robust = TRUE}: utile se ci sono spike/outlier.
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Buone pratiche}
+\begin{itemize}
+  \item \textbf{Mostra in legenda} lo \texttt{span} (es. “LOESS, span = 0.2”). 
+  \item \textbf{Non extrapolare}: LOESS è affidabile solo \emph{dentro} i dati.
+  \item \textbf{Scegli lo span} in base alla scala del fenomeno (es. stagionalità) e prova 2--3 valori per evitare sotto/sovra–smoothing.
+\end{itemize}
+\end{alertblock}
+\end{frame}
+
+% --- Trend e smoothing (3/4) ---
+\begin{frame}{Trend e smoothing — Come presentare i risultati}
+\begin{block}{Buone pratiche grafiche}
+\begin{itemize}
+  \item Mostra \textbf{serie grezza} (grigio) + \textbf{linea smussata} (colorata).
+  \item Indica \textbf{in legenda} la finestra (es. “MA 30 g” o “LOESS span = 0.2”).
+  \item Se la stagionalità è forte, usa \textbf{due viste}: (a) serie completa; (b) medie mensili su più anni.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --- Trend e smoothing (4/4) ---
+\begin{frame}{Trend e smoothing — Cose da evitare}
+\begin{alertblock}{Attenzioni}
+\begin{itemize}
+  \item \textbf{Extrapolare} lo smoothing fuori dal dominio dei dati.
+  \item Cambiare finestra “a gusto”: \textbf{motivare} sempre la scelta (fenomeno, rumore, risoluzione).
+  \item Confondere smoothing con causalità: è un \emph{riassunto visivo}, non una prova.
+\end{itemize}
+\end{alertblock}
+\end{frame}
+
+
+% (opzionale) se i PDF sono in fig/
+\graphicspath{{fig/}}
+
+% 1) Trend + smoothing (Tmax)
+\begin{frame}{Trend e smoothing — Tmax}
+\centering
+\includegraphics[width=\textwidth]{Codes/fig/trend_smoothing_tmax.pdf}
+\end{frame}
+
+
+% 4) Anomalie di Tmax (rispetto alla climatologia mensile)
+\begin{frame}{Anomalie — Tmax vs climatologia mensile}
+\centering
+\includegraphics[width=\textwidth]{Codes/fig/anomalies_tmax.pdf}
+\end{frame}
+
+% 5) Discontinuità di misura (simulata) + mediana mobile
+\begin{frame}{Discontinuità di misura — Lettura robusta}
+\centering
+\includegraphics[width=\textwidth]{Codes/fig/discontinuity_demo.pdf}
+\end{frame}
+
+
 
 % ============================================================
-\section{Dati spaziali — approfondimenti}
+\section{Conclusioni}
 % ============================================================
 
-\begin{frame}{Contesto geografico}
-\begin{block}{Mappe preliminari}
-Punti lon/lat per esplorazione, attenzione a proiezioni quando si misurano distanze/superfici. A livello introduttivo: mappa come supporto interpretativo.
-\end{block}
-\begin{exampleblock}{Esempi}
-Distribuzione di stazioni, campioni o siti glaciali; relazione con quota ed esposizione.
-\end{exampleblock}
-\end{frame}
-
-\begin{frame}{Autocorrelazione spaziale (concetto)}
-\begin{block}{Perché interessa}
-Osservazioni vicine possono somigliarsi: ignorarlo porta a sovrastimare l'evidenza. A livello base, riconoscere il fenomeno e descriverlo qualitativamente.
-\end{block}
-\end{frame}
-
-% ============================================================
-\section{Approfondimenti di inferenza}
-% ============================================================
-
-\begin{frame}{Dimensione dell'effetto}
-\begin{block}{Oltre la significatività}
-Quantificare quanto è grande una differenza o un'associazione: utile per decisioni pratiche e confronti tra studi.
-\end{block}
-\begin{exampleblock}{Esempi}
-Differenza di medie in unità naturali; \(d\) di Cohen su scala standardizzata; rapporti di proporzioni.
-\end{exampleblock}
-\end{frame}
-
-\begin{frame}{Potenza e pianificazione}
-\begin{block}{Idee chiave}
-Più campioni \(\to\) IC più stretti e maggiore probabilità di individuare effetti reali; costi e qualità impongono compromessi. Pianificare prima riduce sprechi e ambiguità.
-\end{block}
-\end{frame}
-
-\begin{frame}{Confronti multipli (concetto)}
-\begin{block}{Rischio inflazionato}
-Più test \(\to\) più falsi positivi attesi. Correzioni semplici (es. Bonferroni: soglia \(\alpha/m\)) aiutano a contenere il rischio.
-\end{block}
-\end{frame}
-
-\begin{frame}{Dati categoriali: misure}
-\begin{block}{Odds ratio (idea e formula)}
-In una tabella 2x2, l'odds ratio riassume la forza dell'associazione:
-\[
-OR = \frac{a/b}{c/d} = \frac{ad}{bc}.
-\]
-Interpretazione sempre nel contesto del disegno e delle frequenze.
-\end{block}
-\end{frame}
-
-\begin{frame}{Introduzione bayesiana (una slide)}
-\begin{block}{Teorema di Bayes}
-\[
-P(H\mid D) = \frac{P(D\mid H)\,P(H)}{P(D)}.
-\]
-A livello introduttivo, pensare alla conoscenza come aggiornamento: le evidenze spostano la credenza iniziale \(P(H)\) verso \(P(H\mid D)\).
-\end{block}
-\end{frame}
-
-\begin{frame}{Bootstrap e incertezza}
-\begin{block}{Idea}
-Ri–campionare con rimpiazzo dal campione osservato per stimare variabilità di stime quando le formule sono difficili o i presupposti incerti.
-\end{block}
-\end{frame}
-
-\begin{frame}{Standardizzazione e confronti}
-\begin{block}{z–score}
-Per rendere confrontabili variabili su scale diverse:
-\[
-z_i = \frac{x_i - \bar x}{s}.
-\]
-Utile per grafici comparativi e per evitare che unità diverse guidino interpretazioni fuorvianti.
-\end{block}
-\end{frame}
-
-\begin{frame}{Check–list di progetto}
-\begin{block}{Prima di chiudere}
-Domanda chiara; dati con metadati; controlli su unità/mancanti/outlier; grafici leggibili; stime con incertezze; limiti esplicitati; script salvati e commentati.
-\end{block}
-\end{frame}
-
-% ============================================================
-\section{Chiusura}
-% ============================================================
-
-\begin{frame}{Cosa portarsi a casa}
+\begin{frame}{Conclusioni}
 \begin{block}{Messaggi principali}
 R offre un linguaggio comune per passare dai dati alla conoscenza con rigore e trasparenza. Un’analisi ben fatta segue fasi chiare e documentate, usa strumenti proporzionati all’obiettivo e comunica incertezze e limiti.
 \end{block}

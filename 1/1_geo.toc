@@ -2,11 +2,8 @@
 \beamer@sectionintoc {2}{Peculiarità di R}{7}{0}{2}
 \beamer@sectionintoc {3}{Cos'è un'analisi dati}{12}{0}{3}
 \beamer@sectionintoc {4}{Panoramica delle possibilità}{16}{0}{4}
-\beamer@sectionintoc {5}{Nozioni di statistica di base}{23}{0}{5}
-\beamer@subsectionintoc {5}{1}{Formule essenziali}{34}{0}{5}
-\beamer@sectionintoc {6}{Import e gestione dati}{41}{0}{6}
-\beamer@sectionintoc {7}{Visualizzazione dei dati}{46}{0}{7}
-\beamer@sectionintoc {8}{Serie temporali climatiche — approfondimenti}{49}{0}{8}
-\beamer@sectionintoc {9}{Dati spaziali — approfondimenti}{52}{0}{9}
-\beamer@sectionintoc {10}{Approfondimenti di inferenza}{55}{0}{10}
-\beamer@sectionintoc {11}{Chiusura}{64}{0}{11}
+\beamer@sectionintoc {5}{Nozioni di statistica di base}{22}{0}{5}
+\beamer@sectionintoc {6}{Import e gestione dati}{39}{0}{6}
+\beamer@sectionintoc {7}{Visualizzazione dei dati}{44}{0}{7}
+\beamer@sectionintoc {8}{Serie temporali}{49}{0}{8}
+\beamer@sectionintoc {9}{Conclusioni}{62}{0}{9}
