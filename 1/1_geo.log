@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.9.16)  28 NOV 2025 13:28
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.9.16)  28 NOV 2025 15:51
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -711,7 +711,9 @@ sty))
 (/usr/local/texlive/2024/texmf-dist/tex/latex/beamer/beamercolorthemebeaver.sty
 )
 (/usr/local/texlive/2024/texmf-dist/tex/latex/beamer/beamerfontthemeprofessiona
-lfonts.sty) (/usr/local/texlive/2024/texmf-dist/tex/latex/base/fontenc.sty
+lfonts.sty)
+(/usr/local/texlive/2024/texmf-dist/tex/latex/beamer/beamerfontthemeserif.sty)
+(/usr/local/texlive/2024/texmf-dist/tex/latex/base/fontenc.sty
 Package: fontenc 2021/04/29 v2.0v Standard LaTeX package
 )
 (/usr/local/texlive/2024/texmf-dist/tex/latex/base/inputenc.sty
@@ -719,94 +721,89 @@ Package: inputenc 2024/02/08 v1.3d Input encoding file
 \inpenc@prehook=\toks46
 \inpenc@posthook=\toks47
 )
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/lmodern.sty
-Package: lmodern 2015/05/01 v1.6.1 Latin Modern Fonts
-LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
-(Font)                  OT1/cmr/m/n --> OT1/lmr/m/n on input line 22.
-LaTeX Font Info:    Overwriting symbol font `letters' in version `normal'
-(Font)                  OML/cmm/m/it --> OML/lmm/m/it on input line 23.
-LaTeX Font Info:    Overwriting symbol font `symbols' in version `normal'
-(Font)                  OMS/cmsy/m/n --> OMS/lmsy/m/n on input line 24.
-LaTeX Font Info:    Overwriting symbol font `largesymbols' in version `normal'
-(Font)                  OMX/cmex/m/n --> OMX/lmex/m/n on input line 25.
-LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
-(Font)                  OT1/cmr/bx/n --> OT1/lmr/bx/n on input line 26.
-LaTeX Font Info:    Overwriting symbol font `letters' in version `bold'
-(Font)                  OML/cmm/b/it --> OML/lmm/b/it on input line 27.
-LaTeX Font Info:    Overwriting symbol font `symbols' in version `bold'
-(Font)                  OMS/cmsy/b/n --> OMS/lmsy/b/n on input line 28.
-LaTeX Font Info:    Overwriting symbol font `largesymbols' in version `bold'
-(Font)                  OMX/cmex/m/n --> OMX/lmex/m/n on input line 29.
-LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `normal'
-(Font)                  OT1/cmr/bx/n --> OT1/lmr/bx/n on input line 31.
-LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `normal'
-(Font)                  OT1/cmss/m/n --> OT1/lmss/m/n on input line 32.
-LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
-(Font)                  OT1/cmr/m/it --> OT1/lmr/m/it on input line 33.
-LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal'
-(Font)                  OT1/cmtt/m/n --> OT1/lmtt/m/n on input line 34.
-LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `bold'
-(Font)                  OT1/cmr/bx/n --> OT1/lmr/bx/n on input line 35.
-LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
-(Font)                  OT1/cmss/bx/n --> OT1/lmss/bx/n on input line 36.
-LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
-(Font)                  OT1/cmr/bx/it --> OT1/lmr/bx/it on input line 37.
-LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
-(Font)                  OT1/cmtt/m/n --> OT1/lmtt/m/n on input line 38.
+(/usr/local/texlive/2024/texmf-dist/tex/latex/psnfss/mathpazo.sty
+Package: mathpazo 2020/03/25 PSNFSS-v9.3 Palatino w/ Pazo Math (D.Puga, WaS) 
+\symupright=\mathgroup6
 )
+(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/microtype.sty
+Package: microtype 2024/03/29 v3.1b Micro-typographical refinements (RS)
+\MT@toks=\toks48
+\MT@tempbox=\box77
+\MT@count=\count343
+LaTeX Info: Redefining \noprotrusionifhmode on input line 1061.
+LaTeX Info: Redefining \leftprotrusion on input line 1062.
+\MT@prot@toks=\toks49
+LaTeX Info: Redefining \rightprotrusion on input line 1081.
+LaTeX Info: Redefining \textls on input line 1392.
+\MT@outer@kern=\dimen295
+LaTeX Info: Redefining \textmicrotypecontext on input line 2013.
+\MT@listname@count=\count344
+
+(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/microtype-pdftex.def
+File: microtype-pdftex.def 2024/03/29 v3.1b Definitions specific to pdftex (RS)
+
+LaTeX Info: Redefining \lsstyle on input line 902.
+LaTeX Info: Redefining \lslig on input line 902.
+\MT@outer@space=\skip66
+)
+Package microtype Info: Loading configuration file microtype.cfg.
+
+(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/microtype.cfg
+File: microtype.cfg 2024/03/29 v3.1b microtype main configuration file (RS)
+))
 (/usr/local/texlive/2024/texmf-dist/tex/latex/booktabs/booktabs.sty
 Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
-\heavyrulewidth=\dimen295
-\lightrulewidth=\dimen296
-\cmidrulewidth=\dimen297
-\belowrulesep=\dimen298
-\belowbottomsep=\dimen299
-\aboverulesep=\dimen300
-\abovetopsep=\dimen301
-\cmidrulesep=\dimen302
-\cmidrulekern=\dimen303
-\defaultaddspace=\dimen304
-\@cmidla=\count343
-\@cmidlb=\count344
-\@aboverulesep=\dimen305
-\@belowrulesep=\dimen306
-\@thisruleclass=\count345
-\@lastruleclass=\count346
-\@thisrulewidth=\dimen307
+\heavyrulewidth=\dimen296
+\lightrulewidth=\dimen297
+\cmidrulewidth=\dimen298
+\belowrulesep=\dimen299
+\belowbottomsep=\dimen300
+\aboverulesep=\dimen301
+\abovetopsep=\dimen302
+\cmidrulesep=\dimen303
+\cmidrulekern=\dimen304
+\defaultaddspace=\dimen305
+\@cmidla=\count345
+\@cmidlb=\count346
+\@aboverulesep=\dimen306
+\@belowrulesep=\dimen307
+\@thisruleclass=\count347
+\@lastruleclass=\count348
+\@thisrulewidth=\dimen308
 )
-Package hyperref Info: Option `colorlinks' set `true' on input line 23.
-LaTeX Font Info:    Trying to load font information for T1+lmss on input line 5
-6.
+Package hyperref Info: Option `colorlinks' set `true' on input line 28.
+LaTeX Font Info:    Trying to load font information for T1+pplj on input line 1
+01.
 
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/t1lmss.fd
-File: t1lmss.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+(/usr/local/texlive/2024/texmf-dist/tex/latex/psnfss/t1pplj.fd
+File: t1pplj.fd 2004/09/06 font definitions for T1/pplj.
 )
 (/usr/local/texlive/2024/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-05-08 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count347
-\l__pdf_internal_box=\box77
+\l__color_backend_stack_int=\count349
+\l__pdf_internal_box=\box78
 )
 (./1_geo.aux)
 \openout1 = `1_geo.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 101.
+LaTeX Font Info:    ... okay on input line 101.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 101.
+LaTeX Font Info:    ... okay on input line 101.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 101.
+LaTeX Font Info:    ... okay on input line 101.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 101.
+LaTeX Font Info:    ... okay on input line 101.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 101.
+LaTeX Font Info:    ... okay on input line 101.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 101.
+LaTeX Font Info:    ... okay on input line 101.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 101.
+LaTeX Font Info:    ... okay on input line 101.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 101.
+LaTeX Font Info:    ... okay on input line 101.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 101.
+LaTeX Font Info:    ... okay on input line 101.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -844,17 +841,17 @@ LaTeX Font Info:    ... okay on input line 56.
 
 (/usr/local/texlive/2024/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count348
-\scratchdimen=\dimen308
-\scratchbox=\box78
-\nofMPsegments=\count349
-\nofMParguments=\count350
-\everyMPshowfont=\toks48
-\MPscratchCnt=\count351
-\MPscratchDim=\dimen309
-\MPnumerator=\count352
-\makeMPintoPDFobject=\count353
-\everyMPtoPDFconversion=\toks49
+\scratchcounter=\count350
+\scratchdimen=\dimen309
+\scratchbox=\box79
+\nofMPsegments=\count351
+\nofMParguments=\count352
+\everyMPshowfont=\toks50
+\MPscratchCnt=\count353
+\MPscratchDim=\dimen310
+\MPnumerator=\count354
+\makeMPintoPDFobject=\count355
+\everyMPtoPDFconversion=\toks51
 ) (/usr/local/texlive/2024/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -864,7 +861,7 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Package hyperref Info: Link coloring ON on input line 56.
+Package hyperref Info: Link coloring ON on input line 101.
 
 (./1_geo.out) (./1_geo.out)
 \@outlinefile=\write5
@@ -894,16 +891,43 @@ Dictionary: translator-numbers-dictionary, Language: English
 (/usr/local/texlive/2024/texmf-dist/tex/latex/translator/translator-theorem-dic
 tionary-English.dict
 Dictionary: translator-theorem-dictionary, Language: English 
-) (./1_geo.nav)
+)
+LaTeX Info: Redefining \microtypecontext on input line 101.
+Package microtype Info: Applying patch `item' on input line 101.
+Package microtype Info: Applying patch `toc' on input line 101.
+Package microtype Info: Applying patch `eqnum' on input line 101.
+Package microtype Info: Applying patch `footnote' on input line 101.
+Package microtype Info: Applying patch `verbatim' on input line 101.
+Package microtype Info: Generating PDF output.
+Package microtype Info: Character protrusion enabled (level 2).
+Package microtype Info: Using default protrusion set `alltext'.
+Package microtype Info: Automatic font expansion enabled (level 2),
+(microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
+Package microtype Info: Using default expansion set `alltext-nott'.
+LaTeX Info: Redefining \showhyphens on input line 101.
+Package microtype Info: No adjustment of tracking.
+Package microtype Info: No adjustment of interword spacing.
+Package microtype Info: No adjustment of character kerning.
 
-[1
-
-{/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/loc
-al/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}] (./1_geo.toc)
-Overfull \vbox (56.2325pt too high) detected at line 66
+(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/mt-ppl.cfg
+File: mt-ppl.cfg 2005/11/16 v1.6 microtype config. file: Palatino (RS)
+)
+(./1_geo.nav)
+Overfull \vbox (80.4163pt too high) detected at line 108
  []
 
 
+
+<cover.png, id=63, 1541.76pt x 1027.84pt>
+File: cover.png Graphic file (type png)
+<use cover.png>
+Package pdftex.def Info: cover.png  used on input line 108.
+(pdftex.def)             Requested size: 364.19568pt x 273.14479pt.
+[1
+
+{/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/loc
+al/texlive/2024/texmf-dist/fonts/enc/dvips/base/8r.enc} <./cover.png (PNG copy)
+>]
 
 [2
 
@@ -940,65 +964,72 @@ Overfull \vbox (56.2325pt too high) detected at line 66
 [10
 
 ]
-LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <14.4> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 154.
-
 
 [11
 
 ]
+LaTeX Font Info:    Trying to load font information for OT1+pplx on input line 
+212.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/psnfss/ot1pplx.fd
+File: ot1pplx.fd 2004/09/06 font definitions for OT1/pplx.
+)
+LaTeX Font Info:    Trying to load font information for OML+zplm on input line 
+212.
+
+(/usr/local/texlive/2024/texmf-dist/tex/latex/psnfss/omlzplm.fd
+File: omlzplm.fd 2002/09/08 Fontinst v1.914 font definitions for OML/zplm.
+)
+LaTeX Font Info:    Trying to load font information for OMS+zplm on input line 
+212.
+
+(/usr/local/texlive/2024/texmf-dist/tex/latex/psnfss/omszplm.fd
+File: omszplm.fd 2002/09/08 Fontinst v1.914 font definitions for OMS/zplm.
+)
+LaTeX Font Info:    Trying to load font information for OMX+zplm on input line 
+212.
+
+(/usr/local/texlive/2024/texmf-dist/tex/latex/psnfss/omxzplm.fd
+File: omxzplm.fd 2002/09/08 Fontinst v1.914 font definitions for OMX/zplm.
+)
+LaTeX Font Info:    Font shape `U/msa/m/n' will be
+(Font)              scaled to size 12.50409pt on input line 212.
+
+(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/mt-msa.cfg
+File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
+)
+LaTeX Font Info:    Font shape `U/msa/m/n' will be
+(Font)              scaled to size 9.37807pt on input line 212.
+LaTeX Font Info:    Font shape `U/msa/m/n' will be
+(Font)              scaled to size 7.29405pt on input line 212.
+LaTeX Font Info:    Font shape `U/msb/m/n' will be
+(Font)              scaled to size 12.50409pt on input line 212.
+
+(/usr/local/texlive/2024/texmf-dist/tex/latex/microtype/mt-msb.cfg
+File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
+)
+LaTeX Font Info:    Font shape `U/msb/m/n' will be
+(Font)              scaled to size 9.37807pt on input line 212.
+LaTeX Font Info:    Font shape `U/msb/m/n' will be
+(Font)              scaled to size 7.29405pt on input line 212.
+LaTeX Font Info:    Trying to load font information for OT1+zplm on input line 
+212.
+
+(/usr/local/texlive/2024/texmf-dist/tex/latex/psnfss/ot1zplm.fd
+File: ot1zplm.fd 2002/09/08 Fontinst v1.914 font definitions for OT1/zplm.
+)
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `zplm' (encoding: OT1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+
 
 [12
 
 ]
-LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 1
-67.
- (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/ot1lmr.fd
-File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-LaTeX Font Info:    Trying to load font information for OML+lmm on input line 1
-67.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/omllmm.fd
-File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-167.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/omslmsy.fd
-File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-167.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/omxlmex.fd
-File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 167.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 167.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 167.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 167
-.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/umsa.fd
-File: umsa.fd 2013/01/14 v3.01 AMS symbols A
-)
-LaTeX Font Info:    Trying to load font information for U+msb on input line 167
-.
-
-(/usr/local/texlive/2024/texmf-dist/tex/latex/amsfonts/umsb.fd
-File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-)
 
 [13
 
-{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}]
-LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <12> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 178.
-
+]
 
 [14
 
@@ -1047,6 +1078,11 @@ LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <12> not available
 [25
 
 ]
+LaTeX Font Info:    Trying to load font information for TS1+pplj on input line 
+349.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/psnfss/ts1pplj.fd
+File: ts1pplj.fd 2004/09/06 font definitions for TS1/pplj.
+)
 
 [26
 
@@ -1075,73 +1111,48 @@ LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <12> not available
 [32
 
 ]
-<Codes/plot_median_media.pdf, id=771, 600.2425pt x 517.935pt>
-File: Codes/plot_median_media.pdf Graphic file (type pdf)
-<use Codes/plot_median_media.pdf>
-Package pdftex.def Info: Codes/plot_median_media.pdf  used on input line 392.
-(pdftex.def)             Requested size: 204.41943pt x 176.38797pt.
-
 
 [33
 
- <./Codes/plot_median_media.pdf>]
+]
 
 [34
 
-{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}]
+]
 
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/cor_pos_2024.pdf
-): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<Codes/fig/cor_pos_2024.pdf, id=811, 650.43pt x 433.62pt>
-File: Codes/fig/cor_pos_2024.pdf Graphic file (type pdf)
-<use Codes/fig/cor_pos_2024.pdf>
-Package pdftex.def Info: Codes/fig/cor_pos_2024.pdf  used on input line 422.
-(pdftex.def)             Requested size: 163.53242pt x 109.02007pt.
-
-
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/cor_neg_2024.pdf
-): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<Codes/fig/cor_neg_2024.pdf, id=812, 650.43pt x 433.62pt>
-File: Codes/fig/cor_neg_2024.pdf Graphic file (type pdf)
-<use Codes/fig/cor_neg_2024.pdf>
-Package pdftex.def Info: Codes/fig/cor_neg_2024.pdf  used on input line 422.
-(pdftex.def)             Requested size: 163.53242pt x 109.02007pt.
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/lln_demo.pdf): P
+DF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
+<Codes/fig/lln_demo.pdf, id=329, 578.16pt x 361.35pt>
+File: Codes/fig/lln_demo.pdf Graphic file (type pdf)
+<use Codes/fig/lln_demo.pdf>
+Package pdftex.def Info: Codes/fig/lln_demo.pdf  used on input line 435.
+(pdftex.def)             Requested size: 340.6956pt x 212.9355pt.
 
 
 [35
 
- <./Codes/fig/cor_pos_2024.pdf> <./Codes/fig/cor_neg_2024.pdf
-
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/cor_neg_2024.pdf
-): PDF inclusion: multiple pdfs with page group included in a single page
->]
+ <./Codes/fig/lln_demo.pdf>]
 
 [36
 
-{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}]
+]
+
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/clt_demo.pdf): P
+DF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
+<Codes/fig/clt_demo.pdf, id=359, 722.7pt x 325.215pt>
+File: Codes/fig/clt_demo.pdf Graphic file (type pdf)
+<use Codes/fig/clt_demo.pdf>
+Package pdftex.def Info: Codes/fig/clt_demo.pdf  used on input line 451.
+(pdftex.def)             Requested size: 340.6956pt x 153.31256pt.
+
 
 [37
 
-]
-
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/regressione_tmax
-_tmin_2024.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1
-.5> allowed
-<Codes/fig/regressione_tmax_tmin_2024.pdf, id=900, 650.43pt x 433.62pt>
-File: Codes/fig/regressione_tmax_tmin_2024.pdf Graphic file (type pdf)
-<use Codes/fig/regressione_tmax_tmin_2024.pdf>
-Package pdftex.def Info: Codes/fig/regressione_tmax_tmin_2024.pdf  used on inpu
-t line 456.
-(pdftex.def)             Requested size: 340.6956pt x 227.13782pt.
-
-Overfull \vbox (1.12256pt too high) detected at line 456
- []
-
-
+ <./Codes/fig/clt_demo.pdf>]
 
 [38
 
- <./Codes/fig/regressione_tmax_tmin_2024.pdf>]
+]
 
 [39
 
@@ -1158,6 +1169,10 @@ Overfull \vbox (1.12256pt too high) detected at line 456
 [42
 
 ]
+Overfull \vbox (1.16367pt too high) detected at line 528
+ []
+
+
 
 [43
 
@@ -1175,79 +1190,49 @@ Overfull \vbox (1.12256pt too high) detected at line 456
 
 ]
 
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/hist_pioggia_202
-4.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allow
-ed
-<Codes/fig/hist_pioggia_2024.pdf, id=1090, 614.295pt x 397.485pt>
-File: Codes/fig/hist_pioggia_2024.pdf Graphic file (type pdf)
-<use Codes/fig/hist_pioggia_2024.pdf>
-Package pdftex.def Info: Codes/fig/hist_pioggia_2024.pdf  used on input line 54
-4.
-(pdftex.def)             Requested size: 166.9427pt x 108.01987pt.
-
-
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/hist_pioggia_log
-1p_2024.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5>
- allowed
-<Codes/fig/hist_pioggia_log1p_2024.pdf, id=1091, 614.295pt x 397.485pt>
-File: Codes/fig/hist_pioggia_log1p_2024.pdf Graphic file (type pdf)
-<use Codes/fig/hist_pioggia_log1p_2024.pdf>
-Package pdftex.def Info: Codes/fig/hist_pioggia_log1p_2024.pdf  used on input l
-ine 544.
-(pdftex.def)             Requested size: 166.9427pt x 108.01987pt.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 544.
-
-
 [47
 
- <./Codes/fig/hist_pioggia_2024.pdf> <./Codes/fig/hist_pioggia_log1p_2024.pdf
-
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/hist_pioggia_log
-1p_2024.pdf): PDF inclusion: multiple pdfs with page group included in a single
- page
->]
-
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/tmax_raw_2024.pd
-f): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<Codes/fig/tmax_raw_2024.pdf, id=1125, 650.43pt x 397.485pt>
-File: Codes/fig/tmax_raw_2024.pdf Graphic file (type pdf)
-<use Codes/fig/tmax_raw_2024.pdf>
-Package pdftex.def Info: Codes/fig/tmax_raw_2024.pdf  used on input line 559.
-(pdftex.def)             Requested size: 166.9427pt x 102.02145pt.
-LaTeX Font Info:    Trying to load font information for TS1+lmss on input line 
-559.
-(/usr/local/texlive/2024/texmf-dist/tex/latex/lm/ts1lmss.fd
-File: ts1lmss.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/zscore_tmax_2024
-.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowe
-d
-<Codes/fig/zscore_tmax_2024.pdf, id=1126, 650.43pt x 397.485pt>
-File: Codes/fig/zscore_tmax_2024.pdf Graphic file (type pdf)
-<use Codes/fig/zscore_tmax_2024.pdf>
-Package pdftex.def Info: Codes/fig/zscore_tmax_2024.pdf  used on input line 559
-.
-(pdftex.def)             Requested size: 166.9427pt x 102.02145pt.
+]
+<Codes/plot_median_media.pdf, id=456, 600.2425pt x 517.935pt>
+File: Codes/plot_median_media.pdf Graphic file (type pdf)
+<use Codes/plot_median_media.pdf>
+Package pdftex.def Info: Codes/plot_median_media.pdf  used on input line 588.
+(pdftex.def)             Requested size: 204.41943pt x 176.38797pt.
 
 
 [48
 
-{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc} <./Codes/fig
-/tmax_raw_2024.pdf> <./Codes/fig/zscore_tmax_2024.pdf
-
-pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/zscore_tmax_2024
-.pdf): PDF inclusion: multiple pdfs with page group included in a single page
->]
+ <./Codes/plot_median_media.pdf>]
 
 [49
 
 ]
 
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/cor_pos_2024.pdf
+): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
+<Codes/fig/cor_pos_2024.pdf, id=483, 650.43pt x 433.62pt>
+File: Codes/fig/cor_pos_2024.pdf Graphic file (type pdf)
+<use Codes/fig/cor_pos_2024.pdf>
+Package pdftex.def Info: Codes/fig/cor_pos_2024.pdf  used on input line 618.
+(pdftex.def)             Requested size: 163.53242pt x 109.02007pt.
+
+
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/cor_neg_2024.pdf
+): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
+<Codes/fig/cor_neg_2024.pdf, id=484, 650.43pt x 433.62pt>
+File: Codes/fig/cor_neg_2024.pdf Graphic file (type pdf)
+<use Codes/fig/cor_neg_2024.pdf>
+Package pdftex.def Info: Codes/fig/cor_neg_2024.pdf  used on input line 618.
+(pdftex.def)             Requested size: 163.53242pt x 109.02007pt.
+
+
 [50
 
-]
+ <./Codes/fig/cor_pos_2024.pdf> <./Codes/fig/cor_neg_2024.pdf
+
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/cor_neg_2024.pdf
+): PDF inclusion: multiple pdfs with page group included in a single page
+>]
 
 [51
 
@@ -1257,9 +1242,24 @@ pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/zscore_tmax_2024
 
 ]
 
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/regressione_tmax
+_tmin_2024.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1
+.5> allowed
+<Codes/fig/regressione_tmax_tmin_2024.pdf, id=533, 650.43pt x 433.62pt>
+File: Codes/fig/regressione_tmax_tmin_2024.pdf Graphic file (type pdf)
+<use Codes/fig/regressione_tmax_tmin_2024.pdf>
+Package pdftex.def Info: Codes/fig/regressione_tmax_tmin_2024.pdf  used on inpu
+t line 652.
+(pdftex.def)             Requested size: 340.6956pt x 227.13782pt.
+
+Overfull \vbox (4.1405pt too high) detected at line 652
+ []
+
+
+
 [53
 
-]
+ <./Codes/fig/regressione_tmax_tmin_2024.pdf>]
 
 [54
 
@@ -1268,11 +1268,6 @@ pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/zscore_tmax_2024
 [55
 
 ]
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 6
-56.
- (/usr/local/texlive/2024/texmf-dist/tex/latex/lm/t1lmtt.fd
-File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
 
 [56
 
@@ -1286,58 +1281,191 @@ File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 
 ]
 
+[59
+
+]
+
+[60
+
+]
+
+[61
+
+]
+
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/hist_pioggia_202
+4.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allow
+ed
+<Codes/fig/hist_pioggia_2024.pdf, id=621, 614.295pt x 397.485pt>
+File: Codes/fig/hist_pioggia_2024.pdf Graphic file (type pdf)
+<use Codes/fig/hist_pioggia_2024.pdf>
+Package pdftex.def Info: Codes/fig/hist_pioggia_2024.pdf  used on input line 74
+0.
+(pdftex.def)             Requested size: 166.9427pt x 108.01987pt.
+
+
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/hist_pioggia_log
+1p_2024.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5>
+ allowed
+<Codes/fig/hist_pioggia_log1p_2024.pdf, id=622, 614.295pt x 397.485pt>
+File: Codes/fig/hist_pioggia_log1p_2024.pdf Graphic file (type pdf)
+<use Codes/fig/hist_pioggia_log1p_2024.pdf>
+Package pdftex.def Info: Codes/fig/hist_pioggia_log1p_2024.pdf  used on input l
+ine 740.
+(pdftex.def)             Requested size: 166.9427pt x 108.01987pt.
+LaTeX Font Info:    Font shape `U/msa/m/n' will be
+(Font)              scaled to size 8.33606pt on input line 740.
+LaTeX Font Info:    Font shape `U/msa/m/n' will be
+(Font)              scaled to size 6.25204pt on input line 740.
+LaTeX Font Info:    Font shape `U/msa/m/n' will be
+(Font)              scaled to size 5.21004pt on input line 740.
+LaTeX Font Info:    Font shape `U/msb/m/n' will be
+(Font)              scaled to size 8.33606pt on input line 740.
+LaTeX Font Info:    Font shape `U/msb/m/n' will be
+(Font)              scaled to size 6.25204pt on input line 740.
+LaTeX Font Info:    Font shape `U/msb/m/n' will be
+(Font)              scaled to size 5.21004pt on input line 740.
+
+
+[62
+
+ <./Codes/fig/hist_pioggia_2024.pdf> <./Codes/fig/hist_pioggia_log1p_2024.pdf
+
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/hist_pioggia_log
+1p_2024.pdf): PDF inclusion: multiple pdfs with page group included in a single
+ page
+>]
+
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/tmax_raw_2024.pd
+f): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
+<Codes/fig/tmax_raw_2024.pdf, id=657, 650.43pt x 397.485pt>
+File: Codes/fig/tmax_raw_2024.pdf Graphic file (type pdf)
+<use Codes/fig/tmax_raw_2024.pdf>
+Package pdftex.def Info: Codes/fig/tmax_raw_2024.pdf  used on input line 755.
+(pdftex.def)             Requested size: 166.9427pt x 102.02145pt.
+
+
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/zscore_tmax_2024
+.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowe
+d
+<Codes/fig/zscore_tmax_2024.pdf, id=658, 650.43pt x 397.485pt>
+File: Codes/fig/zscore_tmax_2024.pdf Graphic file (type pdf)
+<use Codes/fig/zscore_tmax_2024.pdf>
+Package pdftex.def Info: Codes/fig/zscore_tmax_2024.pdf  used on input line 755
+.
+(pdftex.def)             Requested size: 166.9427pt x 102.02145pt.
+
+
+[63
+
+ <./Codes/fig/tmax_raw_2024.pdf> <./Codes/fig/zscore_tmax_2024.pdf
+
+pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/zscore_tmax_2024
+.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+>]
+
+[64
+
+]
+
+[65
+
+]
+
+[66
+
+]
+
+[67
+
+]
+
+[68
+
+]
+
+[69
+
+]
+
+[70
+
+]
+LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 8
+52.
+ (/usr/local/texlive/2024/texmf-dist/tex/latex/base/t1cmtt.fd
+File: t1cmtt.fd 2023/04/13 v2.5m Standard LaTeX font definitions
+)
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `cmtt' (encoding: T1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+
+
+[71
+
+{/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
+
+[72
+
+]
+
+[73
+
+]
+
 pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/trend_smoothing_
 tmax.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> al
 lowed
-<Codes/fig/trend_smoothing_tmax.pdf, id=1350, 650.43pt x 397.485pt>
+<Codes/fig/trend_smoothing_tmax.pdf, id=774, 650.43pt x 397.485pt>
 File: Codes/fig/trend_smoothing_tmax.pdf Graphic file (type pdf)
 <use Codes/fig/trend_smoothing_tmax.pdf>
 Package pdftex.def Info: Codes/fig/trend_smoothing_tmax.pdf  used on input line
- 688.
+ 884.
 (pdftex.def)             Requested size: 340.6956pt x 208.20967pt.
 
 
-[59
+[74
 
  <./Codes/fig/trend_smoothing_tmax.pdf>]
 
 pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/anomalies_tmax.p
 df): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed
-<Codes/fig/anomalies_tmax.pdf, id=1370, 650.43pt x 397.485pt>
+<Codes/fig/anomalies_tmax.pdf, id=796, 650.43pt x 397.485pt>
 File: Codes/fig/anomalies_tmax.pdf Graphic file (type pdf)
 <use Codes/fig/anomalies_tmax.pdf>
-Package pdftex.def Info: Codes/fig/anomalies_tmax.pdf  used on input line 695.
+Package pdftex.def Info: Codes/fig/anomalies_tmax.pdf  used on input line 891.
 (pdftex.def)             Requested size: 340.6956pt x 208.20967pt.
 
 
-[60
+[75
 
  <./Codes/fig/anomalies_tmax.pdf>]
 
 pdfTeX warning: /Library/TeX/texbin/pdflatex (file ./Codes/fig/discontinuity_de
 mo.pdf): PDF inclusion: found PDF version <1.7>, but at most version <1.5> allo
 wed
-<Codes/fig/discontinuity_demo.pdf, id=1398, 650.43pt x 397.485pt>
+<Codes/fig/discontinuity_demo.pdf, id=825, 650.43pt x 397.485pt>
 File: Codes/fig/discontinuity_demo.pdf Graphic file (type pdf)
 <use Codes/fig/discontinuity_demo.pdf>
-Package pdftex.def Info: Codes/fig/discontinuity_demo.pdf  used on input line 7
-01.
+Package pdftex.def Info: Codes/fig/discontinuity_demo.pdf  used on input line 8
+97.
 (pdftex.def)             Requested size: 340.6956pt x 208.20967pt.
 
 
-[61
+[76
 
  <./Codes/fig/discontinuity_demo.pdf>]
 
-[62
+[77
 
 ]
 
-[63
+[78
 
 ]
 
-[64
+[79
 
  </usr/local/texlive/2024/texmf-dist/tex/latex/beamer/beamericonarticle.pdf>]
 \tf@nav=\write6
@@ -1358,28 +1486,26 @@ Package rerunfilecheck Info: File `1_geo.out' has not changed.
 (rerunfilecheck)             Checksum: BA72CB5C301983F671B2C6C0598866C1;1279.
  ) 
 Here is how much of TeX's memory you used:
- 23078 strings out of 473579
- 455355 string characters out of 5728228
- 804582 words of memory out of 5000000
- 45329 multiletter control sequences out of 15000+600000
- 607021 words of font info for 73 fonts, out of 8000000 for 9000
+ 25101 strings out of 473579
+ 479251 string characters out of 5728228
+ 853445 words of memory out of 5000000
+ 46954 multiletter control sequences out of 15000+600000
+ 627126 words of font info for 353 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 128i,11n,123p,380b,704s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi12.pfb></usr/lo
-cal/texlive/2024/texmf-dist/fonts/type1/public/lm/lmmi8.pfb></usr/local/texlive
-/2024/texmf-dist/fonts/type1/public/lm/lmr12.pfb></usr/local/texlive/2024/texmf
--dist/fonts/type1/public/lm/lmr8.pfb></usr/local/texlive/2024/texmf-dist/fonts/
-type1/public/lm/lmss12.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/publ
-ic/lm/lmss17.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmss
-8.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmssbx10.pfb></
-usr/local/texlive/2024/texmf-dist/fonts/type1/public/lm/lmsso12.pfb></usr/local
-/texlive/2024/texmf-dist/fonts/type1/public/lm/lmsy10.pfb></usr/local/texlive/2
-024/texmf-dist/fonts/type1/public/lm/lmsy8.pfb></usr/local/texlive/2024/texmf-d
-ist/fonts/type1/public/lm/lmtt12.pfb>
-Output written on 1_geo.pdf (64 pages, 663866 bytes).
+ 128i,15n,123p,1002b,719s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb>
+</usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><
+/usr/local/texlive/2024/texmf-dist/fonts/type1/public/mathpazo/fplmr.pfb></usr/
+local/texlive/2024/texmf-dist/fonts/type1/public/fpl/fplrc8a.pfb></usr/local/te
+xlive/2024/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb></usr/local/texl
+ive/2024/texmf-dist/fonts/type1/urw/palatino/uplb8a.pfb></usr/local/texlive/202
+4/texmf-dist/fonts/type1/urw/palatino/uplbi8a.pfb></usr/local/texlive/2024/texm
+f-dist/fonts/type1/urw/palatino/uplr8a.pfb></usr/local/texlive/2024/texmf-dist/
+fonts/type1/urw/palatino/uplri8a.pfb>
+Output written on 1_geo.pdf (79 pages, 3265724 bytes).
 PDF statistics:
- 1561 PDF objects out of 1728 (max. 8388607)
- 954 compressed objects within 10 object streams
- 141 named destinations out of 1000 (max. 500000)
- 2792 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 966 PDF objects out of 1000 (max. 8388607)
+ 688 compressed objects within 7 object streams
+ 171 named destinations out of 1000 (max. 500000)
+ 86785 words of extra memory for PDF output out of 89155 (max. 10000000)
 

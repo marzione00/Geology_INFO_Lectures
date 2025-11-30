@@ -5,15 +5,20 @@
 % ==============================
 \usetheme{Madrid}
 \usecolortheme{beaver}
-\usefonttheme{professionalfonts}
+\usefonttheme{professionalfonts} % rispetta i font scelti
+\usefonttheme{serif}             % usa font serif anche per i titoli
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{caption}[numbered]
-\setbeamertemplate{footline}[frame number]
 
-% Codifica e font
+% Codifica
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
+
+% ======== FONT STILE "Ars Classica" (Palatino) ========
+% Palatino per testo+matematica, spaziatura e microtype
+\usepackage[sc,osf]{mathpazo} % small caps + oldstyle figures come ArsClassica
+\linespread{1.05}             % Palatino più arioso (stile classicthesis/arsclassica)
+\usepackage[final]{microtype} % kerning e protrusione
 
 % Pacchetti utili
 \usepackage{graphicx}
@@ -22,15 +27,7 @@
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 
-% --- Box in rosso uniformi ---
-\setbeamercolor{block title}{bg=red!75!black, fg=white}
-\setbeamercolor{block body}{bg=red!5, fg=black}
-\setbeamercolor{alertblock title}{bg=red!85!black, fg=white}
-\setbeamercolor{alertblock body}{bg=red!7, fg=black}
-\setbeamercolor{exampleblock title}{bg=red!75!black, fg=white}
-\setbeamercolor{exampleblock body}{bg=red!5, fg=black}
-
-% Tipografia titoli più grande
+% Tipografia titoli
 \setbeamerfont{title}{size=\Huge}
 \setbeamerfont{frametitle}{size=\Large}
 \setbeamerfont{section title}{size=\Huge}
@@ -47,23 +44,72 @@
   \end{centering}}
 \AtBeginSection{\begin{frame}[plain]\sectionpage\end{frame}}
 
-% Titolo
-\title[R \& Analisi Dati (Geologia I)]{R e Analisi Dati per la Geologia}
-\author{Marzio De Corato}
-\date{\today}
+% ==============================
+% PALETTE (stile screenshot) & FOOTLINE
+% ==============================
+\definecolor{barL}{HTML}{C62828}   % rosso scuro (sinistra)
+\definecolor{barM}{HTML}{E57373}   % rosso tenue/rosa (centro)
+\definecolor{barR}{HTML}{F2A1A1}   % salmone chiaro (destra)
+
+\setbeamercolor{footbar left}{bg=barL,fg=white}
+\setbeamercolor{footbar mid}{bg=barM,fg=white}
+\setbeamercolor{footbar right}{bg=barR,fg=black}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.8ex,dp=1.2ex,center]{footbar left}%
+      \usebeamerfont{footline}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.50\paperwidth,ht=2.8ex,dp=1.2ex,center]{footbar mid}%
+      \usebeamerfont{footline}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.8ex,dp=1.2ex,center]{footbar right}%
+      \usebeamerfont{footline}\insertdate\hspace{1em}%
+      \insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ==============================
+% Blocchi: rosso soffuso coordinato
+% ==============================
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\setbeamercolor{block title}{bg=barM!80!black, fg=white}
+\setbeamercolor{block body}{ bg=barM!10!white, fg=black}
+
+\setbeamercolor{alertblock title}{bg=barL!85!black, fg=white}
+\setbeamercolor{alertblock body}{ bg=barL!7!white,  fg=black}
+
+\setbeamercolor{exampleblock title}{bg=barM!70!black, fg=white}
+\setbeamercolor{exampleblock body}{ bg=barR!15!white, fg=black}
+
+\setbeamerfont{block title}{series=\bfseries,size=\normalsize}
+\setbeamerfont{block body}{size=\normalsize}
+
+
+% ==============================
+% Titolo (versioni corte per la barra)
+% ==============================
+\title[Introduzione a R e all'analisi dati]{Introduzione a R e all'analisi dati}
+\author[Marzio De Corato]{Marzio De Corato}
+
 
 % ============================================================
 \begin{document}
 
-% Titolo
+\usebackgroundtemplate{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{cover.png}%
+}
 \begin{frame}
-  \titlepage
+  \vspace{5.5cm}\titlepage
 \end{frame}
+% qui azzeri lo sfondo
+\usebackgroundtemplate{}
 
-% Indice
-\begin{frame}{Outline}
-  \tableofcontents[hideallsubsections]
-\end{frame}
+
 
 % ============================================================
 \section{R}
@@ -76,7 +122,6 @@ R è un linguaggio e un ambiente open-source orientato al calcolo statistico e a
 \begin{exampleblock}{Implicazioni pratiche}
 \begin{itemize}
   \item Gratuito, multi–piattaforma, adottabile in laboratorio e su portatili personali.
-  \item Flusso completo: import, pulizia, analisi, grafici e report riproducibili.
   \item Ecosistema e documentazione ampi
 \end{itemize}
 \end{exampleblock}
@@ -191,74 +236,78 @@ Meglio pochi dati ben campionati che molti dati mal distribuiti.
 \end{exampleblock}
 \end{frame}
 
+
+
 % ============================================================
 \section{Panoramica delle possibilità}
 % ============================================================
 
-\begin{frame}{Analisi descrittiva}
-\begin{block}{A cosa serve}
-Valori tipici, variabilità, differenze tra gruppi, outlier. Statistiche di posizione/dispersione, istogrammi, boxplot e scatter guidano le scelte successive.
+\begin{frame}{Dal dato grezzo all’audit informato}
+\begin{block}{Esplorazione iniziale}
+Un progetto di data science inizia con un audit: capire che cosa c’è nel file, come è stato raccolto, quali sono le lacune e dove si annidano errori plausibili. L’esplorazione non è un rito preliminare, ma un’indagine guidata dalle domande: profili delle variabili, controlli di coerenza temporale e spaziale, confronto tra fonti. Il risultato è un quadro sintetico e onesto dello stato dei dati su cui poggeranno tutte le scelte successive.
 \end{block}
-\begin{exampleblock}{Buone domande}
-La variabilità è coerente col fenomeno? Esistono differenze sistematiche? Cosa approfondire dopo?
+\begin{exampleblock}{Esito atteso}
+Un breve \emph{report} con qualità, limiti e ipotesi operative dichiarate: ciò permette di decidere cosa è analizzabile subito, cosa va corretto e dove servono nuove misure.
 \end{exampleblock}
 \end{frame}
 
-\begin{frame}{Inferenza di base (intuizione)}
-\begin{block}{L'idea}
-I dati oscillano per caso. L'inferenza serve a capire se ciò che vediamo è un segnale (effetto reale) o solo rumore.
+\begin{frame}{Integrazione di fonti eterogenee}
+\begin{block}{Mettere insieme ciò che “non nasce assieme”}
+La data science eccelle nel fondere tabelle sperimentali, serie temporali, dati geografici e immagini in un unico spazio analitico. Il valore nasce nell’allineamento: unità, sistemi di riferimento, granularità temporale, codifiche. Integrando misure di campo, osservazioni da remoto e archivi storici, l’insieme diventa più informativo della somma delle parti.
 \end{block}
+\begin{exampleblock}{Esito atteso}
+Dataset coerente e documentato, pronto per domande che richiedono più punti di vista: dove, quando e quanto cambia un fenomeno.
+\end{exampleblock}
+\end{frame}
 
-\begin{block}{Intervallo di confidenza (senza formule)}
-È una forchetta plausibile per il valore vero. 
-Se rifacessimo lo studio molte volte, la forchetta catturerebbe spesso il valore reale.
-Più dati \(\Rightarrow\) forchetta più stretta.
+\begin{frame}{Descrivere per capire: sintesi e comunicazione}
+\begin{block}{Statistica descrittiva che racconta}
+La descrizione non è un passaggio “minore”: è la prima risposta verificabile alle domande. Mediane robuste, intervalli interquartili, distribuzioni e relazioni elementari costruiscono una narrazione leggibile. Figure pulite, assi chiari e didascalie esplicite trasformano i numeri in evidenze, riducendo spazio a interpretazioni ambigue.
 \end{block}
+\begin{exampleblock}{Esito atteso}
+Un pacchetto di figure e tabelle coerenti che permettono a chiunque di ricostruire il ragionamento senza assistenza orale.
+\end{exampleblock}
+\end{frame}
 
-\begin{block}{Test e \textit{p}-value (in parole)}
-Domanda: ``È troppo grande per essere soltanto fortuna?''  
-Un p piccolo dice che il risultato sarebbe raro se non ci fosse effetto. 
-Non dice quanto è grande l'effetto.
+\begin{frame}{Relazioni e spiegazioni: modelli che illuminano}
+\begin{block}{Dalla correlazione all’inferenza}
+I modelli servono a quantificare legami tra variabili e a soppesare l’incertezza. Una regressione ben posta, un modello gerarchico o un approccio bayesiano non promettono verità assolute: esplicitano ipotesi, misurano la forza delle evidenze e separano segnali strutturali dal rumore. Il focus resta sulla domanda scientifica, non sull’algoritmo in sé.
 \end{block}
+\begin{exampleblock}{Esito atteso}
+Stime interpretabili con intervalli credibili/di confidenza e una discussione trasparente delle assunzioni che le rendono valide.
+\end{exampleblock}
+\end{frame}
 
+\begin{frame}{Prevedere con cautela: nowcasting e forecasting}
+\begin{block}{Dare forma alle attese}
+Quando i dati lo consentono, la data science produce previsioni a orizzonti compatibili con la fisica del problema e la qualità dei segnali. La validazione fuori campione, il controllo degli errori e l’aggiornabilità del modello contano più di qualche punto percentuale di accuratezza in addestramento. Le previsioni sono sempre un pacchetto: valore atteso più la sua incertezza.
+\end{block}
+\begin{exampleblock}{Esito atteso}
+Mappe o serie previsionali con bande di incertezza e criteri chiari per l’uso operativo (quando fidarsi, quando sospendere).
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Scoprire strutture: pattern, gruppi e riduzione}
+\begin{block}{Quando i dati suggeriscono categorie}
+Clustering, componenti principali e metodi affini aiutano a individuare pattern ricorrenti e a comprimere l’informazione senza tradirne la sostanza. L’obiettivo non è classificare a tutti i costi, ma proporre raggruppamenti utili a interpretare processi e a comunicare differenze rilevanti. Le etichette nascono dai dati ma si consolidano con il contesto disciplinare.
+\end{block}
+\begin{exampleblock}{Esito atteso}
+Tipologie motivate e riproducibili, accompagnate da profili sintetici che spiegano in che cosa i gruppi differiscono davvero.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Spazio e tempo: analisi geospaziali}
+\begin{block}{Fenomeni che hanno un luogo e una durata}
+Molti problemi sono intrinsecamente spaziali e temporali. La data science gestisce coordinate, proiezioni, vicinanze e dipendenze nel tempo, producendo mappe quantitative e confrontabili. Interpolazioni caute, modelli spaziali e indicatori di cambiamento permettono di localizzare dove accadono le cose e con quale intensità, senza confondere il disegno del campionamento con il fenomeno.
+\end{block}
+\begin{exampleblock}{Esito atteso}
+Carte tematiche leggibili con scale coerenti e metriche riassuntive che aiutano decisioni territoriali informate.
+\end{exampleblock}
 \end{frame}
 
 
-\begin{frame}{Relazioni e previsioni semplici}
-\begin{block}{Correlazione e regressione: l'idea}
-La correlazione descrive quanto due variabili si muovono insieme (direzione e forza dell'associazione). 
-La regressione lineare aggiunge una retta che riassume come, in media, una variabile cambia al variare dell'altra.
-\end{block}
-
-\begin{block}{Intuizione visiva}
-Punti in uno scatter plot: se formano una nuvola con tendenza verso l'alto, l'associazione è positiva; verso il basso, negativa; senza forma, debole o nulla.
-La retta di regressione è la sintesi più semplice di questa tendenza.
-\end{block}
-
-\end{frame}
-
-\begin{frame}{Relazioni e previsioni semplici}
-
-\begin{block}{Cosa ci dà la retta}
-Pendenza: quanto cambia y per un'unità di x (con unità di misura chiare).
-Intercetta: valore di y quando x = 0 (non sempre ha senso pratico).
-R\^2: quanta parte della variabilità di y è spiegata dalla retta.
-\end{block}
-
-\begin{alertblock}{Limite fondamentale}
-Correlazione e regressione descrivono associazioni, non provano causalità.
-\end{alertblock}
-\end{frame}
 
 
-\begin{frame}{Serie climatiche e global warming}
-\begin{block}{Trend e segnali locali}
-Temperature, precipitazioni e indici di siccità sono un banco di prova: documentare trend, coerenza con segnali noti ed eterogeneità spaziale.
-\end{block}
-\begin{alertblock}{Cosa evitare}
-Finestre troppo brevi, discontinuità strumentali non considerate; sempre indicare cambi di stazione/strumento.
-\end{alertblock}
-\end{frame}
 
 
 
@@ -266,7 +315,87 @@ Finestre troppo brevi, discontinuità strumentali non considerate; sempre indica
 \section{Nozioni di statistica di base}
 % ============================================================
 
-\begin{frame}{Tipi di variabili — esempi semplici (global warming)}
+
+
+% ============================================================
+% Intro "Statistica di base" — senza ridondanze
+% ============================================================
+
+\begin{frame}{Perché esiste la statistica}
+\begin{block}{Dare forma all’incertezza}
+La statistica nasce per trarre conclusioni affidabili da dati limitati e rumorosi. Non elimina l’incertezza: la rende misurabile e comunicabile. Il suo valore è nel passaggio da intuizioni a affermazioni verificabili, con un linguaggio che dice esplicitamente quanto è plausibile ciò che concludiamo.
+\end{block}
+\begin{exampleblock}{Esempio}
+Due annate molto calde di fila non bastano a dichiarare un “nuovo clima”: la statistica confronta il segnale atteso dal fenomeno con la variabilità normale che potremmo osservare anche senza cambiamenti strutturali.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Segnale e rumore}
+\begin{block}{Vedere l’andamento sotto la variabilità}
+Ogni misura contiene un \emph{segnale} (ciò che vogliamo studiare) immerso nel \emph{rumore} (fluttuazioni casuali o non controllate). La statistica aiuta a separare i due piani, chiarendo cosa è ripetibile e cosa è episodico. Questo evita letture “a occhio” guidate da eventi estremi o da pochi casi fortunati.
+\end{block}
+\begin{exampleblock}{Esempio }
+Una stagione piovosa con tre nubifragi non implica un regime piovoso diverso: gli eventi estremi alzano alcuni massimi, ma il comportamento “tipico” va letto con strumenti che non si fanno dominare dagli episodi più rari.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Errore di misura}
+\begin{block}{Lo strumento conta quanto il dato}
+Nessun sensore misura “esattamente”. Piccoli bias, derive e risoluzioni finite introducono discrepanze sistematiche o casuali. La statistica non ignora questi limiti: li incorpora, distingue l’errore dello strumento dalla variabilità del fenomeno e suggerisce come correggere o quantificare l’impatto sulle conclusioni.
+\end{block}
+\begin{exampleblock}{Esempio }
+Un termometro che legge costantemente +0.3°C non cambia le differenze giornaliere ma altera medie a lungo termine: prima di confrontare serie, serve stimare e correggere il bias per non scambiare lo strumento per il clima.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Rappresentatività senza formule}
+\begin{block}{Quando “quel che vedi” non è “tutto ciò che c’è”}
+Anche con molte osservazioni, si vede solo una parte del fenomeno e in condizioni specifiche. La statistica invita a chiedersi per chi e per dove valgono le conclusioni e quanto cambierebbero se ripetessimo la raccolta in altri momenti o luoghi. È un esercizio di onestà: dichiarare il raggio di validità dei risultati.
+\end{block}
+\begin{exampleblock}{Esempio }
+Misure di torbidità solo in estate descrivono bene i corsi d’acqua in magra, ma non dicono abbastanza sulle piene autunnali: le conclusioni devono esplicitare questa finestra di osservazione.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Stimare vs. decidere}
+\begin{block}{Dal numero al comportamento operativo}
+Stimare vuol dire quantificare una grandezza con il suo margine di incertezza; decidere vuol dire scegliere un’azione tenendo conto dei costi di errore. La statistica fornisce la parte quantitativa della storia; la scelta finale integra rischi, benefici e contesto applicativo.
+\end{block}
+\begin{exampleblock}{Esempio }
+Se l’innalzamento medio del livello del mare in un porto è stimato a pochi mm/anno, la decisione su opere di difesa non dipende solo dalla stima: pesa di più il costo di sottostimare un evento raro ma impattante.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Controllare le conclusioni}
+\begin{block}{Valutazioni fuori campione}
+Una conclusione è solida se regge a controlli indipendenti: dati non usati per “imparare”, periodi successivi, siti vicini ma non identici. Questo non richiede tecnicismi: basta l’idea che una regola che descrive il passato debba funzionare anche su nuovi casi comparabili.
+\end{block}
+\begin{exampleblock}{Esempio}
+Un metodo che classifica giorni “a rischio frana” si giudica utile se riconosce correttamente i giorni problematici dell’anno successivo, non solo quelli con cui è stato progettato.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Modelli come ipotesi esplicite}
+\begin{block}{Dichiarare assunzioni, verificare residui}
+Un modello è una collezione di ipotesi sul modo in cui il mondo genera i dati. La statistica invita a renderle visibili e a controllare cosa resta “non spiegato”. Se i residui mostrano pattern sistematici, non è il dato a essere sbagliato: è il modello che va raffinato o sostituito.
+\end{block}
+\begin{exampleblock}{Esempio}
+Se le previsioni della temperatura sottostimano sistematicamente le notti serene, il problema non è “il caso”: manca un fattore rilevante, come il raffreddamento radiativo o il tipo di copertura del suolo.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Comunicare l’incertezza}
+\begin{block}{Risultati leggibili senza promesse eccessive}
+La qualità della statistica si vede nella chiarezza con cui comunica cosa si sa e cosa no. Bande, intervalli e note metodologiche non appesantiscono: rendono le figure oneste e riutilizzabili. Un risultato senza margini sembra forte, ma è meno utile perché non dice quanto potrebbe variare al ripetersi delle condizioni.
+\end{block}
+\begin{exampleblock}{Esempio}
+Una curva di previsione delle portate con l’incertezza indica non solo il valore più probabile, ma anche lo spettro di esiti con cui pianificare preallerta e gestione delle risorse.
+\end{exampleblock}
+\end{frame}
+
+
+
+\begin{frame}{Tipi di variabili}
 \begin{block}{Classificazione utile}
 Quantitative (continue/discrete) e qualitative (nominali/ordinali). La scelta degli strumenti dipende dal tipo.
 \end{block}
@@ -283,13 +412,44 @@ Quantitative (continue/discrete) e qualitative (nominali/ordinali). La scelta de
 \end{frame}
 
 % Slide 1 — definizioni
-\begin{frame}{Campione e popolazione}
+\begin{frame}{Campione, popolazione e due idee chiave}
 \begin{block}{Ambito dell'inferenza}
-\textbf{Popolazione} = insieme cui voglio generalizzare.\\
-\textbf{Campione} = porzione osservata.\\
-I criteri di selezione e la copertura influenzano la solidità delle inferenze.
+\textbf{Popolazione} = insieme cui voglio generalizzare. \\
+\textbf{Campione} = porzione osservata. \\
+Le conclusioni nascono dal legame tra ciò che misuro una volta e ciò che accadrebbe se ripetessi idealmente l’esperimento molte volte, nelle stesse condizioni.
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Campione, popolazione e due idee chiave}
+
+\begin{exampleblock}{Legge dei Grandi Numeri }
+Immagina di calcolare la media su campioni sempre più grandi della stessa popolazione. All’inizio oscilla, poi l’ondeggiare si attenua: la media campionaria “si ancora” alla media vera. Più osservazioni non garantiscono verità assolute, ma riducono l’alea del caso. È una legge contro il rumore, non contro i bias: se misuro sempre nello stesso punto sbagliato, la costanza moltiplica l’errore invece di curarlo.
+\end{exampleblock}
+\end{frame}
+
+
+\begin{frame}{Legge dei Grandi Numeri}
+\centering
+\includegraphics[width=\textwidth]{Codes/fig/lln_demo.pdf}
+\end{frame}
+
+
+
+
+
+\begin{frame}{Campione, popolazione e due idee chiave}
+
+\begin{block}{Teorema del Limite Centrale}
+Se ripetessi il campionamento molte volte e ogni volta calcolassi la media, la nuvola di queste medie prenderebbe forma campanulare: quasi normale, centrata sul valore vero, con una dispersione che decresce con la dimensione del campione. 
 \end{block}
 \end{frame}
+
+\begin{frame}{Teorema del Limite Centrale}
+\centering
+\includegraphics[width=\textwidth]{Codes/fig/clt_demo.pdf}
+\end{frame}
+
 
 % Slide 2 — esempio 1
 \begin{frame}{Esempio — Ritiro dei ghiacciai alpini}
@@ -340,7 +500,7 @@ Carote troppo vicine nello stesso canale $\Rightarrow$ pseudoreplicazione.
 % --- POSIZIONE E DISPERSIONE (BASICS CON BLOCCHI) ---
 
 % Slide 1 — Posizione (concetti base)
-\begin{frame}{Posizione: come riassumere un insieme di numeri}
+\begin{frame}{Come riassumere un insieme di numeri}
 \begin{block}{Centri di sintesi (base)}
 \textbf{Media}: media aritmetica dei valori.\\
 \textbf{Mediana}: valore centrale ordinando i dati (robusta a valori strani).\\
@@ -350,6 +510,42 @@ Carote troppo vicine nello stesso canale $\Rightarrow$ pseudoreplicazione.
 Se ci sono \emph{outlier} o misure dubbie, la \textbf{mediana} descrive meglio il “tipico”.
 \end{alertblock}
 \end{frame}
+
+\begin{frame}{Come si calcolano}
+\begin{block}{Formule}
+\textbf{Media aritmetica.} Dati $x_1,\dots,x_n$:
+\[
+\bar x=\frac{1}{n}\sum_{i=1}^n x_i.
+\]
+Sommi tutti i valori e dividi per quanti sono. Ogni valore “pesa” uguale.
+
+\medskip
+\textbf{Mediana.} Ordina i dati: $x_{(1)}\le \dots \le x_{(n)}$. \\
+Se $n$ è dispari: \(\mathrm{Mediana}=x_{(\frac{n+1}{2})}\). \\
+Se $n$ è pari: \(\mathrm{Mediana}=\dfrac{x_{(\frac{n}{2})}+x_{(\frac{n}{2}+1)}}{2}\). \\
+\textbf{Idea intuitiva:} È il “valore di mezzo”: metà dei dati si trova sopra e metà sotto.
+\end{block}
+\end{frame}
+
+\begin{frame}{Come si calcolano}
+
+\begin{block}{Formule}
+\medskip
+\textbf{Moda.} La categoria o il valore più frequente:
+\[
+\mathrm{Moda}=\arg\max_v \#\{\,i:\ x_i=v\,\}.
+\]
+Utile per dati qualitativi; possono esistere più mode a pari frequenza.
+\end{block}
+
+\begin{exampleblock}{Esempio lampo} 
+Dati: \(3,\ 4,\ 5,\ 100\). \\
+Media \(=\frac{3+4+5+100}{4}=28\) (trascinata dall’estremo 100). \\
+Mediana \(=\frac{4+5}{2}=4{,}5\) (stabile anche con l’estremo). \\
+Moda: nessuna (tutte le frequenze uguali a 1).
+\end{exampleblock}
+\end{frame}
+
 
 % Slide 2 — Posizione (esempi)
 \begin{frame}{Posizione — esempi semplici (global warming)}
@@ -399,10 +595,10 @@ Con estremi presenti, l’\textbf{IQR} riassume meglio della sola ampiezza.
 \begin{block}{Concetto}
 \textbf{Positiva}: quando una grandezza aumenta, anche l’altra tende ad aumentare.\\
 \textbf{Negativa}: quando una aumenta, l’altra tende a diminuire.\\
-\textbf{Vicino a zero}: non si vede una relazione chiara.
+\textbf{Vicino a zero}: non si vede una relazione chiara (potrebbe essere non lineare....).
 \end{block}
 \begin{alertblock}{Attenzione}
-\textbf{Correlazione $\neq$ causalità}. 
+\textbf{IMPORTANTE !!!! Correlazione $\neq$ causalità}. 
 \end{alertblock}
 \end{frame}
 
