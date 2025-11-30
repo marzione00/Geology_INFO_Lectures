@@ -1,0 +1,99 @@
+---
+title: "Disegno del Campionamento Geologico (geologia)"
+output: html_document
+---
+
+# Obiettivo
+In questa sezione esploreremo il concetto di **disegno del campionamento geologico**. Impareremo a creare un piano di campionamento, selezionare il numero di campioni necessari e visualizzare i risultati del campionamento.
+
+## 1. Creazione di un campione casuale
+
+Immagina di voler campionare un'area di studio per raccogliere dati geologici. Per farlo, possiamo selezionare dei **campioni casuali** in un'area rettangolare (ad esempio, una regione di 100x100 metri).
+
+```{r}
+# Impostiamo il seme per la riproducibilità
+set.seed(123)
+
+# Definiamo le dimensioni dell'area di studio (100x100 metri)
+area_x <- 100
+area_y <- 100
+
+# Generiamo 10 campioni casuali all'interno dell'area
+n_campioni <- 10
+campioni_x <- runif(n_campioni, 0, area_x)
+campioni_y <- runif(n_campioni, 0, area_y)
+
+# Creiamo un dataframe con le coordinate dei campioni
+campioni <- data.frame(Campione = paste("C", 1:n_campioni, sep = ""),
+                       X = campioni_x, Y = campioni_y)
+
+# Visualizziamo le coordinate dei campioni
+campioni
+```
+
+### Commento al codice:
+- Abbiamo creato un campionamento casuale di **10 campioni** all'interno di un'area di 100x100 metri. Le funzioni `runif()` generano coordinate casuali nell'intervallo specificato (0, 100) per le variabili `X` e `Y`.
+
+## 2. Visualizzazione dei campioni su una mappa
+
+Possiamo ora visualizzare i campioni sulla mappa dell'area di studio. Per fare ciò, utilizziamo un grafico a dispersione, dove le coordinate **X** e **Y** rappresentano la posizione di ciascun campione.
+
+```{r}
+# Creiamo un grafico per visualizzare la distribuzione dei campioni
+library(ggplot2)
+
+ggplot(campioni, aes(x = X, y = Y)) +
+  geom_point(color = "blue", size = 3) +
+  labs(title = "Distribuzione dei Campioni Geologici",
+       x = "Coordinate X (metri)", y = "Coordinate Y (metri)") +
+  xlim(0, 100) + ylim(0, 100) +
+  theme_minimal()
+```
+
+### Commento al codice:
+- Il pacchetto `ggplot2` è utilizzato per creare un grafico a dispersione che mostra la posizione dei campioni sull'area di studio. La funzione `geom_point()` viene utilizzata per tracciare i punti che rappresentano i campioni.
+
+## 3. Disegno del campionamento a griglia
+
+Un altro approccio al campionamento geologico è il campionamento a **griglia**. In questo caso, suddividiamo l'area in celle regolari e campioniamo in modo sistematico, ad esempio ogni 10 metri.
+
+```{r}
+# Impostiamo una griglia regolare di campioni
+distanza_griglia <- 10
+griglia_x <- seq(0, area_x, by = distanza_griglia)
+griglia_y <- seq(0, area_y, by = distanza_griglia)
+
+# Creiamo le coordinate della griglia
+griglia <- expand.grid(X = griglia_x, Y = griglia_y)
+
+# Visualizziamo la griglia di campioni
+ggplot(griglia, aes(x = X, y = Y)) +
+  geom_point(color = "red", size = 2) +
+  labs(title = "Campionamento a Griglia",
+       x = "Coordinate X (metri)", y = "Coordinate Y (metri)") +
+  xlim(0, 100) + ylim(0, 100) +
+  theme_minimal()
+```
+
+### Commento al codice:
+- In questo esempio, creiamo una **griglia regolare** con celle di 10 metri di lato utilizzando `seq()` per generare le coordinate. La funzione `expand.grid()` genera tutte le combinazioni di coordinate X e Y, che rappresentano la posizione dei campioni sulla griglia.
+
+## 4. Campionamento stratificato
+
+Un'altra tecnica di campionamento è il **campionamento stratificato**, dove l'area di studio viene suddivisa in strati (ad esempio, in base alla tipologia di roccia) e vengono raccolti campioni da ciascun strato.
+
+```{r}
+# Creiamo una variabile che rappresenta la tipologia di roccia (strati)
+tipologie_roccia <- c("Sabbia", "Argilla", "Calcare")
+set.seed(456)
+campioni$Tipo_Roccia <- sample(tipologie_roccia, size = n_campioni, replace = TRUE)
+
+# Visualizziamo i campioni con la tipologia di roccia
+campioni
+```
+
+### Commento al codice:
+- Abbiamo aggiunto una colonna `Tipo_Roccia` al dataset per rappresentare la tipologia di roccia per ciascun campione. Utilizziamo la funzione `sample()` per assegnare in modo casuale una tipologia di roccia a ciascun campione.
+
+# Conclusione
+In questa sezione, abbiamo esplorato diversi metodi di **disegno del campionamento geologico**, inclusi il campionamento casuale, il campionamento a griglia e il campionamento stratificato. Abbiamo anche visualizzato la distribuzione dei campioni utilizzando grafici a dispersione con **ggplot2**.

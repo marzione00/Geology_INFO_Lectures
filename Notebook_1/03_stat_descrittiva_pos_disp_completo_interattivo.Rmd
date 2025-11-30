@@ -1,0 +1,95 @@
+---
+title: "Statistica Descrittiva: Posizione e Dispersione (geologia)"
+output: html_document
+---
+
+# Obiettivo
+In questa sezione esploreremo alcune misure statistiche descrittive per i dati geologici. Impareremo a calcolare misure di posizione (media, mediana) e di dispersione (deviazione standard, intervallo interquartile). Inoltre, useremo il pacchetto **ggplot2** per visualizzare i dati.
+
+Il dataset che utilizzeremo contiene informazioni su diversi campioni di roccia, tra cui densità, profondità e temperatura.
+
+## 1. Caricamento dei dati
+
+Carichiamo i dati da un file CSV e diamo un'occhiata alle prime righe del dataset.
+
+```{r}
+# Carichiamo il pacchetto "readr" per leggere i file CSV
+library(readr)
+
+# Carichiamo i dati da un file CSV (simuliamo il percorso del file)
+dati_geologici <- read_csv("dati_geologici_statistiche.csv")
+
+# Visualizziamo le prime righe dei dati
+head(dati_geologici)
+```
+
+### Commento al codice:
+- Il pacchetto `readr` è stato caricato per utilizzare la funzione `read_csv()` che permette di importare facilmente file CSV in R.
+- Con `head(dati_geologici)`, visualizziamo le prime righe del dataset per verificarne il contenuto.
+
+## 2. Calcolare la media e la mediana
+
+Iniziamo calcolando la **media** e la **mediana** della densità dei campioni di roccia. La media rappresenta il valore centrale, mentre la mediana è il valore che divide i dati in due metà uguali.
+
+```{r}
+# Calcoliamo la media della densità
+media_densita <- mean(dati_geologici$Densita)
+
+# Calcoliamo la mediana della densità
+mediana_densita <- median(dati_geologici$Densita)
+
+# Visualizziamo i risultati
+media_densita
+mediana_densita
+```
+
+### Commento al codice:
+- `mean(dati_geologici$Densita)` calcola la **media** della colonna `Densita` del dataframe `dati_geologici`.
+- `median(dati_geologici$Densita)` calcola la **mediana** della stessa colonna.
+
+## 3. Calcolare la deviazione standard e l'intervallo interquartile
+
+La **deviazione standard** misura la variabilità dei dati rispetto alla media, mentre l'**intervallo interquartile (IQR)** rappresenta la distanza tra il primo e il terzo quartile.
+
+```{r}
+# Calcoliamo la deviazione standard della densità
+deviazione_standard <- sd(dati_geologici$Densita)
+
+# Calcoliamo l'intervallo interquartile (IQR) della densità
+iqr_densita <- IQR(dati_geologici$Densita)
+
+# Visualizziamo i risultati
+deviazione_standard
+iqr_densita
+```
+
+### Commento al codice:
+- `sd(dati_geologici$Densita)` calcola la **deviazione standard** della colonna `Densita`, che misura quanto i dati siano sparsi rispetto alla media.
+- `IQR(dati_geologici$Densita)` calcola l'**intervallo interquartile**, che mostra la dispersione dei dati attorno alla mediana.
+
+## 4. Visualizzazione dei dati: Boxplot e Grafico della distribuzione
+
+Creiamo un **boxplot** per visualizzare la dispersione della densità, e un grafico della distribuzione della temperatura dei campioni.
+
+```{r}
+# Creiamo un boxplot per visualizzare la dispersione della densità
+boxplot(dati_geologici$Densita,
+        main = "Boxplot della Densità",
+        ylab = "Densità (g/cm³)",
+        col = "lightblue")
+
+# Creiamo un histogramma per visualizzare la distribuzione della temperatura
+hist(dati_geologici$Temperatura,
+     main = "Distribuzione della Temperatura",
+     xlab = "Temperatura (°C)",
+     col = "lightgreen", 
+     border = "black", 
+     breaks = 10)
+```
+
+### Commento al codice:
+- Il **boxplot** ci aiuta a visualizzare la distribuzione della densità e a identificare eventuali outlier (valori estremi).
+- L'**istogramma** visualizza la distribuzione della temperatura dei campioni, mostrando la frequenza dei vari intervalli di temperatura.
+
+# Conclusione
+Abbiamo calcolato alcune misure statistiche di posizione (media, mediana) e dispersione (deviazione standard, intervallo interquartile), e creato grafici per visualizzare la distribuzione dei dati. Questi strumenti sono fondamentali per l'analisi dei dati geologici.

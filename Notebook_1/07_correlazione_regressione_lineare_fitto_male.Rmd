@@ -1,0 +1,67 @@
+---
+title: "Correlazione e Regressione Lineare (Adattamento Errato)"
+output: html_document
+---
+
+# Obiettivo
+In questa sezione esploreremo un esempio in cui tentiamo di adattare i dati **non lineari** con una **regressione lineare**. Questo mostrerà chiaramente che un modello lineare non si adatta bene ai dati non lineari.
+
+## 1. Creazione di dati non lineari
+
+Creiamo i dati con una relazione **non lineare** tra la **profondità** e la **densità**, come nel precedente esempio.
+
+```{r}
+# Creiamo un dataset con una relazione quadratica tra profondità e densità
+dati_geologici_non_lineari <- data.frame(
+  Campione = c('C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10'),
+  Profondita = c(0, 10, 20, 30, 40, 50, 60, 70, 80, 90),
+  Densita = c(2.0, 2.4, 3.0, 3.5, 3.8, 3.7, 3.2, 2.7, 2.2, 1.9)  # Relazione quadratica
+)
+
+# Visualizziamo la relazione tra le variabili
+library(ggplot2)
+
+ggplot(dati_geologici_non_lineari, aes(x = Profondita, y = Densita)) +
+  geom_point(color = "blue") +
+  labs(title = "Relazione Non Lineare tra Profondità e Densità", 
+       x = "Profondità (m)", y = "Densità (g/cm³)") +
+  theme_minimal()
+```
+
+### Commento al codice:
+- I dati sono costruiti in modo che la **densità** aumenti inizialmente con la **profondità** per poi decrescere. Questa è una relazione non lineare.
+
+## 2. Creazione di un modello di regressione lineare (Adattamento Errato)
+
+Ora tentiamo di adattare una **regressione lineare** a questi dati non lineari. Poiché la relazione è curvilinea, ci aspettiamo che la regressione lineare non si adatti bene ai dati.
+
+```{r}
+# Creiamo un modello di regressione lineare
+modello_regressione_lineare <- lm(Densita ~ Profondita, data = dati_geologici_non_lineari)
+
+# Visualizziamo il sommario del modello
+summary(modello_regressione_lineare)
+```
+
+### Commento al codice:
+- La funzione `lm()` è utilizzata per creare un modello di regressione lineare. Tuttavia, poiché i dati sono non lineari, il modello lineare non sarà adatto, e la qualità del modello sarà bassa.
+
+## 3. Visualizzazione della retta di regressione lineare
+
+Aggiungiamo la **retta di regressione lineare** al grafico a dispersione. Poiché i dati sono non lineari, la retta non si adatterà bene ai punti.
+
+```{r}
+# Aggiungiamo la retta di regressione lineare al grafico a dispersione
+ggplot(dati_geologici_non_lineari, aes(x = Profondita, y = Densita)) +
+  geom_point(color = "blue") +
+  geom_smooth(method = "lm", color = "red") +
+  labs(title = "Regressione Lineare su Dati Non Lineari", 
+       x = "Profondità (m)", y = "Densità (g/cm³)") +
+  theme_minimal()
+```
+
+### Commento al codice:
+- La funzione `geom_smooth(method = "lm")` aggiunge la **retta di regressione lineare** al grafico. Poiché i dati non seguono una relazione lineare, la retta di regressione non si adatterà correttamente e mostrerà una distorsione evidente.
+
+# Conclusione
+In questa sezione, abbiamo mostrato come un **modello di regressione lineare** non si adatti bene a **dati non lineari**. Sebbene la regressione lineare sia una tecnica potente, non è adatta per dati che seguono relazioni curvilinee, come nel nostro esempio.

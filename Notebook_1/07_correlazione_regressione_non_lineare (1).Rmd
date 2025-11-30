@@ -1,0 +1,83 @@
+---
+title: "Correlazione e Regressione Non Lineare (geologia)"
+output: html_document
+---
+
+# Obiettivo
+In questa sezione esploreremo un esempio in cui i dati seguono una relazione **non lineare**. In particolare, costruiremo un modello di regressione quadratica per adattarci a dati che non possono essere descritti con una semplice retta.
+
+## 1. Creazione di dati non lineari
+
+Supponiamo che la **densità** dei campioni geologici segua una relazione quadratica con la **profondità**. A partire da una profondità iniziale, la densità aumenta per poi decrescere a profondità maggiori.
+
+```{r}
+# Creiamo un dataset con una relazione quadratica tra profondità e densità
+dati_geologici_non_lineari <- data.frame(
+  Campione = c('C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10'),
+  Profondita = c(0, 10, 20, 30, 40, 50, 60, 70, 80, 90),
+  Densita = c(2.0, 2.4, 3.0, 3.5, 3.8, 3.7, 3.2, 2.7, 2.2, 1.9)  # Relazione quadratica
+)
+
+# Calcoliamo il coefficiente di correlazione
+correlazione_non_lineare <- cor(dati_geologici_non_lineari$Profondita, dati_geologici_non_lineari$Densita)
+
+# Visualizziamo il risultato
+correlazione_non_lineare
+```
+
+### Commento al codice:
+- In questo esempio, i dati seguono una relazione quadratica, dove la densità aumenta inizialmente con la profondità per poi decrescere. La funzione `cor()` calcola la **correlazione** tra le variabili, che in questo caso sarà bassa, poiché non c'è una relazione lineare.
+
+## 2. Visualizzazione della relazione non lineare con un grafico a dispersione
+
+Poiché i dati non sono lineari, la correlazione lineare non è un buon indicatore della relazione tra le due variabili. Creiamo un grafico a dispersione per visualizzare la forma della relazione.
+
+```{r}
+# Visualizziamo la relazione non lineare con un grafico a dispersione
+library(ggplot2)
+
+ggplot(dati_geologici_non_lineari, aes(x = Profondita, y = Densita)) +
+  geom_point(color = "blue") +
+  labs(title = "Relazione Non Lineare tra Profondità e Densità", 
+       x = "Profondità (m)", y = "Densità (g/cm³)") +
+  theme_minimal()
+```
+
+### Commento al codice:
+- Il grafico a dispersione mostra chiaramente che la relazione tra la **profondità** e la **densità** non è lineare. La densità aumenta fino a un certo punto, poi inizia a diminuire, formando una curva.
+
+## 3. Creazione di un modello di regressione quadratica
+
+Poiché i dati non sono lineari, possiamo adattare una **regressione quadratica** ai dati. La regressione quadratica include un termine al quadrato della variabile indipendente per modellare la relazione curvilinea.
+
+```{r}
+# Creiamo un modello di regressione quadratica
+modello_regressione_non_lineare <- lm(Densita ~ poly(Profondita, 2), data = dati_geologici_non_lineari)
+
+# Visualizziamo il sommario del modello
+summary(modello_regressione_non_lineare)
+```
+
+### Commento al codice:
+- La funzione `poly(Profondita, 2)` crea un termine quadratico per la variabile `Profondita`, permettendo al modello di adattarsi a una relazione non lineare.
+- Il comando `summary(modello_regressione_non_lineare)` mostra i dettagli del modello, che includono i coefficienti e l'**R²**.
+
+## 4. Visualizzazione della retta di regressione quadratica
+
+Aggiungiamo ora la **retta di regressione quadratica** al grafico a dispersione per visualizzare come il modello si adatta ai dati non lineari.
+
+```{r}
+# Aggiungiamo la retta di regressione quadratica al grafico a dispersione
+ggplot(dati_geologici_non_lineari, aes(x = Profondita, y = Densita)) +
+  geom_point(color = "blue") +
+  geom_smooth(method = "lm", formula = y ~ poly(x, 2), color = "red") +
+  labs(title = "Regressione Quadratica tra Profondità e Densità", 
+       x = "Profondità (m)", y = "Densità (g/cm³)") +
+  theme_minimal()
+```
+
+### Commento al codice:
+- La funzione `geom_smooth(method = "lm", formula = y ~ poly(x, 2))` aggiunge la **retta di regressione quadratica** al grafico a dispersione. La retta si adatta molto meglio ai dati non lineari rispetto a una retta di regressione lineare.
+
+# Conclusione
+In questa sezione, abbiamo creato un esempio di **regressione quadratica** per modellare una relazione non lineare tra la **profondità** e la **densità**. Abbiamo visualizzato la relazione e la retta di regressione, e abbiamo visto come la regressione lineare non sarebbe stata adeguata per questi dati.
