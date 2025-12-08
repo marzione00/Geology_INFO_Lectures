@@ -1,0 +1,1544 @@
+\documentclass[12pt]{beamer}
+
+% ==============================
+% Tema e impostazioni generali
+% ==============================
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\usefonttheme{professionalfonts} % rispetta i font scelti
+\usefonttheme{serif}             % usa font serif anche per i titoli
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+
+% Codifica
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+% ======== FONT STILE "Ars Classica" (Palatino) ========
+% Palatino per testo+matematica, spaziatura e microtype
+\usepackage{times} % small caps + oldstyle figures come ArsClassica
+\linespread{1.05}             % Palatino più arioso (stile classicthesis/arsclassica)
+\usepackage[final]{microtype} % kerning e protrusione
+
+% Pacchetti utili
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+
+% Tipografia titoli
+\setbeamerfont{title}{size=\Huge}
+\setbeamerfont{frametitle}{size=\Large}
+\setbeamerfont{section title}{size=\Huge}
+\setbeamerfont{subsection title}{size=\large}
+
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{red!60!black},
+  showstringspaces=false,
+  frame=single,
+  columns=fullflexible,
+  breaklines=true
+}
+
+% Pagina sezione ben visibile
+\setbeamertemplate{section page}{%
+  \begin{centering}
+    \vfill
+    {\usebeamerfont{section title}\color{red!70!black}\bfseries \insertsection}\par
+    \vspace{0.8em}
+    \rule{0.6\textwidth}{0.6pt}
+    \vfill
+  \end{centering}}
+\AtBeginSection{\begin{frame}[plain]\sectionpage\end{frame}}
+
+% ==============================
+% PALETTE (stile screenshot) & FOOTLINE
+% ==============================
+\definecolor{barL}{HTML}{C62828}   % rosso scuro (sinistra)
+\definecolor{barM}{HTML}{E57373}   % rosso tenue/rosa (centro)
+\definecolor{barR}{HTML}{F2A1A1}   % salmone chiaro (destra)
+
+\setbeamercolor{footbar left}{bg=barL,fg=white}
+\setbeamercolor{footbar mid}{bg=barM,fg=white}
+\setbeamercolor{footbar right}{bg=barR,fg=black}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.8ex,dp=1.2ex,center]{footbar left}%
+      \usebeamerfont{footline}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.50\paperwidth,ht=2.8ex,dp=1.2ex,center]{footbar mid}%
+      \usebeamerfont{footline}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.8ex,dp=1.2ex,center]{footbar right}%
+      \usebeamerfont{footline}\insertdate\hspace{1em}%
+      \insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% ==============================
+% Blocchi: rosso soffuso coordinato
+% ==============================
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\setbeamercolor{block title}{bg=barM!80!black, fg=white}
+\setbeamercolor{block body}{ bg=barM!10!white, fg=black}
+
+\setbeamercolor{alertblock title}{bg=barL!85!black, fg=white}
+\setbeamercolor{alertblock body}{ bg=barL!7!white,  fg=black}
+
+\setbeamercolor{exampleblock title}{bg=barM!70!black, fg=white}
+\setbeamercolor{exampleblock body}{ bg=barR!15!white, fg=black}
+
+\setbeamerfont{block title}{series=\bfseries,size=\normalsize}
+\setbeamerfont{block body}{size=\normalsize}
+
+
+% ==============================
+% Titolo (versioni corte per la barra)
+% ==============================
+\title[Introduzione a R e all'analisi dati]{Introduzione a R e all'analisi dati}
+\author[Marzio De Corato]{Marzio De Corato}
+
+
+% ============================================================
+\begin{document}
+
+\usebackgroundtemplate{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{cover.png}%
+}
+\begin{frame}
+  \vspace{6.5cm}\titlepage
+\end{frame}
+% qui azzeri lo sfondo
+\usebackgroundtemplate{}
+
+
+
+% ==================================================
+\section{Introduzione}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Obiettivi della lezione}
+\begin{block}{Cosa impareremo}
+\begin{itemize}
+  \item Capire che cos'è un \textbf{dataset geofisico}.
+  \item Leggere un \textbf{dataset climatico reale} (Cuveglio e Varese v.Appiani).
+  \item Calcolare medie, estremi e confronti tra anni e stazioni.
+  \item Gestire \textbf{valori mancanti} e codici speciali.
+  \item Visualizzare i dati con grafici prodotti in \textbf{R}.
+  \item Collegare i risultati a domande geologiche concrete.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Cos'è un dataset geofisico (1/2)}
+\begin{block}{Idea generale}
+\begin{itemize}
+  \item Tabella di misure che descrivono lo stato del sistema Terra.
+  \item Ambiti tipici:
+  \begin{itemize}
+    \item atmosfera: T, P, vento, pressione, umidità;
+    \item idrosfera: portate, livelli, falde;
+    \item litosfera: sismicità, frane, deformazioni;
+    \item criosfera: neve, ghiaccio.
+  \end{itemize}
+  \item Ogni misura è legata a data/ora e posizione.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Cos'è un dataset geofisico (2/2)}
+\begin{block}{Il caso di studio}
+\begin{itemize}
+  \item Serie temporali \textbf{giornaliere} di:
+  \begin{itemize}
+    \item temperatura media, minima, massima (Cuveglio);
+    \item precipitazione cumulata giornaliera (Cuveglio e Varese).
+  \end{itemize}
+  \item Una riga per ogni giorno della serie.
+  \item Ogni colonna ha un significato fisico ben preciso.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Variabili climatiche di base}
+\begin{block}{Temperatura dell'aria}
+\begin{itemize}
+  \item Misura lo stato termico dell’aria vicino al suolo.
+  \item Spesso si usano media, minima e massima giornaliere.
+  \item Influenza neve, gelo–disgelo, evaporazione.
+\end{itemize}
+\end{block}
+\begin{block}{Precipitazione}
+\begin{itemize}
+  \item Quantità di acqua caduta al suolo (mm).
+  \item Nel nostro dataset: \textbf{cumulata giornaliera}.
+  \item Rilevante per falde, portate e rischio idrogeologico.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% ==================================================
+\section{Il dataset climatico reale}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Le stazioni meteorologiche}
+\begin{block}{Cuveglio e Varese v.Appiani}
+\begin{itemize}
+  \item \textbf{Cuveglio}: stazione in valle prealpina.
+  \item \textbf{Varese v.Appiani}: stazione in area urbana/suburbana.
+  \item Area simile, contesti diversi:
+  \begin{itemize}
+    \item quota differente;
+    \item orografia diversa;
+    \item grado di urbanizzazione variabile.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Variabili misurate alle stazioni}
+\begin{block}{Stazione Cuveglio}
+\begin{itemize}
+  \item Temperatura media giornaliera (°C).
+  \item Temperatura minima e massima giornaliera (°C).
+  \item Precipitazione cumulata giornaliera (mm).
+\end{itemize}
+\end{block}
+\begin{block}{Stazione Varese v.Appiani}
+\begin{itemize}
+  \item Precipitazione cumulata giornaliera (mm).
+  \item Stessa unità di misura, utile per confronti.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Estensione temporale e risoluzione}
+\begin{block}{Periodo coperto}
+\begin{itemize}
+  \item Dati dal \textbf{1 settembre 2003} al \textbf{31 agosto 2025}.
+  \item Circa \textbf{8036 giorni} per stazione.
+\end{itemize}
+\end{block}
+\begin{block}{Risoluzione temporale}
+\begin{itemize}
+  \item Un record per ogni giorno.
+  \item Valori giornalieri derivati da misure orarie.
+  \item Serie quasi continua, adatta a analisi climatiche.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Fuso orario e ora solare}
+\begin{block}{Impostazione temporale}
+\begin{itemize}
+  \item Dati in \textbf{ora solare} (\textbf{UTC+1}).
+  \item Niente cambio a ora legale (UTC+2).
+  \item I giorni sono paragonabili tra anni diversi.
+\end{itemize}
+\end{block}
+\begin{block}{Perché è importante}
+\begin{itemize}
+  \item Evita problemi con salti di un’ora.
+  \item Facilita l’uso di date e orari in R.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Estratto del dataset: temperatura Cuveglio}
+\small
+\begin{block}{Esempio di righe}
+\begin{center}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllll}
+\toprule
+Id & Data-Ora & T media & T min oraria & T max oraria \\
+\midrule
+8151 & 2003/09/01 00:00 & 18.3 & 13.2 & 24.7 \\
+8151 & 2003/09/02 00:00 & 17.6 & 12.9 & 23.5 \\
+8151 & 2003/09/03 00:00 & 19.1 & 14.0 & 25.2 \\
+8151 & 2003/09/04 00:00 & 20.0 & 15.3 & 26.4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{center}
+\end{block}
+\normalsize
+\begin{block}{Interpretazione}
+\begin{itemize}
+  \item Una riga = un giorno.
+  \item \textbf{Id}: identifica il sensore di temperatura.
+  \item \textbf{Data-Ora}: giorno, sempre a mezzanotte.
+  \item T media, minima, massima su base giornaliera.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Estratto del dataset: precipitazione Cuveglio}
+\small
+\begin{block}{Esempio di righe}
+\begin{center}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllll}
+\toprule
+Id & Data-Ora & P giornaliera & P min oraria & P max oraria \\
+\midrule
+8150 & 2003/09/01 00:00 & 12.4 & 0.0 & 6.8 \\
+8150 & 2003/09/02 00:00 &  0.0 & 0.0 & 0.0 \\
+8150 & 2003/09/03 00:00 &  3.2 & 0.0 & 2.1 \\
+8150 & 2003/09/04 00:00 &  0.0 & 0.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{center}
+\end{block}
+\normalsize
+\begin{block}{Interpretazione}
+\begin{itemize}
+  \item \textbf{P giornaliera}: pioggia totale del giorno (mm).
+  \item Giorni con 0.0 mm = giorni secchi.
+  \item P max oraria: intensità massima all’interno del giorno.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Estratto del dataset: precipitazione Varese}
+\small
+\begin{block}{Esempio di righe}
+\begin{center}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllll}
+\toprule
+Id & Data-Ora & P giornaliera & P min oraria & P max oraria \\
+\midrule
+8228 & 2003/09/01 00:00 &  5.2 & 0.0 & 3.1 \\
+8228 & 2003/09/02 00:00 &  0.0 & 0.0 & 0.0 \\
+8228 & 2003/09/03 00:00 &  8.5 & 0.0 & 4.0 \\
+8228 & 2003/09/04 00:00 &  0.0 & 0.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{center}
+\end{block}
+\normalsize
+\begin{block}{Confronto con Cuveglio}
+\begin{itemize}
+  \item Stessa struttura di colonne.
+  \item Cambia \textbf{Id} e localizzazione.
+  \item Confronti annui e stagionali diventano immediati.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Valori mancanti: codice -999}
+\small
+\begin{block}{Esempio}
+\begin{center}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllll}
+\toprule
+Id & Data-Ora & T media & T min oraria & T max oraria \\
+\midrule
+8151 & 2003/09/10 00:00 & -999 & -999 & -999 \\
+8151 & 2003/09/11 00:00 & 17.0 & 12.3 & 23.1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{center}
+\end{block}
+\normalsize
+\begin{block}{Significato}
+\begin{itemize}
+  \item \texttt{-999} = dato mancante o non utilizzabile.
+  \item Verrà trasformato in \texttt{NA} durante l’import in R.
+  \item È essenziale eliminare o gestire questi codici prima delle analisi.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% ==================================================
+\section{Primi passi in R}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Flusso di lavoro in R}
+\begin{block}{Passi principali}
+\begin{itemize}
+  \item Importare i file \texttt{.csv}.
+  \item Esplorare struttura e dimensioni del dataset.
+  \item Convertire le date nel formato adatto.
+  \item Gestire i valori mancanti (\texttt{NA}).
+  \item Aggregare su base mensile/annuale.
+  \item Costruire grafici con \texttt{ggplot2}.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Perché usare R in geologia}
+\begin{block}{Vantaggi}
+\begin{itemize}
+  \item Linguaggio pensato per statistica e analisi dati.
+  \item Librerie mirate: \texttt{dplyr}, \texttt{tidyr}, \texttt{ggplot2}, \texttt{lubridate}.
+  \item Ampio uso in climatologia, idrologia, ecologia.
+\end{itemize}
+\end{block}
+\begin{block}{Obiettivo didattico}
+\begin{itemize}
+  \item Non diventare programmatori puri.
+  \item Diventare geologi capaci di:
+  \begin{itemize}
+    \item leggere dataset reali;
+    \item scrivere script brevi ma riproducibili;
+    \item interpretare i risultati quantitativi.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Importare il dataset di temperatura in R}
+\begin{block}{Codice di esempio}
+\begin{lstlisting}[language=R]
+library(readr)
+
+cuve_temp <- read_csv(
+  "Cuveglio_temp.csv",
+  na = "-999"
+)
+
+names(cuve_temp)[1:5] <- c(
+  "id_sensore", "data_ora",
+  "t_media", "t_min_oraria",
+  "t_max_oraria"
+)
+\end{lstlisting}
+\end{block}
+\end{frame}
+\begin{frame}[fragile]{Importare il dataset di temperatura in R}
+\begin{block}{Cosa succede}
+\begin{itemize}
+  \item Il file viene caricato in un data frame R.
+  \item Il codice \texttt{-999} viene convertito in \texttt{NA}.
+  \item Le colonne ricevono nomi più comodi per l’analisi.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Convertire le date in oggetti Date}
+\begin{block}{Codice di esempio}
+\begin{lstlisting}[language=R]
+library(lubridate)
+
+cuve_temp$Data <- as.Date(
+  cuve_temp$data_ora,
+  format = "%Y/%m/%d %H:%M"
+)
+\end{lstlisting}
+\end{block}
+\begin{block}{Vantaggi}
+\begin{itemize}
+  \item Possiamo usare le funzioni di \texttt{lubridate}.
+  \item Estrarre anno, mese, giorno è immediato.
+  \item Filtri per intervalli temporali diventano semplici.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Aggregare la temperatura su base mensile}
+\begin{block}{Codice con \texttt{dplyr}}
+\begin{lstlisting}[language=R]
+library(dplyr)
+
+cuve_temp_mens <- cuve_temp %>%
+  mutate(anno = year(Data),
+         mese = month(Data)) %>%
+  group_by(anno, mese) %>%
+  summarise(
+    t_med_mese = mean(t_media, na.rm = TRUE),
+    .groups = "drop"
+  )
+\end{lstlisting}
+\end{block}
+\end{frame}
+\begin{frame}[fragile]{Aggregare la temperatura su base mensile}
+\begin{block}{Risultato}
+\begin{itemize}
+  \item Un data frame con una riga per ogni coppia anno–mese.
+  \item La colonna \texttt{t\_med\_mese} contiene la temperatura media mensile.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% ==================================================
+\section{Alcuni esempi}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Figura 1: temperatura giornaliera (Cuveglio)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Serie completa}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_temp_daily}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Temperatura media giornaliera per tutto il periodo.
+        \item Stagionalità netta: inverni freddi, estati calde.
+        \item Eventuali buchi indicano dati mancanti.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 2: precipitazione giornaliera (Cuveglio)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Serie completa}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_prcp_daily}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Giorni secchi alternati a picchi di precipitazione.
+        \item Alcuni eventi mostrano intensità molto elevata.
+        \item È il quadro più “crudo” del regime delle piogge.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 3: temperatura media mensile (Cuveglio)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Andamento mensile}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_temp_monthly}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Temperature medie calcolate su base mensile.
+        \item Riduce il “rumore” giornaliero.
+        \item Aiuta a cogliere pattern climatici più stabili.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 4: precipitazione mensile (Cuveglio)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Totali mensili}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_prcp_monthly}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Pioggia totale caduta in ogni mese.
+        \item Evidenzia mesi tipicamente più piovosi.
+        \item Utile per valutare la stagionalità delle piogge.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 5: precipitazione annua (Cuveglio)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Totali annuali}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_prcp_yearly}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Pioggia totale per ogni anno della serie.
+        \item Anni molto piovosi e molto secchi emergono subito.
+        \item Può suggerire tendenze di lungo periodo (da verificare).
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 6: istogramma T media giornaliera}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Distribuzione T}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_temp_hist}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Distribuzione delle temperature medie giornaliere.
+        \item Classi di temperatura più frequenti e valori rari.
+        \item Indica se la distribuzione è simmetrica o sbilanciata.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 7: boxplot T per mese}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Variabilità mensile}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_temp_box_month}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Distribuzione della T media in ciascun mese.
+        \item Mediana, quartili e outlier mensili.
+        \item Mesi con maggiore variabilità termica.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 8: istogramma P giornaliera (giorni piovosi)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Distribuzione P}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_prcp_hist}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Distribuzione delle intensità di pioggia nei giorni piovosi.
+        \item La coda a destra rappresenta gli eventi più intensi.
+        \item Utile per capire quanto sono frequenti le piogge forti.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 9: boxplot P per mese (giorni piovosi)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Variabilità P mensile}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_prcp_box_month}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Distribuzione della pioggia giornaliera per ogni mese.
+        \item Mesi con piogge tipicamente più intense.
+        \item Mesi con più outlier (eventi estremi).
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 10: heatmap T giornaliera (Cuveglio)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Anno vs giorno}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_temp_heatmap}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Ogni riga = un anno, ogni colonna = un giorno.
+        \item Il colore rappresenta la temperatura media giornaliera.
+        \item Stagionalità e anomalie termiche diventano evidenti.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 11: heatmap P giornaliera (Cuveglio)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Anno vs giorno}
+      \centering
+      \includegraphics[width=\textwidth]{fig_cuve_prcp_heatmap}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Colore proporzionale alla pioggia giornaliera.
+        \item Eventi intensi emergono come punti scuri.
+        \item È facile vedere in quali periodi si concentrano le piogge.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura 12: confronto annuo Cuveglio–Varese}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Totali annui}
+      \centering
+      \includegraphics[width=\textwidth]{fig_prcp_cuve_vs_varese_yearly}
+    \end{block}
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \begin{block}{\small Cosa mostra}
+      \small
+      \begin{itemize}
+        \item Barre per Cuveglio e Varese per ogni anno.
+        \item Stazione mediamente più piovosa nel periodo.
+        \item Differenze legate a quota, orografia e contesto urbano.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+
+% ==================================================
+\section{Valori mancanti ed estremi}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Valori mancanti: perché ci sono}
+\begin{block}{Cause tipiche}
+\begin{itemize}
+  \item Guasti del sensore o mancanza di alimentazione.
+  \item Manutenzione programmata.
+  \item Errori di trasmissione dati.
+  \item Dati scartati dai controlli di qualità.
+\end{itemize}
+\end{block}
+\begin{block}{Effetti sull’analisi}
+\begin{itemize}
+  \item Medie e totali possono essere falsati.
+  \item Alcune funzioni R falliscono se non gestiamo i \texttt{NA}.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Contare i dati mancanti in R}
+\begin{block}{Esempio sulla temperatura}
+\begin{lstlisting}[language=R]
+n_miss_t <- sum(is.na(cuve_temp$t_media))
+perc_miss_t <- mean(is.na(cuve_temp$t_media)) * 100
+\end{lstlisting}
+\end{block}
+\begin{block}{Interpretazione}
+\begin{itemize}
+  \item \texttt{n\_miss\_t}: numero di giorni senza temperatura media.
+  \item \texttt{perc\_miss\_t}: percentuale di giorni mancanti.
+  \item Lo stesso si può fare per la precipitazione.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Strategie per trattare i missing}
+\begin{block}{Approcci possibili}
+\begin{itemize}
+  \item Ignorare i \texttt{NA} con \texttt{na.rm = TRUE}.
+  \item Interpolare buchi brevi (1–2 giorni).
+  \item Escludere periodi con buchi lunghi (mesi/anni).
+\end{itemize}
+\end{block}
+\begin{block}{Buone pratiche}
+\begin{itemize}
+  \item Documentare sempre le scelte.
+  \item Evitare di “inventare” troppi dati.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Estremi di temperatura: esempi di indici}
+\begin{block}{Definizioni semplici}
+\begin{itemize}
+  \item Giorni di gelo: T minima < 0 °C.
+  \item Giorni estivi: T massima > 25 °C.
+  \item Notti tropicali: T minima > 20 °C.
+  \item Ondate di calore: più giorni consecutivi sopra una soglia elevata.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Estremi di precipitazione: esempi di indici}
+\begin{block}{Definizioni semplici}
+\begin{itemize}
+  \item Giorni piovosi: P \(\geq\) 1 mm.
+  \item Giorni molto piovosi: P \(\geq\) 10 mm.
+  \item Giorni estremamente piovosi: P \(\geq\) 20–30 mm.
+  \item Massimo giornaliero annuo.
+  \item Sequenza secca massima (giorni consecutivi con P = 0).
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+
+% ==================================================
+\section{Smoothing dei dati temporali}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Perché fare smoothing?}
+\begin{block}{Motivazione intuitiva}
+\begin{itemize}
+  \item I dati giornalieri sono spesso \textbf{rumorosi}:
+  \begin{itemize}
+    \item variazioni casuali;
+    \item errori di misura;
+    \item fenomeni locali di breve durata.
+  \end{itemize}
+  \item Lo \textbf{smoothing} serve a:
+  \begin{itemize}
+    \item mettere in evidenza il \textbf{trend} di fondo;
+    \item ridurre il rumore ad alta frequenza;
+    \item facilitare l’interpretazione visiva.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Rumore vs segnale}
+\begin{block}{Concetto}
+\begin{itemize}
+  \item \textbf{Segnale}: la parte del dato che ci interessa davvero (trend, stagioni).
+  \item \textbf{Rumore}: fluttuazioni “casuali” che non vogliamo enfatizzare.
+  \item Nei dati ambientali:
+  \begin{itemize}
+    \item il segnale può essere la tendenza al riscaldamento;
+    \item il rumore sono oscillazioni giorno per giorno.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\begin{block}{Obiettivo}
+\begin{itemize}
+  \item Lo smoothing prova a \textbf{tenere il segnale} e a \textbf{ridurre il rumore}.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Media mobile: idea di base}
+\begin{block}{Definizione qualitativa}
+\begin{itemize}
+  \item La \textbf{media mobile} sostituisce ogni valore con la media dei valori vicini.
+  \item Esempio (media mobile su 7 giorni):
+  \begin{itemize}
+    \item per il giorno 10, si fa la media dei giorni 7--13;
+    \item il valore risultante è più “morbido” del dato originale.
+  \end{itemize}
+  \item È una forma semplice e molto usata di smoothing.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Scelta della finestra di smoothing}
+\begin{block}{Larghezza della finestra}
+\begin{itemize}
+  \item \textbf{Finestra corta} (es. 3 giorni):
+  \begin{itemize}
+    \item riduce poco il rumore;
+    \item conserva bene la variabilità.
+  \end{itemize}
+  \item \textbf{Finestra media} (es. 7--15 giorni):
+  \begin{itemize}
+    \item compromesso tra dettaglio e leggibilità;
+    \item utile per molte applicazioni.
+  \end{itemize}
+  \item \textbf{Finestra lunga} (es. 30--90 giorni):
+  \begin{itemize}
+    \item mostra solo l’andamento di fondo;
+    \item rischia di nascondere episodi brevi ma importanti.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Smoothing vs aggregazione}
+\begin{block}{Differenze concettuali}
+\begin{itemize}
+  \item \textbf{Aggregazione}:
+  \begin{itemize}
+    \item si passa da dati giornalieri a mensili, annuali, ecc.;
+    \item si perde completamente l’informazione intra-mese.
+  \end{itemize}
+  \item \textbf{Smoothing}:
+  \begin{itemize}
+    \item si mantiene la stessa risoluzione (es. giornaliera);
+    \item si calcola una media locale scorrevole;
+    \item il grafico è più liscio, ma ancora “giorno per giorno”.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\begin{block}{Quando usare cosa}
+\begin{itemize}
+  \item \textbf{Aggregazione}: confronti tra anni, bilanci mensili.
+  \item \textbf{Smoothing}: capire la forma del segnale nel tempo.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Effetti dello smoothing}
+\begin{block}{Vantaggi}
+\begin{itemize}
+  \item Riduce il rumore casuale visivo.
+  \item Rende più facili da vedere:
+  \begin{itemize}
+    \item trend di lungo periodo;
+    \item transizioni lente (es. inizio stagione delle piogge).
+  \end{itemize}
+\end{itemize}
+\end{block}
+\begin{block}{Limiti}
+\begin{itemize}
+  \item Può \textbf{attenuare i picchi estremi}.
+  \item Può introdurre ritardi: il picco smussato non è esattamente in corrispondenza del picco reale.
+  \item Se usato in modo eccessivo, può nascondere informazioni importanti.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Esempio R: generare una serie giornaliera sintetica}
+\footnotesize
+
+\begin{block}{Codice: dati inventati con trend + rumore}
+\begin{lstlisting}[language=R,basicstyle=\ttfamily\scriptsize]
+set.seed(123)
+library(dplyr)
+library(ggplot2)
+# 2 anni di dati giornalieri fittizi
+giorni <- seq.Date(as.Date("2020-01-01"),
+                   as.Date("2021-12-31"),
+                   by = "day")
+n <- length(giorni)
+dati <- tibble(
+  data = giorni,
+  trend = seq(from = 10, to = 15, length.out = n),   # trend lento crescente
+  # stagionalita' annuale approssimativa
+  stagione = 5 * sin(2 * pi * as.numeric(format(data, "%j")) / 365),
+  rumore = rnorm(n, mean = 0, sd = 2), # rumore casuale
+  valore = trend + stagione + rumore
+)
+\end{lstlisting}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Esempio R: generare una serie giornaliera sintetica}
+\footnotesize
+
+\begin{block}{Idea}
+\begin{itemize}
+  \item \texttt{valore} è una “temperatura fittizia” con trend, stagionalità e rumore.
+  \item Useremo questa serie per mostrare gli effetti dello smoothing.
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Esempio R: media mobile a 7 giorni}
+\begin{block}{Aggiungere la media mobile}
+\footnotesize
+\begin{lstlisting}[language=R]
+library(zoo)  # per rollmean
+dati_smooth <- dati %>%
+  mutate(
+    ma7 = rollmean(valore, k = 7,
+                   fill = NA, align = "center")
+  )
+\end{lstlisting}
+\footnotesize
+\end{block}
+\begin{block}{Significato}
+\begin{itemize}
+  \item \texttt{ma7} = media mobile centrata su 7 giorni. Ad ogni giorno viene associata la media del giorno,
+        dei 3 giorni prima e dei 3 dopo. Le prime e ultime 3 righe restano \texttt{NA} perché
+        non si può centrare la finestra.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Esempio R: grafico dati grezzi vs media mobile}
+\begin{block}{Codice per il grafico}
+\footnotesize
+\begin{lstlisting}[language=R]
+p_smooth <- ggplot(dati_smooth,  aes(x = data)) + geom_line(aes(y = valore))
+ + geom_line(aes(y = ma7), linewidth = 1.1) + labs(x = "Data",
+       y = "Valore", title = "Serie giornaliera sintetica",
+       subtitle = "Dati grezzi e media mobile a 7 giorni")
+
+p_smooth
+\end{lstlisting}
+\normalsize
+\end{block}
+\end{frame}
+
+
+\begin{frame}[fragile]{Esempio R: grafico dati grezzi vs media mobile}
+\begin{block}{Cosa vedremo}
+\begin{itemize}
+  \item Una linea “frastagliata” per i dati originali.
+  \item Una linea molto più liscia per la media mobile a 7 giorni.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Figura smoothing: dati grezzi vs media mobile}
+\begin{block}{\small Serie sintetica e media mobile a 7 giorni}
+\begin{center}
+\includegraphics[width=\textwidth]{fig_smooth_ma7_example}
+\end{center}
+\end{block}
+\begin{block}{Lettura del grafico}
+\begin{itemize}
+  \item La linea liscia segue il comportamento generale della serie.
+  \item I picchi molto brevi vengono attenuati.
+  \item Il trend di fondo risulta più evidente rispetto ai dati grezzi.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Esempio R: confrontare diverse finestre}
+\begin{block}{Media mobile a 7 e 30 giorni}
+\footnotesize
+\begin{lstlisting}[language=R]
+dati_smooth2 <- dati %>%
+  mutate(
+    ma7  = rollmean(valore, k = 7, fill = NA, align = "center"),
+    ma30 = rollmean(valore, k = 30, fill = NA, align = "center"))
+
+p_smooth2 <- ggplot(dati_smooth2, aes(x = data)) + geom_line(aes(y = valore)) +
+  geom_line(aes(y = ma7)) + geom_line(aes(y = ma30)) + labs(x = "Data", y = "Valore",
+       title = "Confronto tra media mobile 7 e 30 giorni")
+
+p_smooth2
+\end{lstlisting}
+\normalsize
+\end{block}
+\end{frame}
+
+
+\begin{frame}[fragile]{Esempio R: confrontare diverse finestre}
+\begin{block}{Messaggio}
+\begin{itemize}
+  \item La finestra più lunga produce una curva molto più liscia.
+  \item Ma si perdono i dettagli di scala più breve.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Esempio R: smoothing con LOESS}
+\begin{block}{Smooth flessibile}
+\small
+\begin{lstlisting}[language=R]
+p_loess <- ggplot(dati,
+                  aes(x = data, y = valore)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "loess",
+              span = 0.2, se = FALSE) +
+  labs(x = "Data", y = "Valore",
+       title = "Smoothing con LOESS",
+       subtitle = "Serie sintetica")
+
+p_loess
+\end{lstlisting}
+\normalsize
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Esempio R: confrontare diverse finestre}
+\begin{block}{Interpretazione}
+\begin{itemize}
+  \item \texttt{geom\_smooth(method = "loess")} adatta una curva liscia ai dati.
+  \item Il parametro \texttt{span} controlla quanto la curva è liscia:
+  \begin{itemize}
+    \item \texttt{span} piccolo = curva più aderente ai dati;
+    \item \texttt{span} grande = curva più liscia.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Quando NON conviene fare troppo smoothing}
+\begin{block}{Attenzione agli estremi}
+\begin{itemize}
+  \item Le frane, le piene, gli eventi di precipitazione estrema
+        dipendono proprio dai \textbf{picchi} che lo smoothing attenua.
+  \item Se l’obiettivo è studiare gli estremi:
+  \begin{itemize}
+    \item meglio lavorare sui dati grezzi;
+    \item usare smoothing solo per confronti generali.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\begin{block}{Regola pratica}
+\begin{itemize}
+  \item Usare smoothing per capire il comportamento medio.
+  \item Tornare ai dati originali quando si analizzano episodi specifici.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+% ==================================================
+\section{Serie temporali: concetti di base}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Che cos'è una serie temporale}
+\begin{block}{Definizione intuitiva}
+\begin{itemize}
+  \item Una \textbf{serie temporale} è una sequenza di misure ordinate nel tempo.
+  \item Ogni record è formato da:
+  \begin{itemize}
+    \item un istante di tempo (data, ora, ecc.);
+    \item un valore misurato (temperatura, portata, ecc.).
+  \end{itemize}
+\end{itemize}
+\end{block}
+\begin{block}{In geologia e geofisica}
+\begin{itemize}
+  \item portata di un fiume giorno per giorno;
+  \item livello di un lago ogni ora;
+  \item spostamento di un versante misurato da GPS;
+  \item temperatura del suolo in profondità.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Elementi tipici di una serie temporale}
+\begin{block}{Componenti concettuali}
+\begin{itemize}
+  \item \textbf{Trend}: variazione lenta di lungo periodo (es. riscaldamento).
+  \item \textbf{Stagionalità}: pattern che si ripete nel tempo (es. cicli annuali).
+  \item \textbf{Cicli}: fluttuazioni più lunghe e irregolari.
+  \item \textbf{Rumore}: parte casuale che non segue uno schema.
+\end{itemize}
+\end{block}
+\begin{block}{Perché ci interessa}
+\begin{itemize}
+  \item Separare queste componenti aiuta a capire i processi fisici
+        che generano i dati.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Esempi geologici di serie temporali}
+\begin{block}{Alcuni casi pratici}
+\begin{itemize}
+  \item Serie di \textbf{frane} registrate nel tempo:
+  \begin{itemize}
+    \item numero di frane all’anno;
+    \item collegamento con periodi molto piovosi.
+  \end{itemize}
+  \item \textbf{Livello di falda} osservato con piezometri:
+  \begin{itemize}
+    \item risposte a piogge e siccità;
+    \item stagionalità legata alle ricariche.
+  \end{itemize}
+  \item \textbf{Portata di un torrente}:
+  \begin{itemize}
+    \item massimi in occasione di eventi intensi;
+    \item minimi in periodi secchi.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Visualizzare una serie temporale}
+\begin{block}{Perché il grafico è fondamentale}
+\begin{itemize}
+  \item A colpo d’occhio si vedono:
+  \begin{itemize}
+    \item stagionalità;
+    \item trend di lungo periodo;
+    \item eventi anomali o estremi;
+    \item buchi di dati.
+  \end{itemize}
+  \item Prima di fare calcoli numerici,
+        è buona pratica guardare sempre un grafico nel tempo.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+% --------------------------------------------------
+\begin{frame}{Serie temporale sintetica}
+\begin{block}{\small Trend, stagionalità e rumore}
+\begin{center}
+\includegraphics[width=\textwidth]{fig_ts_sintetica}
+\end{center}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Trend: cosa ci interessa come geologi}
+\begin{block}{Interpretazione del trend}
+\begin{itemize}
+  \item Un trend crescente in una serie di precipitazioni annuali
+        può indicare un aumento della piovosità.
+  \item Un trend decrescente nel livello di falda
+        può segnalare un sovrasfruttamento della risorsa.
+  \item L’analisi del trend è centrale nelle discussioni sul \textbf{cambiamento climatico}.
+\end{itemize}
+\end{block}
+\begin{block}{Ruolo dello smoothing}
+\begin{itemize}
+  \item Lo smoothing aiuta a “vedere” il trend
+        quando il rumore è molto forte.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Stagionalità: cicli che si ripetono}
+\begin{block}{Esempi}
+\begin{itemize}
+  \item Portate fluviali più alte in primavera per fusione nivale.
+  \item Temperature più alte in estate, più basse in inverno.
+  \item Livelli di falda che aumentano in autunno e inverno.
+\end{itemize}
+\end{block}
+\begin{block}{Perché è importante riconoscerla}
+\begin{itemize}
+  \item Permette di distinguere anomalie reali da fluttuazioni stagionali normali.
+  \item Aiuta a pianificare monitoraggi e campagne di misura.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Stazionarietà: idea senza formule}
+\begin{block}{Concetto qualitativo}
+\begin{itemize}
+  \item Una serie si dice \textbf{stazionaria} se:
+  \begin{itemize}
+    \item le sue caratteristiche statistiche (media, variabilità)
+          non cambiano nel tempo.
+  \end{itemize}
+  \item Nella pratica:
+  \begin{itemize}
+    \item una serie senza trend evidente;
+    \item senza cambiamenti netti di varianza;
+    \item senza stagionalità marcata.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\begin{block}{Perché ci interessa}
+\begin{itemize}
+  \item Molti metodi avanzati di analisi
+        richiedono serie “quasi stazionarie”.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Autocorrelazione: idea intuitiva}
+\begin{block}{Cosa significa}
+\begin{itemize}
+  \item Una serie è \textbf{autocorrelata} se il valore di oggi
+        è legato al valore di ieri, dell'altro ieri, ecc.
+  \item Esempio:
+  \begin{itemize}
+    \item se oggi la portata è alta, spesso anche domani sarà alta;
+    \item se oggi è molto caldo, è probabile che lo sia anche nei giorni vicini.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\begin{block}{Conseguenze pratiche}
+\begin{itemize}
+  \item I valori non sono indipendenti tra loro.
+  \item Non si può trattare una serie temporale
+        come una collezione di misure “mescolate”.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Esempio R: da serie mensile a media annuale}
+\begin{block}{Aggregare la serie sintetica}
+\small
+\begin{lstlisting}[language=R]
+ts_annuo <- ts_dati %>%
+  mutate(anno = as.integer(format(data, "%Y"))) %>%
+  group_by(anno) %>%
+  summarise( val_medio = mean(valore, na.rm = TRUE), .groups = "drop" )
+\end{lstlisting}
+\normalsize
+\end{block}
+\begin{block}{Interpretazione}
+\begin{itemize}
+  \item Passiamo da una serie \textbf{mensile} a una serie \textbf{annuale}.
+  \item Per ogni anno calcoliamo il valore medio.
+  \item È analogo a passare da dati giornalieri a mensili o annuali
+        per semplificare il quadro.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+
+% --------------------------------------------------
+\begin{frame}{Figura: serie annuale sintetica}
+\begin{block}{\small Media annuale del valore sintetico}
+\begin{center}
+\includegraphics[width=0.9\textwidth]{fig_ts_annua}
+\end{center}
+\end{block}
+\end{frame}
+
+\begin{frame}{Figura: serie annuale sintetica}
+\begin{block}{Lettura del grafico}
+\begin{itemize}
+  \item Ogni punto rappresenta il valore medio in un anno.
+  \item La linea collega gli anni in ordine temporale.
+  \item È una vista “compressa” ma molto chiara dell’andamento.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+
+
+
+% ==================================================
+\section{Domande ed esercizi}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Domande sulla temperatura}
+\begin{block}{Esempi}
+\begin{itemize}
+  \item Qual è l'anno più caldo nel periodo 2003–2025?
+  \item Il numero di giorni con T > 30 °C è aumentato?
+  \item Ci sono differenze tra inverni in anni diversi?
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Domande sulla precipitazione}
+\begin{block}{Esempi}
+\begin{itemize}
+  \item Qual è l'anno più piovoso a Cuveglio e a Varese?
+  \item Gli eventi con P \(\geq\) 20 mm sono diventati più frequenti?
+  \item Quanti giorni secchi medi abbiamo per anno?
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Collegamento con la geologia}
+\begin{block}{Spunti}
+\begin{itemize}
+  \item Anni molto piovosi e frane segnalate coincidono?
+  \item Periodi siccitosi e crisi delle sorgenti?
+  \item Cambiamenti climatici locali e dinamica di versante?
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Esercizio 1: giorni secchi a Cuveglio}
+\begin{block}{Obiettivo}
+\begin{itemize}
+  \item Calcolare, per ogni anno, il numero di giorni con P = 0 mm.
+  \item Confrontare gli anni e discutere possibili trend.
+\end{itemize}
+\end{block}
+\begin{block}{Suggerimenti}
+\begin{itemize}
+  \item Usare il dataset di precipitazione di Cuveglio.
+  \item Aggiungere la colonna \texttt{anno}.
+  \item Raggruppare per anno e contare i giorni secchi.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Esercizio 2: T media mensile}
+\begin{block}{Obiettivo}
+\begin{itemize}
+  \item Calcolare la temperatura media mensile a Cuveglio.
+  \item Rappresentarla con un grafico a linea.
+\end{itemize}
+\end{block}
+\begin{block}{Suggerimenti}
+\begin{itemize}
+  \item Usare \texttt{mutate(anno, mese)} e \texttt{group\_by}.
+  \item Calcolare la media di \texttt{t\_media} per ciascun gruppo.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Esercizio 3: estremi di pioggia a Varese}
+\begin{block}{Obiettivo}
+\begin{itemize}
+  \item Trovare, per ogni anno, il massimo giornaliero di P a Varese.
+  \item Costruire un grafico con i massimi annuali.
+\end{itemize}
+\end{block}
+\begin{block}{Suggerimenti}
+\begin{itemize}
+  \item Raggruppare per anno.
+  \item Usare \texttt{max(p\_giorno, na.rm = TRUE)}.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Esercizio 4: percentuale di dati mancanti}
+\begin{block}{Obiettivo}
+\begin{itemize}
+  \item Calcolare la percentuale di \texttt{NA} nelle serie di T e P.
+  \item Valutare se il dataset è adatto ad analisi climatiche.
+\end{itemize}
+\end{block}
+\begin{block}{Suggerimenti}
+\begin{itemize}
+  \item Usare \texttt{is.na()} e \texttt{mean()}.
+  \item Confrontare i risultati per temperatura e precipitazione.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Esercizio 5: mini–progetto con R}
+\begin{block}{Proposta}
+\begin{itemize}
+  \item Scegliere una domanda di interesse (es. “giorni caldi”, “anni secchi”).
+  \item Scrivere uno script R di poche righe che:
+  \begin{itemize}
+    \item filtra e aggrega i dati;
+    \item calcola gli indicatori;
+    \item produce almeno un grafico.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% ==================================================
+\section*{Conclusioni}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Messaggi chiave}
+\begin{block}{In sintesi}
+\begin{itemize}
+  \item I dataset climatici sono centrali per molte analisi geologiche.
+  \item Per usarli bene servono:
+  \begin{itemize}
+    \item comprensione della struttura dei dati;
+    \item gestione dei valori mancanti;
+    \item capacità di calcolare medie, estremi e indici.
+  \end{itemize}
+  \item R permette analisi riproducibili, documentabili e condivisibili.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Per approfondire}
+\begin{block}{Strumenti}
+\begin{itemize}
+  \item \textbf{tidyverse}: dplyr, tidyr, readr.
+  \item \textbf{ggplot2}: grafica per l’analisi dati.
+  \item \textbf{lubridate}: gestione di date e orari.
+\end{itemize}
+\end{block}
+\begin{block}{Contesto climatico italiano}
+\begin{itemize}
+  \item Rapporti ARPA regionali.
+  \item Rapporti ISPRA e CNR su clima e risorse idriche.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\end{document}
+

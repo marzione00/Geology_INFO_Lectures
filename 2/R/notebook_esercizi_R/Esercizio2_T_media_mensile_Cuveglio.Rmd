@@ -1,0 +1,99 @@
+---
+title: "Esercizio 2 - Temperatura media mensile a Cuveglio"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+```
+
+## Obiettivo dell'esercizio
+
+In questo esercizio calcolerai la **temperatura media mensile** alla stazione di **Cuveglio** e la rappresenterai con un **grafico a linea**.
+
+> **Nota:** assumiamo che il file si chiami `Cuveglio_temp.csv`.
+
+## 1. Import dei dati
+
+```{r import}
+cuve_temp <- read_csv(
+  "Cuveglio_temp.csv",
+  na = "-999"
+)
+
+head(cuve_temp)
+```
+
+## 2. Pulizia e preparazione
+
+- Rinomina le colonne principali.
+- Crea una colonna `Data` (classe `Date`).
+- Estrai `anno` e `mese`.
+
+```{r prepare}
+names(cuve_temp)[1:5] <- c(
+  "id_sensore", "data_ora",
+  "t_media", "t_min_oraria",
+  "t_max_oraria"
+)
+
+cuve_temp <- cuve_temp %>%
+  mutate(
+    Data = as.Date(data_ora, format = "%Y/%m/%d %H:%M"),
+    anno = year(Data),
+    mese = month(Data)
+  )
+
+head(cuve_temp)
+```
+
+## 3. Temperatura media mensile
+
+```{r t_media_mensile}
+t_mens <- cuve_temp %>%
+  group_by(anno, mese) %>%
+  summarise(
+    t_med_mese = mean(t_media, na.rm = TRUE),
+    n = n(),
+    .groups = "drop"
+  )
+
+head(t_mens)
+```
+
+## 4. Creare una variabile data "fittizia" per il mese
+
+Per il grafico è comodo avere una data al primo giorno del mese.
+
+```{r data_mese}
+t_mens <- t_mens %>%
+  mutate(
+    data_mese = as.Date(sprintf("%04d-%02d-01", anno, mese))
+  )
+
+head(t_mens)
+```
+
+## 5. Grafico della temperatura media mensile
+
+```{r plot_t_mensile}
+ggplot(t_mens, aes(x = data_mese, y = t_med_mese)) +
+  geom_line() +
+  labs(
+    x = "Data (anno-mese)",
+    y = "Temperatura media mensile [°C]",
+    title = "Temperatura media mensile - Stazione di Cuveglio"
+  )
+```
+
+## 6. Interpretazione
+
+Commenta il grafico rispondendo a queste domande:
+
+- Si riconosce una stagionalità annuale? Come si manifesta?
+- Noti differenze tra anni particolarmente caldi o freddi?
+- Ci sono periodi con buchi di dati che si vedono sul grafico?

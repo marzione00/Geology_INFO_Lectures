@@ -1,0 +1,81 @@
+---
+title: "Esercizio 3 - Estremi di pioggia a Varese"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+```
+
+## Obiettivo dell'esercizio
+
+Per la stazione di **Varese v.Appiani**:
+
+- trovare, per ogni anno, il **massimo giornaliero** di precipitazione;
+- costruire un grafico dei massimi annuali;
+- discutere l’andamento degli estremi nel tempo.
+
+> **Nota:** assumiamo che il file si chiami `Varese_prcp.csv`.
+
+## 1. Import e preparazione
+
+```{r import}
+varese_prcp <- read_csv(
+  "Varese_prcp.csv",
+  na = "-999"
+)
+
+head(varese_prcp)
+```
+
+```{r prepare}
+names(varese_prcp)[1:5] <- c(
+  "id_sensore", "data_ora",
+  "p_giornaliera", "p_min_oraria",
+  "p_max_oraria"
+)
+
+varese_prcp <- varese_prcp %>%
+  mutate(
+    Data = as.Date(data_ora, format = "%Y/%m/%d %H:%M"),
+    anno = year(Data)
+  )
+
+head(varese_prcp)
+```
+
+## 2. Massimo giornaliero annuale
+
+```{r max_annuo}
+max_annuo <- varese_prcp %>%
+  group_by(anno) %>%
+  summarise(
+    p_max_annua = max(p_giornaliera, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+max_annuo
+```
+
+## 3. Grafico dei massimi annuali
+
+```{r plot_max_annuo}
+ggplot(max_annuo, aes(x = anno, y = p_max_annua)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Anno",
+    y = "Massimo giornaliero di precipitazione [mm]",
+    title = "Massimi giornalieri annuali - Varese v.Appiani"
+  )
+```
+
+## 4. Discussione
+
+- Ci sono anni con estremi di pioggia particolarmente elevati?
+- Vedi una tendenza (più eventi estremi nel tempo, meno, nessun cambiamento evidente)?
+- Come potrebbero collegarsi questi risultati al rischio idrologico?

@@ -1,0 +1,8 @@
+\beamer@sectionintoc {1}{Introduzione}{2}{0}{1}
+\beamer@sectionintoc {2}{Il dataset climatico reale}{7}{0}{2}
+\beamer@sectionintoc {3}{Primi passi in R}{16}{0}{3}
+\beamer@sectionintoc {4}{Alcuni esempi}{24}{0}{4}
+\beamer@sectionintoc {5}{Valori mancanti ed estremi}{37}{0}{5}
+\beamer@sectionintoc {6}{Smoothing dei dati temporali}{43}{0}{6}
+\beamer@sectionintoc {7}{Serie temporali: concetti di base}{61}{0}{7}
+\beamer@sectionintoc {8}{Domande ed esercizi}{74}{0}{8}

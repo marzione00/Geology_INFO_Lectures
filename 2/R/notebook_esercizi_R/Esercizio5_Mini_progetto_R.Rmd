@@ -1,0 +1,134 @@
+---
+title: "Esercizio 5 - Mini-progetto con R"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+```
+
+## Obiettivo dell'esercizio
+
+Scegli una \textbf{domanda di interesse} legata al dataset climatico, ad esempio:
+
+- "I giorni molto caldi sono aumentati nel tempo?"
+- "Gli anni secchi sono diventati più frequenti?"
+- "La distribuzione delle piogge mensili è cambiata in modo evidente?"
+
+L'obiettivo è:
+
+1. formulare la domanda in modo chiaro;
+2. preparare i dati necessari;
+3. calcolare uno o più indicatori;
+4. creare almeno un grafico che aiuti a rispondere.
+
+## 1. Scegli la domanda
+
+Scrivi qui sotto, in linguaggio naturale, la tua domanda di interesse.
+
+*(sostituisci questo testo con la tua descrizione)*
+
+## 2. Import dei dati necessari
+
+Esempio di partenza (puoi modificare, aggiungere o togliere dataset):
+
+```{r import}
+cuve_temp <- read_csv(
+  "Cuveglio_temp.csv",
+  na = "-999"
+)
+
+cuve_prcp <- read_csv(
+  "Cuveglio_prcp.csv",
+  na = "-999"
+)
+
+head(cuve_temp)
+head(cuve_prcp)
+```
+
+## 3. Preparazione delle colonne utili
+
+Esempio per creare date, anno, mese:
+
+```{r prepare}
+names(cuve_temp)[1:5] <- c(
+  "id_sensore", "data_ora",
+  "t_media", "t_min_oraria",
+  "t_max_oraria"
+)
+
+names(cuve_prcp)[1:5] <- c(
+  "id_sensore", "data_ora",
+  "p_giornaliera", "p_min_oraria",
+  "p_max_oraria"
+)
+
+cuve_temp <- cuve_temp %>%
+  mutate(
+    Data = as.Date(data_ora, format = "%Y/%m/%d %H:%M"),
+    anno = year(Data),
+    mese = month(Data)
+  )
+
+cuve_prcp <- cuve_prcp %>%
+  mutate(
+    Data = as.Date(data_ora, format = "%Y/%m/%d %H:%M"),
+    anno = year(Data),
+    mese = month(Data)
+  )
+
+head(cuve_temp)
+head(cuve_prcp)
+```
+
+## 4. Definisci un indicatore
+
+Alcuni esempi (scegline uno o inventane uno tuo):
+
+- numero di giorni con `t_max_oraria > 30 °C` per anno;
+- numero di giorni con `p_giornaliera >= 20 mm` per anno;
+- temperatura media estiva (giugno–agosto) per anno.
+
+Esempio di codice per giorni caldi:
+
+```{r indicatore_esempio}
+giorni_caldi <- cuve_temp %>%
+  mutate(caldo = t_max_oraria > 30) %>%
+  group_by(anno) %>%
+  summarise(
+    n_giorni_caldi = sum(caldo, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+giorni_caldi
+```
+
+Modifica questo blocco in base al tuo indicatore.
+
+## 5. Crea un grafico
+
+Esempio (da adattare):
+
+```{r grafico_esempio}
+ggplot(giorni_caldi, aes(x = anno, y = n_giorni_caldi)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Anno",
+    y = "Numero di giorni caldi",
+    title = "Esempio di indicatore annuale"
+  )
+```
+
+## 6. Interpreta i risultati
+
+Scrivi un breve commento:
+
+- Cosa ti dice il grafico?
+- Vedi trend, cambiamenti, anomalie?
+- Quali ipotesi potresti fare per spiegare ciò che osservi?
