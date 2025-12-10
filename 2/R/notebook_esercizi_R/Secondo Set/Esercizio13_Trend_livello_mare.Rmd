@@ -1,0 +1,103 @@
+---
+title: "Esercizio 13 - Trend del livello del mare in una serie mensile sintetica"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+```
+
+## Contesto del dataset
+
+Serie di **livello medio del mare** (sea level) sono pubblicate, ad esempio, da programmi come **Copernicus** o **NOAA**. Qui userai una serie sintetica mensile:
+
+- `Sea_level_monthly_example.csv`
+
+con colonne:
+
+- `date`: primo giorno del mese (formato `YYYY-MM-DD`);
+- `sla_mm`: anomalia di livello del mare rispetto a una media di riferimento [mm].
+
+## Obiettivi
+
+- Visualizzare la serie mensile di livello del mare.
+- Calcolare e rappresentare il trend di lungo periodo con un modello lineare.
+- Calcolare le medie annuali per avere una vista più “pulita”.
+
+## 1. Import e preparazione
+
+```{r import}
+sl <- read_csv("Sea_level_monthly_example.csv")
+
+sl <- sl %>%
+  mutate(
+    date = as.Date(date),
+    anno = year(date)
+  )
+
+head(sl)
+```
+
+## 2. Serie mensile
+
+```{r plot_sl_mens}
+ggplot(sl, aes(x = date, y = sla_mm)) +
+  geom_line() +
+  labs(
+    x = "Data",
+    y = "Anomalia livello mare [mm]",
+    title = "Serie mensile sintetica di livello del mare"
+  )
+```
+
+## 3. Trend lineare sulla serie mensile
+
+```{r lm_trend}
+mod_sl <- lm(sla_mm ~ as.numeric(date), data = sl)
+summary(mod_sl)
+```
+
+```{r plot_trend}
+ggplot(sl, aes(x = date, y = sla_mm)) +
+  geom_line(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  labs(
+    x = "Data",
+    y = "Anomalia livello mare [mm]",
+    title = "Trend lineare del livello del mare (serie sintetica)"
+  )
+```
+
+## 4. Medie annuali
+
+```{r sl_annuo}
+sl_annuo <- sl %>%
+  group_by(anno) %>%
+  summarise(
+    sla_annua = mean(sla_mm, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+sl_annuo
+```
+
+```{r plot_sl_annuo}
+ggplot(sl_annuo, aes(x = anno, y = sla_annua)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Anno",
+    y = "Anomalia livello mare media annua [mm]",
+    title = "Anomalia del livello del mare - medie annuali"
+  )
+```
+
+## 5. Discussione
+
+- Il trend del livello del mare è positivo, negativo o nullo?
+- A che ordine di grandezza è la variazione per decennio?
+- In un dataset reale, quali altri fattori dovresti considerare (ad es. incertezze di misura, scelta del periodo di riferimento, fenomeni regionali)?

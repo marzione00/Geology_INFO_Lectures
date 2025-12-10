@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.2)  8 DEC 2025 16:16
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.2)  9 DEC 2025 16:27
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -914,7 +914,7 @@ File: mt-ptm.cfg 2006/04/20 v1.7 microtype config. file: Times (RS)
 Overfull \vbox (74.09386pt too high) detected at line 120
  []
 
-<cover.png, id=62, 770.88pt x 646.66594pt>
+<cover.png, id=66, 770.88pt x 646.66594pt>
 File: cover.png Graphic file (type png)
 <use cover.png>
 Package pdftex.def Info: cover.png  used on input line 120.
@@ -1238,7 +1238,7 @@ File: lstlang3.sty 2025/11/14 1.11b listings language file
 ] [24
 
 ]
-<fig_cuve_temp_daily.pdf, id=253, 650.43pt x 289.08pt>
+<fig_cuve_temp_daily.pdf, id=257, 650.43pt x 289.08pt>
 File: fig_cuve_temp_daily.pdf Graphic file (type pdf)
 <use fig_cuve_temp_daily.pdf>
 Package pdftex.def Info: fig_cuve_temp_daily.pdf  used on input line 520.
@@ -1246,7 +1246,7 @@ Package pdftex.def Info: fig_cuve_temp_daily.pdf  used on input line 520.
  [25
 
  <./fig_cuve_temp_daily.pdf>]
-<fig_cuve_prcp_daily.pdf, id=269, 650.43pt x 289.08pt>
+<fig_cuve_prcp_daily.pdf, id=273, 650.43pt x 289.08pt>
 File: fig_cuve_prcp_daily.pdf Graphic file (type pdf)
 <use fig_cuve_prcp_daily.pdf>
 Package pdftex.def Info: fig_cuve_prcp_daily.pdf  used on input line 542.
@@ -1254,7 +1254,7 @@ Package pdftex.def Info: fig_cuve_prcp_daily.pdf  used on input line 542.
  [26
 
  <./fig_cuve_prcp_daily.pdf>]
-<fig_cuve_temp_monthly.pdf, id=284, 650.43pt x 289.08pt>
+<fig_cuve_temp_monthly.pdf, id=288, 650.43pt x 289.08pt>
 File: fig_cuve_temp_monthly.pdf Graphic file (type pdf)
 <use fig_cuve_temp_monthly.pdf>
 Package pdftex.def Info: fig_cuve_temp_monthly.pdf  used on input line 564.
@@ -1262,7 +1262,7 @@ Package pdftex.def Info: fig_cuve_temp_monthly.pdf  used on input line 564.
  [27
 
  <./fig_cuve_temp_monthly.pdf>]
-<fig_cuve_prcp_monthly.pdf, id=297, 650.43pt x 289.08pt>
+<fig_cuve_prcp_monthly.pdf, id=301, 650.43pt x 289.08pt>
 File: fig_cuve_prcp_monthly.pdf Graphic file (type pdf)
 <use fig_cuve_prcp_monthly.pdf>
 Package pdftex.def Info: fig_cuve_prcp_monthly.pdf  used on input line 586.
@@ -1270,7 +1270,7 @@ Package pdftex.def Info: fig_cuve_prcp_monthly.pdf  used on input line 586.
  [28
 
  <./fig_cuve_prcp_monthly.pdf>]
-<fig_cuve_prcp_yearly.pdf, id=310, 650.43pt x 289.08pt>
+<fig_cuve_prcp_yearly.pdf, id=314, 650.43pt x 289.08pt>
 File: fig_cuve_prcp_yearly.pdf Graphic file (type pdf)
 <use fig_cuve_prcp_yearly.pdf>
 Package pdftex.def Info: fig_cuve_prcp_yearly.pdf  used on input line 608.
@@ -1278,7 +1278,7 @@ Package pdftex.def Info: fig_cuve_prcp_yearly.pdf  used on input line 608.
  [29
 
  <./fig_cuve_prcp_yearly.pdf>]
-<fig_cuve_temp_hist.pdf, id=323, 505.89pt x 289.08pt>
+<fig_cuve_temp_hist.pdf, id=327, 505.89pt x 289.08pt>
 File: fig_cuve_temp_hist.pdf Graphic file (type pdf)
 <use fig_cuve_temp_hist.pdf>
 Package pdftex.def Info: fig_cuve_temp_hist.pdf  used on input line 630.
@@ -1286,7 +1286,7 @@ Package pdftex.def Info: fig_cuve_temp_hist.pdf  used on input line 630.
  [30
 
  <./fig_cuve_temp_hist.pdf>]
-<fig_cuve_temp_box_month.pdf, id=336, 505.89pt x 289.08pt>
+<fig_cuve_temp_box_month.pdf, id=340, 505.89pt x 289.08pt>
 File: fig_cuve_temp_box_month.pdf Graphic file (type pdf)
 <use fig_cuve_temp_box_month.pdf>
 Package pdftex.def Info: fig_cuve_temp_box_month.pdf  used on input line 652.
@@ -1294,7 +1294,7 @@ Package pdftex.def Info: fig_cuve_temp_box_month.pdf  used on input line 652.
  [31
 
  <./fig_cuve_temp_box_month.pdf>]
-<fig_cuve_prcp_hist.pdf, id=354, 505.89pt x 289.08pt>
+<fig_cuve_prcp_hist.pdf, id=358, 505.89pt x 289.08pt>
 File: fig_cuve_prcp_hist.pdf Graphic file (type pdf)
 <use fig_cuve_prcp_hist.pdf>
 Package pdftex.def Info: fig_cuve_prcp_hist.pdf  used on input line 674.
@@ -1302,7 +1302,7 @@ Package pdftex.def Info: fig_cuve_prcp_hist.pdf  used on input line 674.
  [32
 
  <./fig_cuve_prcp_hist.pdf>]
-<fig_cuve_prcp_box_month.pdf, id=367, 505.89pt x 289.08pt>
+<fig_cuve_prcp_box_month.pdf, id=371, 505.89pt x 289.08pt>
 File: fig_cuve_prcp_box_month.pdf Graphic file (type pdf)
 <use fig_cuve_prcp_box_month.pdf>
 Package pdftex.def Info: fig_cuve_prcp_box_month.pdf  used on input line 696.
@@ -1310,7 +1310,7 @@ Package pdftex.def Info: fig_cuve_prcp_box_month.pdf  used on input line 696.
  [33
 
  <./fig_cuve_prcp_box_month.pdf>]
-<fig_cuve_temp_heatmap.pdf, id=384, 650.43pt x 361.35pt>
+<fig_cuve_temp_heatmap.pdf, id=388, 650.43pt x 361.35pt>
 File: fig_cuve_temp_heatmap.pdf Graphic file (type pdf)
 <use fig_cuve_temp_heatmap.pdf>
 Package pdftex.def Info: fig_cuve_temp_heatmap.pdf  used on input line 718.
@@ -1318,7 +1318,7 @@ Package pdftex.def Info: fig_cuve_temp_heatmap.pdf  used on input line 718.
  [34
 
  <./fig_cuve_temp_heatmap.pdf>]
-<fig_cuve_prcp_heatmap.pdf, id=398, 650.43pt x 361.35pt>
+<fig_cuve_prcp_heatmap.pdf, id=402, 650.43pt x 361.35pt>
 File: fig_cuve_prcp_heatmap.pdf Graphic file (type pdf)
 <use fig_cuve_prcp_heatmap.pdf>
 Package pdftex.def Info: fig_cuve_prcp_heatmap.pdf  used on input line 740.
@@ -1327,7 +1327,7 @@ Package pdftex.def Info: fig_cuve_prcp_heatmap.pdf  used on input line 740.
 [35
 
  <./fig_cuve_prcp_heatmap.pdf>]
-<fig_prcp_cuve_vs_varese_yearly.pdf, id=412, 650.43pt x 289.08pt>
+<fig_prcp_cuve_vs_varese_yearly.pdf, id=416, 650.43pt x 289.08pt>
 File: fig_prcp_cuve_vs_varese_yearly.pdf Graphic file (type pdf)
 <use fig_prcp_cuve_vs_varese_yearly.pdf>
 Package pdftex.def Info: fig_prcp_cuve_vs_varese_yearly.pdf  used on input line
@@ -1391,7 +1391,7 @@ Package pdftex.def Info: fig_prcp_cuve_vs_varese_yearly.pdf  used on input line
  (2.vrb) [54
 
 ]
-<fig_smooth_ma7_example.pdf, id=561, 578.16pt x 325.215pt>
+<fig_smooth_ma7_example.pdf, id=565, 578.16pt x 325.215pt>
 File: fig_smooth_ma7_example.pdf Graphic file (type pdf)
 <use fig_smooth_ma7_example.pdf>
 Package pdftex.def Info: fig_smooth_ma7_example.pdf  used on input line 1078.
@@ -1439,7 +1439,7 @@ Overfull \vbox (30.05011pt too high) detected at line 1098
 ] [65
 
 ]
-<fig_ts_sintetica.pdf, id=650, 578.16pt x 325.215pt>
+<fig_ts_sintetica.pdf, id=654, 578.16pt x 325.215pt>
 File: fig_ts_sintetica.pdf Graphic file (type pdf)
 <use fig_ts_sintetica.pdf>
 Package pdftex.def Info: fig_ts_sintetica.pdf  used on input line 1257.
@@ -1461,7 +1461,7 @@ Package pdftex.def Info: fig_ts_sintetica.pdf  used on input line 1257.
  (2.vrb) [71
 
 ]
-<fig_ts_annua.pdf, id=700, 505.89pt x 289.08pt>
+<fig_ts_annua.pdf, id=704, 505.89pt x 289.08pt>
 File: fig_ts_annua.pdf Graphic file (type pdf)
 <use fig_ts_annua.pdf>
 Package pdftex.def Info: fig_ts_annua.pdf  used on input line 1373.
@@ -1478,21 +1478,94 @@ Package pdftex.def Info: fig_ts_annua.pdf  used on input line 1373.
 
 ] [77
 
-] [78
+]
+<fig_temp_serie.pdf, id=754, 505.89pt x 289.08pt>
+File: fig_temp_serie.pdf Graphic file (type pdf)
+<use fig_temp_serie.pdf>
+Package pdftex.def Info: fig_temp_serie.pdf  used on input line 1449.
+(pdftex.def)             Requested size: 272.55751pt x 155.74799pt.
+ [78
 
-] [79
+ <./fig_temp_serie.pdf>] [79
 
-] [80
+]
+<fig_temp_anom.pdf, id=777, 505.89pt x 289.08pt>
+File: fig_temp_anom.pdf Graphic file (type pdf)
+<use fig_temp_anom.pdf>
+Package pdftex.def Info: fig_temp_anom.pdf  used on input line 1476.
+(pdftex.def)             Requested size: 306.62396pt x 175.21814pt.
 
-] [81
+Overfull \vbox (9.74348pt too high) detected at line 1476
+ []
 
-] [82
+[80
 
-] [83
+ <./fig_temp_anom.pdf>] [81
 
-] [84
+]
+<fig_flow_serie_mensile.pdf, id=797, 505.89pt x 289.08pt>
+File: fig_flow_serie_mensile.pdf Graphic file (type pdf)
+<use fig_flow_serie_mensile.pdf>
+Package pdftex.def Info: fig_flow_serie_mensile.pdf  used on input line 1501.
+(pdftex.def)             Requested size: 306.62396pt x 175.21814pt.
 
-] [85
+Overfull \vbox (9.74348pt too high) detected at line 1501
+ []
+
+[82
+
+ <./fig_flow_serie_mensile.pdf>] [83
+
+]
+<fig_flow_destag.pdf, id=819, 505.89pt x 289.08pt>
+File: fig_flow_destag.pdf Graphic file (type pdf)
+<use fig_flow_destag.pdf>
+Package pdftex.def Info: fig_flow_destag.pdf  used on input line 1529.
+(pdftex.def)             Requested size: 272.55751pt x 155.74799pt.
+ [84
+
+ <./fig_flow_destag.pdf>] [85
+
+]
+<fig_reg_seasonal.pdf, id=842, 433.62pt x 289.08pt>
+File: fig_reg_seasonal.pdf Graphic file (type pdf)
+<use fig_reg_seasonal.pdf>
+Package pdftex.def Info: fig_reg_seasonal.pdf  used on input line 1556.
+(pdftex.def)             Requested size: 272.55751pt x 181.71555pt.
+
+Overfull \vbox (16.24089pt too high) detected at line 1556
+ []
+
+[86
+
+ <./fig_reg_seasonal.pdf>] [87
+
+] [88
+
+] [89
+
+] [90
+
+] [91
+
+] [92
+
+] [93
+
+] [94
+
+] [95
+
+]
+[96
+
+] [97
+
+] [98
+
+] [99
+
+] [100
 
 ]
 \tf@nav=\write6
@@ -1504,30 +1577,34 @@ Package pdftex.def Info: fig_ts_annua.pdf  used on input line 1373.
 \tf@snm=\write8
 \openout8 = `2.snm'.
 
-
-(2.aux)
+ (2.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-06>
  ***********
 Package rerunfilecheck Info: File `2.out' has not changed.
-(rerunfilecheck)             Checksum: 4C3023B2145B0CAC20177686BF72656D;1364.
+(rerunfilecheck)             Checksum: 09194235838163D22A6AAFFB0B75D530;1628.
  ) 
 Here is how much of TeX's memory you used:
- 27337 strings out of 467871
- 504198 string characters out of 5428443
- 1271072 words of memory out of 5000000
- 55348 multiletter control sequences out of 15000+600000
- 667820 words of font info for 157 fonts, out of 8000000 for 9000
+ 27472 strings out of 467871
+ 506596 string characters out of 5428443
+ 1271695 words of memory out of 5000000
+ 55438 multiletter control sequences out of 15000+600000
+ 670965 words of font info for 172 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  128i,15n,123p,1000b,2227s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Progra
-m Files/MiKTeX/fonts/type1/urw/courier/ucrb8a.pfb><C:/Program Files/MiKTeX/font
-s/type1/urw/courier/ucrr8a.pfb><C:/Program Files/MiKTeX/fonts/type1/urw/times/u
-tmb8a.pfb><C:/Program Files/MiKTeX/fonts/type1/urw/times/utmr8a.pfb>
-Output written on 2.pdf (85 pages, 2601296 bytes).
+<C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Progra
+m Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Program Files/MiKT
+eX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Program Files/MiKTeX/fonts/typ
+e1/public/amsfonts/cm/cmr10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/ams
+fonts/cm/cmr12.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8
+.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Pro
+gram Files/MiKTeX/fonts/type1/urw/courier/ucrb8a.pfb><C:/Program Files/MiKTeX/f
+onts/type1/urw/courier/ucrr8a.pfb><C:/Program Files/MiKTeX/fonts/type1/urw/time
+s/utmb8a.pfb><C:/Program Files/MiKTeX/fonts/type1/urw/times/utmr8a.pfb>
+Output written on 2.pdf (100 pages, 2724379 bytes).
 PDF statistics:
- 869 PDF objects out of 1000 (max. 8388607)
- 180 named destinations out of 1000 (max. 500000)
- 45305 words of extra memory for PDF output out of 51595 (max. 10000000)
+ 1048 PDF objects out of 1200 (max. 8388607)
+ 211 named destinations out of 1000 (max. 500000)
+ 47898 words of extra memory for PDF output out of 51595 (max. 10000000)
 

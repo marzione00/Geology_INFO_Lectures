@@ -1,0 +1,72 @@
+---
+title: "Introduzione a R e Strutture Dati (geologia)"
+output: html_document
+---
+
+# Obiettivo
+In questo notebook prenderemo confidenza con l'ambiente di R, gli oggetti principali e alcune semplici operazioni su dati **geologici** elementari. Impareremo a lavorare con i vettori, uno dei tipi di dato principali in R, e ad eseguire alcune operazioni statistiche di base.
+
+> Suggerimento: esegui i chunk di codice in ordine. I dati sono creati in memoria, senza file esterni.
+
+```{r setup, include=FALSE}
+# Questa è una sezione di setup. Impostiamo le opzioni globali per R Markdown.
+# Impostiamo l'opzione 'echo = TRUE' in modo che il codice venga mostrato nel documento finale
+# ma non venga eseguito automaticamente, per evitare ripetizioni non necessarie.
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 1. Vettori di base: durezze dei minerali (scala di Mohs)
+
+In questa sezione, lavoreremo con un vettore che contiene le durezze dei minerali sulla scala di Mohs, che è un modo per classificare i minerali in base alla loro durezza.
+
+```{r}
+# Creiamo un vettore che rappresenta le durezze dei minerali sulla scala di Mohs.
+# Ogni numero nel vettore corrisponde alla durezza di un minerale
+durezze_minerali <- c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+
+# Visualizziamo il vettore
+durezze_minerali
+```
+
+### Commento al codice:
+- La funzione `c()` è utilizzata per creare un vettore numerico in R. In questo caso, il vettore contiene le durezze dei minerali dalla scala di Mohs, che vanno da 1 (più morbido) a 10 (più duro).
+- Il comando `durezze_minerali` restituisce il vettore appena creato.
+
+## 2. Operazioni sui vettori: somma e media
+
+Una volta creato un vettore, possiamo eseguire alcune operazioni matematiche su di esso. In questo esempio calcoliamo la somma e la media delle durezze dei minerali.
+
+```{r}
+# Sommiamo tutte le durezze
+somma_durezze <- sum(durezze_minerali)
+
+# Calcoliamo la media delle durezze
+media_durezze <- mean(durezze_minerali)
+
+# Visualizziamo i risultati
+somma_durezze
+media_durezze
+```
+
+### Commento al codice:
+- La funzione `sum()` calcola la somma di tutti gli elementi del vettore.
+- La funzione `mean()` calcola la media aritmetica degli elementi del vettore.
+- I risultati vengono poi visualizzati con i comandi `somma_durezze` e `media_durezze`.
+
+## 3. Vettori logici: confronto delle durezze
+
+Vediamo ora come lavorare con i vettori logici, che contengono valori TRUE o FALSE. Ad esempio, possiamo confrontare le durezze dei minerali con un valore specifico per verificare quali minerali hanno una durezza maggiore di 5.
+
+```{r}
+# Creiamo un vettore logico che verifica se la durezza di ogni minerale è maggiore di 5
+minerali_duri <- durezze_minerali > 5
+
+# Visualizziamo il risultato del confronto
+minerali_duri
+```
+
+### Commento al codice:
+- Il confronto `durezze_minerali > 5` restituisce un vettore logico (TRUE/FALSE), in cui ogni elemento indica se la durezza del minerale corrispondente è maggiore di 5.
+
+# Conclusione
+In questa sezione, abbiamo esplorato i vettori in R, uno dei tipi di dato fondamentali. Abbiamo visto come creare vettori numerici, eseguire operazioni matematiche di base e fare confronti logici. Questa è una base importante per lavorare con dati geologici in R.

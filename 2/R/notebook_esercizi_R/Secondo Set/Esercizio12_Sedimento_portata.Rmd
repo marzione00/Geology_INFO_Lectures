@@ -1,0 +1,105 @@
+---
+title: "Esercizio 12 - Relazione tra portata e sedimento in sospensione"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+```
+
+## Contesto del dataset
+
+Nei monitoraggi fluviali si misurano spesso, oltre alla portata, le **concentrazioni di sedimento in sospensione** (SSC, Suspended Sediment Concentration).
+
+Userai un dataset giornaliero sintetico:
+
+- `River_sediment_daily_example.csv`
+
+con colonne:
+
+- `date`: data (formato `YYYY-MM-DD`);
+- `discharge_cms`: portata media giornaliera [m³/s];
+- `ssc_mgL`: concentrazione di sedimento in sospensione [mg/L].
+
+## Obiettivi
+
+- Esplorare la relazione tra portata e sedimento.
+- Costruire un grafico di dispersione (rating curve).
+- Adattare un modello lineare semplice e interpretarlo.
+
+## 1. Import e preparazione
+
+```{r import}
+sed <- read_csv("River_sediment_daily_example.csv")
+
+sed <- sed %>%
+  mutate(
+    date = as.Date(date),
+    anno = year(date)
+  )
+
+head(sed)
+```
+
+## 2. Andamento temporale delle variabili
+
+```{r time_series}
+ggplot(sed, aes(x = date, y = discharge_cms)) +
+  geom_line() +
+  labs(
+    x = "Data",
+    y = "Portata [m³/s]",
+    title = "Portata giornaliera (serie sintetica)"
+  )
+```
+
+```{r time_series_ssc}
+ggplot(sed, aes(x = date, y = ssc_mgL)) +
+  geom_line() +
+  labs(
+    x = "Data",
+    y = "SSC [mg/L]",
+    title = "Sedimento in sospensione giornaliero (serie sintetica)"
+  )
+```
+
+## 3. Rating curve portata–sedimento
+
+```{r rating_curve}
+ggplot(sed, aes(x = discharge_cms, y = ssc_mgL)) +
+  geom_point(alpha = 0.4) +
+  labs(
+    x = "Portata [m³/s]",
+    y = "SSC [mg/L]",
+    title = "Relazione portata–sedimento (rating curve sintetica)"
+  )
+```
+
+## 4. Modello lineare semplice
+
+```{r lm_simple}
+mod <- lm(ssc_mgL ~ discharge_cms, data = sed)
+
+summary(mod)
+```
+
+```{r rating_curve_fit}
+ggplot(sed, aes(x = discharge_cms, y = ssc_mgL)) +
+  geom_point(alpha = 0.4) +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  labs(
+    x = "Portata [m³/s]",
+    y = "SSC [mg/L]",
+    title = "Rating curve con retta di regressione"
+  )
+```
+
+## 5. Discussione
+
+- La concentrazione di sedimento aumenta con la portata? In che modo?
+- La relazione è molto dispersa o relativamente “stretta”?
+- In un bacino reale, quali fattori possono influenzare la forma della rating curve (caratteristiche geologiche, copertura del suolo, eventi estremi)?

@@ -1384,6 +1384,209 @@ ts_annuo <- ts_dati %>%
 
 
 
+\section{Destagionalizzazione delle serie temporali}
+% ==================================================
+
+% --------------------------------------------------
+\begin{frame}{Obiettivi della parte}
+\begin{block}{Cosa faremo}
+\begin{itemize}
+  \item Capire perché le serie geofisiche vanno \textbf{destagionalizzate}.
+  \item Lavorare su \textbf{serie sintetiche realistiche} di temperatura e portata.
+  \item Usare \textbf{R} per:
+  \begin{itemize}
+    \item calcolare anomalie rispetto alla climatologia;
+    \item decomporre una serie con il metodo STL;
+    \item stimare un ciclo stagionale tramite regressione.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Perché destagionalizzare?}
+\begin{block}{Idea di base}
+\begin{itemize}
+  \item Temperature, precipitazioni e portate hanno un forte \textbf{ciclo annuale}.
+  \item Il ciclo stagionale può nascondere:
+  \begin{itemize}
+    \item trend a lungo termine;
+    \item eventi anomali (siccità, piene, ondate di calore).
+  \end{itemize}
+  \item Destagionalizzare = togliere il ciclo medio per mettere in evidenza:
+  \begin{itemize}
+    \item anomalie;
+    \item trend residui;
+    \item variabilità ``interna'' del sistema.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Dataset 1: temperatura (serie sintetica)}
+\begin{block}{Descrizione}
+\begin{itemize}
+  \item Serie \textbf{giornaliera} di temperatura media su 20 anni.
+  \item Costruita in R con:
+  \begin{itemize}
+    \item ciclo stagionale annuale;
+    \item piccolo trend positivo nel tempo;
+    \item rumore casuale.
+  \end{itemize}
+  \item Imita il comportamento di una stazione meteo reale.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Dataset 1: temperatura (serie sintetica)}
+\begin{block}{Figura}
+\begin{center}
+  \includegraphics[width=0.8\linewidth]{fig_temp_serie.pdf}
+\end{center}
+{\small Temperatura giornaliera simulata per un anno di esempio.}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Destagionalizzazione con anomalie (temperatura)}
+\begin{block}{Metodo}
+\begin{itemize}
+  \item Si calcola la \textbf{climatologia giornaliera}:
+  \begin{itemize}
+    \item media di tutti gli anni per ogni giorno dell'anno (1--365).
+  \end{itemize}
+  \item Per ogni giorno:
+  \[
+    \text{anomalia} = T_{\text{osservata}} - T_{\text{climatologica}}.
+  \]
+  \item La serie di anomalie è \textbf{destagionalizzata}.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+\begin{frame}{Destagionalizzazione con anomalie (temperatura)}
+\begin{block}{Figura}
+\begin{center}
+  \includegraphics[width=0.9\linewidth]{fig_temp_anom.pdf}
+\end{center}
+{\small Anomalie giornaliere di temperatura per lo stesso anno.}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Dataset 2: portata fluviale (serie sintetica)}
+\begin{block}{Descrizione}
+\begin{itemize}
+  \item Serie \textbf{mensile} di portata media su 30 anni.
+  \item Costruita in R con:
+  \begin{itemize}
+    \item stagionalità (più portata in inverno/primavera);
+    \item trend lento (es.~cambiamenti di uso del suolo/clima);
+    \item rumore.
+  \end{itemize}
+  \item Imita un torrente alpino reale.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Dataset 2: portata fluviale (serie sintetica)}
+\begin{block}{Figura}
+\begin{center}
+  \includegraphics[width=0.9\linewidth]{fig_flow_serie_mensile.pdf}
+\end{center}
+{\small Portata media mensile (serie originale sintetica).}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Destagionalizzazione con STL (portata)}
+\begin{block}{Decomposizione}
+\begin{itemize}
+  \item Si scrive:
+  \[
+    Q(t) = T(t) + S(t) + R(t)
+  \]
+  dove:
+  \begin{itemize}
+    \item $T(t)$ = trend a lungo termine;
+    \item $S(t)$ = componente stagionale;
+    \item $R(t)$ = residuo (rumore, eventi estremi).
+  \end{itemize}
+  \item La funzione STL in R stima $T(t)$ e $S(t)$.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Destagionalizzazione con STL (portata)}
+\begin{block}{Figura}
+\begin{center}
+  \includegraphics[width=0.8\linewidth]{fig_flow_destag.pdf}
+\end{center}
+{\small Portata originale (linea continua) e destagionalizzata (linea tratteggiata).}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Modello di regressione con stagionalità}
+\begin{block}{Ciclo stagionale stimato}
+\begin{itemize}
+  \item Rappresentiamo la stagionalità mensile con armoniche:
+  \[
+    X(t) = a_0 + a_1 \sin\left(\frac{2\pi t}{12}\right)
+               + b_1 \cos\left(\frac{2\pi t}{12}\right)
+               + \varepsilon(t).
+  \]
+  \item Il modello stima un \textbf{profilo medio mensile} della variabile.
+  \item Sottraendo la parte stagionale stimata si ottiene di nuovo una serie destagionalizzata.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+
+\begin{frame}{Modello di regressione con stagionalità}
+\begin{block}{Figura}
+\begin{center}
+  \includegraphics[width=0.8\linewidth]{fig_reg_seasonal.pdf}
+\end{center}
+{\small Ciclo stagionale mensile stimato dal modello armonico.}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Interpretazione geologica delle serie destagionalizzate}
+\begin{block}{Cosa guardare}
+\begin{itemize}
+  \item \textbf{Trend residui}:
+  \begin{itemize}
+    \item riscaldamento, cambiamenti di portata, modifiche della ricarica di falda.
+  \end{itemize}
+  \item \textbf{Anomalie persistenti}:
+  \begin{itemize}
+    \item periodi multi--annuali molto secchi o molto umidi.
+  \end{itemize}
+  \item \textbf{Eventi estremi}:
+  \begin{itemize}
+    \item piene eccezionali, ondate di calore fuori scala.
+  \end{itemize}
+\end{itemize}
+\end{block}
+\end{frame}
+
+% --------------------------------------------------
+\begin{frame}{Buone pratiche}
+\begin{block}{Attenzione a...}
+\begin{itemize}
+  \item \textbf{Lunghezza della serie}: pochi anni = climatologia poco robusta.
+  \item \textbf{Cambi di strumentazione/sito}: possono alterare la stagionalità apparente.
+  \item \textbf{Valori mancanti}: vanno trattati prima di medie e STL.
+  \item \textbf{Interpretazione fisica}: i trend vanno collegati a processi geologici/idrologici plausibili.
+\end{itemize}
+\end{block}
+\end{frame}
+
 
 
 % ==================================================

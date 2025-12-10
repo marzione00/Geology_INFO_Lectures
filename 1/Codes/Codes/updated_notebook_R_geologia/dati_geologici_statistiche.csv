@@ -1,0 +1,11 @@
+Campione,Tipo_Roccia,Densita,Profondita,Temperatura
+C1,Sabbia,2.5,0,15.0
+C2,Argilla,2.3,10,16.0
+C3,Calcare,2.7,20,15.5
+C4,Calcare,2.8,30,17.0
+C5,Argilla,2.4,40,14.5
+C6,Sabbia,2.6,50,16.0
+C7,Argilla,2.7,60,17.0
+C8,Calcare,2.9,70,18.0
+C9,Sabbia,2.4,80,19.0
+C10,Calcare,2.6,90,15.0

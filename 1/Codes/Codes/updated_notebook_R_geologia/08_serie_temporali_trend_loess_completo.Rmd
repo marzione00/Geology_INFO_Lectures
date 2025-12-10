@@ -1,0 +1,88 @@
+---
+title: "Serie Temporali e Trend LOESS (geologia)"
+output: html_document
+---
+
+# Obiettivo
+In questa sezione esploreremo come analizzare e visualizzare le **serie temporali** e come utilizzare il metodo **LOESS** (Local Regression Smoothing) per identificare trend nei dati geologici. Il LOESS è particolarmente utile per identificare trend non lineari nei dati temporali.
+
+## 1. Creazione di una serie temporale
+
+Immagina di avere dei dati che rappresentano la **profondità** di un campione geologico nel tempo. Creeremo una serie temporale in cui la profondità aumenta, ma con delle fluttuazioni dovute a vari fattori, come la presenza di minerali diversi.
+
+```{r}
+# Creiamo un dataset con dati temporali (profondità nel tempo)
+set.seed(123)
+
+# Numero di osservazioni
+n <- 50
+
+# Creiamo il tempo (es. giorni o anni) e la profondità con fluttuazioni casuali
+tempo <- 1:n
+profondita <- 2 + 0.05 * tempo + rnorm(n, mean = 0, sd = 0.2)
+
+# Creiamo un dataframe
+serie_temporale <- data.frame(Tempo = tempo, Profondita = profondita)
+
+# Visualizziamo i primi dati
+head(serie_temporale)
+```
+
+### Commento al codice:
+- In questo esempio, abbiamo creato una serie temporale con 50 osservazioni, in cui la **profondità** segue una tendenza crescente (lineare), ma con delle fluttuazioni casuali (rumore). La funzione `rnorm()` è utilizzata per aggiungere rumore ai dati.
+
+## 2. Visualizzazione della serie temporale
+
+Per visualizzare i dati nel tempo, creiamo un grafico a dispersione che mostri l'andamento della **profondità** nel tempo.
+
+```{r}
+# Creiamo un grafico a dispersione della serie temporale
+library(ggplot2)
+
+ggplot(serie_temporale, aes(x = Tempo, y = Profondita)) +
+  geom_point(color = "blue") +
+  labs(title = "Serie Temporale della Profondità", 
+       x = "Tempo (anni)", y = "Profondità (m)") +
+  theme_minimal()
+```
+
+### Commento al codice:
+- Il grafico a dispersione mostra come la profondità evolve nel tempo, con un trend crescente e qualche fluttuazione casuale.
+
+## 3. Applicazione del metodo LOESS per identificare il trend
+
+Per analizzare il trend dei dati, possiamo applicare il metodo **LOESS** (Local Regression Smoothing), che è un metodo di regressione non parametrica utile per identificare tendenze locali nei dati.
+
+```{r}
+# Aggiungiamo il trend LOESS al grafico
+ggplot(serie_temporale, aes(x = Tempo, y = Profondita)) +
+  geom_point(color = "blue") +
+  geom_smooth(method = "loess", color = "red") +
+  labs(title = "Trend LOESS della Profondità nel Tempo", 
+       x = "Tempo (anni)", y = "Profondità (m)") +
+  theme_minimal()
+```
+
+### Commento al codice:
+- La funzione `geom_smooth(method = "loess")` aggiunge una curva di regressione **LOESS** al grafico a dispersione. La curva rossa mostra il trend locale dei dati, che si adatta meglio rispetto a una retta di regressione lineare in presenza di fluttuazioni non lineari.
+
+## 4. Confronto con la regressione lineare
+
+Per capire meglio come il LOESS si adatta meglio rispetto a una regressione lineare, possiamo anche aggiungere una retta di regressione lineare al grafico.
+
+```{r}
+# Aggiungiamo anche la retta di regressione lineare
+ggplot(serie_temporale, aes(x = Tempo, y = Profondita)) +
+  geom_point(color = "blue") +
+  geom_smooth(method = "lm", color = "green") +  # Regressione lineare
+  geom_smooth(method = "loess", color = "red") +  # LOESS
+  labs(title = "Confronto tra Regressione Lineare e Trend LOESS", 
+       x = "Tempo (anni)", y = "Profondità (m)") +
+  theme_minimal()
+```
+
+### Commento al codice:
+- In questo grafico, abbiamo aggiunto sia la **retta di regressione lineare** (verde) che il **trend LOESS** (rosso). Si nota che la retta di regressione lineare non si adatta bene alle fluttuazioni dei dati, mentre il LOESS segue meglio il trend.
+
+# Conclusione
+In questa sezione, abbiamo creato una serie temporale geologica e utilizzato il metodo **LOESS** per identificare il trend dei dati. Abbiamo confrontato il LOESS con la regressione lineare, dimostrando che il LOESS è una tecnica più adatta per dati con fluttuazioni non lineari.

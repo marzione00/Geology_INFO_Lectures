@@ -1,0 +1,271 @@
+---
+title: "Destagionalizzazione: temperatura giornaliera GSOD (NOAA)"
+output:
+  html_document:
+    theme: flatly
+    fig_width: 7
+    fig_height: 4
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo      = TRUE,   # mostriamo sempre il codice perché il notebook è didattico
+  message   = FALSE,
+  warning   = FALSE,
+  fig.align = "center",
+  fig.width = 7,
+  fig.height = 4
+)
+```
+
+## 1. Obiettivo del notebook
+
+In questo notebook lavoriamo con **temperature giornaliere** derivate dal dataset GSOD (NOAA).  
+Vogliamo:
+
+1. Importare una serie temporale giornaliera di temperatura (ad es. temperatura media giornaliera).
+2. Esplorare i dati nel tempo con grafici semplici.
+3. Calcolare una **climatologia giornaliera** (valore medio per ogni giorno dell’anno).
+4. Ottenere la serie di **anomalie** (destagionalizzazione: valore osservato – media stagionale).
+5. (Opzionale) Utilizzare funzioni di serie storiche di base (`ts`, `decompose`) per capire trend e stagionalità.
+
+> **Nota:** non usiamo `dplyr` o altri pacchetti del “tidyverse”. Usiamo solo base R e, per i grafici, `ggplot2` (che puoi sostituire con grafici base se preferisci).
+
+```{r pacchetti}
+# Carichiamo solo i pacchetti essenziali.
+# Se non hai installato ggplot2, esegui una volta: install.packages("ggplot2")
+
+library(ggplot2)
+```
+
+## 2. Lettura dei dati GSOD
+
+Supponiamo di avere un file CSV con almeno:
+
+- `date`: data in formato "YYYY-MM-DD"
+- `temp`: temperatura media giornaliera in °C  
+- (eventuale) `station`: codice o nome della stazione
+
+Adatta il nome del file e le colonne ai tuoi dati reali.
+
+```{r lettura_dati}
+# In questo notebook scarichiamo direttamente da internet i dati GSOD
+# della stazione di Barrow (Alaska), messi a disposizione dal sito SERC:
+# https://serc.carleton.edu/eet/gsod/part_1.html
+
+# Se il file non è già presente nella cartella di lavoro, lo scarichiamo.
+if (!file.exists("barrowgsod.txt")) {
+  download.file(
+    url      = "https://serc.carleton.edu/download/files/25659/barrowgsod.txt",
+    destfile = "barrowgsod.txt",
+    mode     = "wb"
+  )
+}
+
+# Il file è un CSV con variabili giornaliere.
+# Lo leggiamo usando solo funzioni base di R.
+raw_gsod <- read.csv("barrowgsod.txt", stringsAsFactors = FALSE)
+
+# Controlliamo i nomi delle colonne (possono variare leggermente nel tempo)
+names(raw_gsod)[1:10]
+
+# Nella versione GSOD standard la colonna della data si chiama YEARMODA
+# ed è nel formato AAAAMMGG. La temperatura media giornaliera è TEMP (in °F).
+# Adattiamo la struttura a qualcosa di più semplice (data + temperatura in °C).
+
+raw_gsod$date <- as.Date(as.character(raw_gsod$YEARMODA), format = "%Y%m%d")
+
+gsod <- data.frame(
+  date = raw_gsod$date,
+  temp = (raw_gsod$TEMP - 32) * 5/9   # da gradi Fahrenheit a gradi Celsius
+)
+
+# Controllo rapido
+head(gsod)
+summary(gsod$temp)
+
+# Controlliamo che non ci siano NA strani
+sum(is.na(gsod$date))
+sum(is.na(gsod$temp))
+```
+
+
+Se hai dati per più stazioni e vuoi selezionare una singola stazione, puoi farlo con `subset()`:
+
+```{r filtro_stazione, eval=FALSE}
+# Esempio: scegliamo una stazione specifica
+stazione_scelta <- "XXXXX"
+gsod <- subset(gsod, station == stazione_scelta)
+```
+
+## 3. Esplorazione della serie temporale giornaliera
+
+### 3.1 Serie temporale delle temperature
+
+```{r grafico_temp_giornaliera}
+ggplot(gsod, aes(x = date, y = temp)) +
+  geom_line() +
+  labs(
+    title = "Temperatura media giornaliera (GSOD)",
+    x = "Data",
+    y = "Temperatura (°C)"
+  ) +
+  theme_bw(base_size = 12)
+```
+
+In alternativa, con i grafici base:
+
+```{r grafico_base, eval=FALSE}
+plot(gsod$date, gsod$temp, type = "l",
+     main = "Temperatura media giornaliera (GSOD)",
+     xlab = "Data", ylab = "Temperatura (°C)")
+```
+
+### 3.2 Creazione di un oggetto `ts`
+
+Per alcune funzioni di serie storiche, è comodo trasformare la serie in un oggetto di classe `ts`.
+
+```{r ts_object}
+# Ordiniamo i dati per data (per sicurezza)
+gsod <- gsod[order(gsod$date), ]
+
+# Determiniamo l'anno di inizio
+anno_inizio <- as.numeric(format(gsod$date[1], "%Y"))
+giorno_inizio <- as.numeric(format(gsod$date[1], "%j"))   # giorno dell'anno
+
+# Creiamo una serie ts con frequenza giornaliera (365)
+temp_ts <- ts(gsod$temp,
+              start = c(anno_inizio, giorno_inizio),
+              frequency = 365)
+
+temp_ts
+plot(temp_ts, main = "Serie temporale di temperatura (classe ts)",
+     ylab = "Temperatura (°C)")
+```
+
+> **Nota:** per serie giornaliere con anni bisestili, la frequenza 365 è un’approssimazione comune in molti esempi didattici.
+
+## 4. Climatologia giornaliera (ciclo stagionale medio)
+
+Per destagionalizzare la serie costruiamo la **climatologia giornaliera**:
+
+1. Calcoliamo il **giorno dell’anno** per ogni data (1–365).
+2. Per ogni giorno dell’anno calcoliamo la media su tutti gli anni.
+
+```{r climatologia_giornaliera}
+# Giorno dell'anno (1-365, ignorando l'anno bisestile)
+gsod$doy <- as.integer(format(gsod$date, "%j"))
+
+# Calcoliamo la media di temp per ogni giorno dell'anno usando tapply (base R)
+clim_giornaliera <- tapply(gsod$temp, gsod$doy, mean, na.rm = TRUE)
+
+length(clim_giornaliera)   # dovrebbe essere ~365
+
+# Mettiamo in un data.frame per esplorare meglio
+clim_df <- data.frame(
+  doy  = as.integer(names(clim_giornaliera)),
+  temp = as.numeric(clim_giornaliera)
+)
+
+head(clim_df)
+```
+
+### 4.1 Visualizzazione del ciclo stagionale medio
+
+```{r grafico_climatologia}
+ggplot(clim_df, aes(x = doy, y = temp)) +
+  geom_line() +
+  labs(
+    title = "Climatologia giornaliera della temperatura (GSOD)",
+    x = "Giorno dell'anno (1–365)",
+    y = "Temperatura media (°C)"
+  ) +
+  theme_bw(base_size = 12)
+```
+
+## 5. Anomalie (destagionalizzazione)
+
+Ora associamo a ogni giorno la corrispondente media climatologica del suo giorno dell’anno e calcoliamo:
+
+\[
+\text{anomalia}(t) = \text{temp}(t) - \overline{\text{temp}}_{\text{doy}(t)}
+\]
+
+```{r calcolo_anomalie}
+# Creiamo un vettore di climatologia corrispondente a ogni riga di gsod
+clim_per_ogni_giorno <- clim_giornaliera[as.character(gsod$doy)]
+
+# Calcoliamo l'anomalia
+gsod$anomalia <- gsod$temp - clim_per_ogni_giorno
+
+head(gsod[, c("date", "temp", "doy", "anomalia")])
+```
+
+### 5.1 Grafico delle anomalie
+
+```{r grafico_anomalie}
+ggplot(gsod, aes(x = date, y = anomalia)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_line() +
+  labs(
+    title = "Anomalie giornaliere di temperatura (destagionalizzate)",
+    x = "Data",
+    y = "Anomalia (°C)"
+  ) +
+  theme_bw(base_size = 12)
+```
+
+Questo grafico mostra la variabilità **al netto della stagionalità**.  
+Valori positivi indicano giorni più caldi della media stagionale, valori negativi giorni più freddi.
+
+## 6. Esempio di decomposizione classica (trend + stagionale + residuo)
+
+Per illustrare un’altra tecnica classica, possiamo lavorare su una serie **mensile** (media mensile delle temperature) e usare `decompose()`.
+
+```{r media_mensile}
+# Estriamo anno e mese con base R
+gsod$anno  <- as.numeric(format(gsod$date, "%Y"))
+gsod$mese  <- as.numeric(format(gsod$date, "%m"))
+
+# Calcoliamo la media mensile con aggregate (base R)
+temp_mensile <- aggregate(temp ~ anno + mese, data = gsod, FUN = mean, na.rm = TRUE)
+
+head(temp_mensile)
+```
+
+```{r ts_mensile}
+# Creiamo l'oggetto ts mensile (frequenza = 12)
+start_year  <- temp_mensile$anno[1]
+start_month <- temp_mensile$mese[1]
+
+temp_ts_mensile <- ts(
+  temp_mensile$temp,
+  start    = c(start_year, start_month),
+  frequency = 12
+)
+
+plot(temp_ts_mensile, main = "Temperatura media mensile (ts)",
+     ylab = "Temperatura (°C)")
+```
+
+```{r decompose_mensile}
+# Decomposizione classica additiva
+dec <- decompose(temp_ts_mensile, type = "additive")
+plot(dec)
+```
+
+L’oggetto `dec` contiene:
+
+- `dec$trend`: componente di trend
+- `dec$seasonal`: componente stagionale
+- `dec$random`: residuo
+
+La serie **destagionalizzata** si ottiene togliendo la componente stagionale:
+
+```{r destag_ts}
+temp_ts_destag <- temp_ts_mensile - dec$seasonal
+
+plot(temp_ts_destag,
+     main = "Serie mensile destagionalizzata (decompose)",
+     ylab = "Temperatura (°C)")
+```

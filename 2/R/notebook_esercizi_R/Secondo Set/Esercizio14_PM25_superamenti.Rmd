@@ -1,0 +1,113 @@
+---
+title: "Esercizio 14 - Giorni di superamento del limite di PM2.5"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+```
+
+## Contesto del dataset
+
+Le agenzie ambientali (es. **EEA** in Europa) pubblicano serie di qualità dell’aria, inclusa la concentrazione di **PM2.5**.
+
+Userai un dataset giornaliero sintetico:
+
+- `PM25_daily_example.csv`
+
+con colonne:
+
+- `date`: data (formato `YYYY-MM-DD`);
+- `pm25_ugm3`: concentrazione media giornaliera di PM2.5 [µg/m³];
+- `tavg_c`: temperatura media giornaliera [°C].
+
+## Obiettivi
+
+- Contare i giorni in cui il PM2.5 supera una certa soglia (es. 25 µg/m³).
+- Valutare come i superamenti si distribuiscono nei mesi.
+- Esplorare qualitativamente la relazione tra PM2.5 e temperatura.
+
+## 1. Import e preparazione
+
+```{r import}
+aria <- read_csv("PM25_daily_example.csv")
+
+aria <- aria %>%
+  mutate(
+    date = as.Date(date),
+    anno = year(date),
+    mese = month(date)
+  )
+
+head(aria)
+```
+
+## 2. Andamento del PM2.5
+
+```{r plot_pm_time}
+ggplot(aria, aes(x = date, y = pm25_ugm3)) +
+  geom_line() +
+  labs(
+    x = "Data",
+    y = "PM2.5 [µg/m³]",
+    title = "Serie giornaliera di PM2.5 (sintetica)"
+  )
+```
+
+## 3. Giorni di superamento di una soglia
+
+Consideriamo, a titolo di esempio, una soglia giornaliera di **25 µg/m³**.
+
+```{r superamenti}
+soglia_pm <- 25
+
+aria <- aria %>%
+  mutate(
+    superamento = pm25_ugm3 > soglia_pm
+  )
+
+table(aria$superamento)
+```
+
+```{r superamenti_mese}
+sup_mese <- aria %>%
+  group_by(mese) %>%
+  summarise(
+    n_superamenti = sum(superamento, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+sup_mese
+```
+
+```{r plot_sup_mese}
+ggplot(sup_mese, aes(x = mese, y = n_superamenti)) +
+  geom_col() +
+  labs(
+    x = "Mese",
+    y = "N. giorni con PM2.5 > soglia",
+    title = "Distribuzione mensile dei superamenti di PM2.5"
+  )
+```
+
+## 4. Relazione con la temperatura
+
+```{r scatter_pm_temp}
+ggplot(aria, aes(x = tavg_c, y = pm25_ugm3)) +
+  geom_point(alpha = 0.5) +
+  labs(
+    x = "Temperatura media giornaliera [°C]",
+    y = "PM2.5 [µg/m³]",
+    title = "Relazione fra PM2.5 e temperatura (serie sintetica)"
+  )
+```
+
+## 5. Discussione
+
+- In quali mesi trovi più superamenti della soglia?
+- Il PM2.5 tende a essere più alto in condizioni fredde o calde?
+- In un contesto reale, quali fenomeni potrebbero spiegare questi pattern (inversioni termiche, traffico, riscaldamento domestico, ecc.)?
