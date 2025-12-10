@@ -1,0 +1,129 @@
+---
+title: "Esercizio 3 - Estremi di pioggia a Varese"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+# Impostiamo un'opzione globale di knitr per questo documento: in output verranno mostrati
+# sia il codice R sia i risultati (tabelle, grafici, ecc.).
+# Questa impostazione è particolarmente utile quando si studia, perché ti permette di
+# seguire passo passo il legame tra ogni riga di codice e ciò che appare nel report.
+knitr::opts_chunk$set(echo = TRUE)
+# Carichiamo il pacchetto readr, che contiene funzioni moderne e veloci per leggere file di
+# testo strutturati, come i file CSV.
+# Lo utilizzeremo per importare in R il file con i dati di precipitazione della stazione di
+# Varese v.Appiani.
+library(readr)
+# Carichiamo dplyr, il pacchetto principale per la manipolazione dei dati in R.
+# Con dplyr potremo rinominare colonne, creare nuove variabili, raggruppare i dati per anno
+# e calcolare riassunti come il massimo annuale di precipitazione.
+library(dplyr)
+# Carichiamo ggplot2, il pacchetto per la grafica statistica basato sulla 'grammatica dei
+# grafici'.
+# Ci servirà per costruire il grafico dei massimi giornalieri annuali di precipitazione nel
+# tempo.
+library(ggplot2)
+# Carichiamo lubridate, un pacchetto pensato per lavorare in modo comodo con date e orari.
+# Lo useremo per estrarre l'anno dalla data completa, così da poter calcolare il massimo di
+# pioggia per ogni anno.
+library(lubridate)
+```
+
+## Obiettivo dell'esercizio
+
+Per la stazione di **Varese v.Appiani**:
+
+- trovare, per ogni anno, il **massimo giornaliero** di precipitazione;
+- costruire un grafico dei massimi annuali;
+- discutere l’andamento degli estremi nel tempo.
+
+> **Nota:** assumiamo che il file si chiami `Varese_prcp.csv`.
+
+## 1. Import e preparazione
+
+```{r import}
+# Qui utilizziamo la funzione read_csv del pacchetto readr per leggere il file con i dati di
+# precipitazione di Varese v.Appiani.
+# Il risultato viene assegnato all'oggetto varese_prcp, che sarà il nostro data frame
+# (tibble) di partenza per tutte le elaborazioni successive.
+varese_prcp <- read_csv(
+  "Varese_prcp.csv",
+  na = "-999"
+)
+
+# Visualizziamo di nuovo le prime righe di varese_prcp, questa volta dopo aver creato le
+# nuove colonne Data e anno.
+# Questo controllo serve per verificare che la conversione delle date e l'estrazione
+# dell'anno siano avvenute correttamente.
+head(varese_prcp)
+```
+
+```{r prepare}
+# In questa riga stiamo rinominando le prime cinque colonne del dataset varese_prcp.
+# Usiamo names(varese_prcp)[1:5] per selezionare i nomi delle prime cinque colonne e li
+# sostituiamo con nomi più chiari e descrittivi indicati nel vettore c(...).
+names(varese_prcp)[1:5] <- c(
+  "id_sensore", "data_ora",
+  "p_giornaliera", "p_min_oraria",
+  "p_max_oraria"
+)
+
+# Qui iniziamo una catena (pipe) di trasformazioni sul dataset varese_prcp.
+# L'operatore %>% indica che prendiamo varese_prcp come input e gli applichiamo in sequenza
+# una serie di operazioni, come mutate per creare nuove variabili.
+varese_prcp <- varese_prcp %>%
+  mutate(
+    Data = as.Date(data_ora, format = "%Y/%m/%d %H:%M"),
+    anno = year(Data)
+  )
+
+# Visualizziamo di nuovo le prime righe di varese_prcp, questa volta dopo aver creato le
+# nuove colonne Data e anno.
+# Questo controllo serve per verificare che la conversione delle date e l'estrazione
+# dell'anno siano avvenute correttamente.
+head(varese_prcp)
+```
+
+## 2. Massimo giornaliero annuale
+
+```{r max_annuo}
+# Qui iniziamo a costruire un nuovo oggetto chiamato max_annuo, che conterrà il massimo
+# giornaliero di precipitazione per ogni anno.
+# Partiamo dal dataset riga per riga varese_prcp e specifichiamo, tramite la pipe %>%, le
+# operazioni di raggruppamento e sintesi che vogliamo effettuare.
+max_annuo <- varese_prcp %>%
+  group_by(anno) %>%
+  summarise(
+    p_max_annua = max(p_giornaliera, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Scrivendo semplicemente il nome max_annuo, R stampa il contenuto di questo oggetto.
+# In questa tabella vedrai, per ogni anno, il valore massimo di precipitazione giornaliera
+# registrato: è il cuore dell'analisi sugli estremi di pioggia.
+max_annuo
+```
+
+## 3. Grafico dei massimi annuali
+
+```{r plot_max_annuo}
+# Iniziamo a costruire il grafico con ggplot, indicando che i dati da usare sono quelli
+# contenuti nel data frame max_annuo.
+# Nella funzione aes specifichiamo che l'asse orizzontale (x) rappresenta l'anno, mentre
+# l'asse verticale (y) rappresenta la massima precipitazione giornaliera registrata in
+# quell'anno.
+ggplot(max_annuo, aes(x = anno, y = p_max_annua)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Anno",
+    y = "Massimo giornaliero di precipitazione [mm]",
+    title = "Massimi giornalieri annuali - Varese v.Appiani"
+  )
+```
+
+## 4. Discussione
+
+- Ci sono anni con estremi di pioggia particolarmente elevati?
+- Vedi una tendenza (più eventi estremi nel tempo, meno, nessun cambiamento evidente)?
+- Come potrebbero collegarsi questi risultati al rischio idrologico?
