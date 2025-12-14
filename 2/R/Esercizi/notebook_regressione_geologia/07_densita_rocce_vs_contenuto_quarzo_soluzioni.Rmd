@@ -1,0 +1,155 @@
+---
+title: "Esempio 7: soluzioni esercizi (regressione lineare e polinomiale)"
+output: html_document
+---
+
+# Contesto del problema
+
+Dataset analizzato:
+
+> Densità di rocce ignee in funzione del contenuto di quarzo.
+
+In questo notebook forniamo **possibili soluzioni** agli esercizi proposti nel notebook principale.
+
+## Preparazione
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+theme_set(theme_minimal())
+```
+
+## Caricamento dati e modelli di base
+
+```{r load-models}
+dati <- read.csv("07_densita_rocce_vs_contenuto_quarzo.csv")
+
+# Rinominare le variabili come nel notebook principale
+dati <- dati %>%
+  rename(
+    x = 1,
+    y = 2
+  )
+
+head(dati)
+
+# Modello lineare
+mod_lineare <- lm(y ~ x, data = dati)
+
+# Modello polinomiale di grado 2
+mod_poly2 <- lm(y ~ x + I(x^2), data = dati)
+
+summary(mod_lineare)
+summary(mod_poly2)
+```
+
+## Esercizio 1 – Residui del modello lineare
+
+**Richiesta:** Calcola i residui del modello lineare e rappresentali in funzione di *x*.
+
+```{r ex1-residui-lineare}
+# Calcolo dei residui
+dati$res_lineare <- residuals(mod_lineare)
+
+head(dati)
+
+# Grafico residui vs x
+ggplot(dati, aes(x = x, y = res_lineare)) +
+  geom_point() +
+  geom_hline(yintercept = 0, linetype = 2) +
+  labs(
+    x = "x",
+    y = "Residui (modello lineare)",
+    title = "Residui del modello lineare in funzione di x"
+  )
+```
+
+**Interpretazione teorica:**
+
+Se il modello lineare è adeguato, i residui dovrebbero essere distribuiti:
+- in modo **casuale** attorno a 0;
+- senza una forma evidente (niente andamenti a U, a S, ecc.).
+
+La presenza di strutture nei residui suggerisce che il modello lineare non cattura bene l’andamento reale dei dati.
+
+## Esercizio 2 – Residui del modello polinomiale di grado 2
+
+**Richiesta:** Ripeti l’analisi dei residui per il modello polinomiale e confronta con il caso lineare.
+
+```{r ex2-residui-poly2}
+# Calcolo dei residui per il modello polinomiale di grado 2
+dati$res_poly2 <- residuals(mod_poly2)
+
+# Grafico residui vs x per il modello polinomiale
+ggplot(dati, aes(x = x, y = res_poly2)) +
+  geom_point() +
+  geom_hline(yintercept = 0, linetype = 2) +
+  labs(
+    x = "x",
+    y = "Residui (modello polinomiale grado 2)",
+    title = "Residui del modello polinomiale di grado 2 in funzione di x"
+  )
+```
+
+**Confronto concettuale:**
+
+- Se il modello polinomiale è più adatto, ci aspettiamo residui più **casuali** e con minore struttura rispetto al modello lineare.
+- Se invece i residui mostrano ancora andamenti sistematici, potrebbe essere necessario un modello più complesso (o una trasformazione delle variabili).
+
+Per confrontare rapidamente le dispersioni dei residui possiamo affiancare i due grafici o guardare i valori numerici dei residui.
+
+```{r ex2-confronto-residui}
+summary(dati$res_lineare)
+summary(dati$res_poly2)
+```
+
+## Esercizio 3 – Modello polinomiale di grado 3
+
+**Richiesta:** Adatta un modello di grado 3 e confronta l’R² con i modelli precedenti.
+
+```{r ex3-model-poly3}
+# Modello polinomiale di grado 3 (usando poly con raw = TRUE)
+mod_poly3 <- lm(y ~ poly(x, 3, raw = TRUE), data = dati)
+summary(mod_poly3)
+```
+
+Calcoliamo e confrontiamo gli R²:
+
+```{r ex3-R2}
+r2_lineare <- summary(mod_lineare)$r.squared
+r2_poly2   <- summary(mod_poly2)$r.squared
+r2_poly3   <- summary(mod_poly3)$r.squared
+
+data.frame(
+  modello = c("lineare", "polinomiale grado 2", "polinomiale grado 3"),
+  R2 = c(r2_lineare, r2_poly2, r2_poly3)
+)
+```
+
+**Osservazione teorica:**
+
+- Di solito, aumentando il grado del polinomio, l’R² **aumenta** o resta uguale, perché il modello diventa più flessibile.
+- Tuttavia un polinomio di grado troppo alto può **adattarsi al rumore** (overfitting), perdendo significato fisico.
+- Per questo, oltre all’R², è importante guardare anche i residui e soprattutto la **plausibilità geologica** del modello.
+
+## Esercizio 4 – Interpretazione geologica della forma della relazione
+
+**Richiesta:** In base alla geologia del problema, ha senso aspettarsi una relazione lineare o curva tra queste variabili? Motiva la risposta.
+
+Di seguito una possibile motivazione, legata al contesto del dataset:
+
+> Nelle rocce ignee il contenuto di quarzo è legato al contenuto in silice e al tipo di roccia (felsica, intermedia, mafica). La densità diminuisce in generale passando da composizioni mafici a felsiche, ma la relazione non è perfettamente lineare. Una curva (ad esempio polinomiale) descrive meglio le variazioni di densità al variare del contenuto di quarzo.
+
+In pratica, la scelta tra modello lineare e polinomiale non deve essere basata solo sull’R², ma anche su:
+- conoscenze geologiche del sistema studiato;
+- comportamento fisico plausibile della variabile in funzione di *x*;
+- semplicità del modello (principio di parsimonia).
+
+## Conclusioni
+
+In questo notebook abbiamo:
+
+- calcolato e rappresentato i residui per il modello lineare e per quello polinomiale di grado 2;
+- introdotto un modello di grado 3 e confrontato gli R²;
+- discusso, in termini geologici, quale forma della relazione (lineare o curva) sia più ragionevole per questo caso.
+
+Questi passaggi mostrano come un geologo possa usare la regressione non solo in modo “meccanico”, ma anche **critico**, valutando la coerenza tra modello matematico e processi naturali.

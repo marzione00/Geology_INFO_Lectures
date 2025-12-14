@@ -1,0 +1,149 @@
+---
+title: "Esempio 5: regressione lineare e polinomiale (05_velocita_onda_sismica_vs_profondita)"
+output: html_document
+---
+
+# Obiettivo
+
+In questo notebook analizziamo un semplice dataset geologico:
+
+> Velocità delle onde sismiche P in funzione della profondità nel sottosuolo.
+
+Useremo **R** per:
+- esplorare graficamente i dati
+- adattare un modello di regressione lineare
+- adattare un modello di regressione polinomiale (quadratico)
+- confrontare le prestazioni dei due modelli
+
+## Preparazione
+
+```{r setup, message=FALSE, warning=FALSE}
+# Carichiamo i pacchetti necessari
+library(tidyverse)
+
+# Impostiamo il tema grafico di default
+theme_set(theme_minimal())
+```
+
+## Caricamento del dataset
+
+Il file CSV si chiama `05_velocita_onda_sismica_vs_profondita.csv` ed è incluso nella stessa cartella del notebook.
+
+```{r load-data}
+dati <- read.csv("05_velocita_onda_sismica_vs_profondita.csv")
+
+# Visualizziamo le prime righe
+head(dati)
+```
+
+Controlliamo i nomi delle variabili:
+
+```{r names}
+names(dati)
+```
+
+Assumeremo che:
+- la variabile indipendente (x) sia `profondita_km`
+- la variabile dipendente (y) sia `velocita_km_s`
+
+```{r rename-vars}
+dati <- dati %>%
+  rename(
+    x = profondita_km,
+    y = velocita_km_s
+  )
+
+head(dati)
+```
+
+## Esplorazione grafica
+
+```{r scatter}
+ggplot(dati, aes(x = x, y = y)) +
+  geom_point() +
+  labs(
+    x = "profondita_km",
+    y = "velocita_km_s",
+    title = "Diagramma di dispersione dei dati"
+  )
+```
+
+Osserva la forma della relazione: ti sembra più **lineare** o **curva**?
+
+## Modello di regressione lineare
+
+Adattiamo un modello lineare semplice: \( y = \beta_0 + \beta_1 x \).
+
+```{r lm-linear}
+mod_lineare <- lm(y ~ x, data = dati)
+summary(mod_lineare)
+```
+
+Visualizziamo la retta stimata:
+
+```{r plot-linear}
+ggplot(dati, aes(x = x, y = y)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  labs(
+    x = "profondita_km",
+    y = "velocita_km_s",
+    title = "Regressione lineare"
+  )
+```
+
+### R² del modello lineare
+
+```{r r2-linear}
+r2_lineare <- summary(mod_lineare)$r.squared
+r2_lineare
+```
+
+## Modello di regressione polinomiale (quadratico)
+
+Ora aggiungiamo un termine quadratico: \( y = \beta_0 + \beta_1 x + \beta_2 x^2 \).
+
+```{r lm-poly}
+mod_poly2 <- lm(y ~ x + I(x^2), data = dati)
+summary(mod_poly2)
+```
+
+Visualizziamo la curva stimata:
+
+```{r plot-poly}
+ggplot(dati, aes(x = x, y = y)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y ~ x + I(x^2), se = FALSE) +
+  labs(
+    x = "profondita_km",
+    y = "velocita_km_s",
+    title = "Regressione polinomiale di grado 2"
+  )
+```
+
+### R² del modello polinomiale
+
+```{r r2-poly}
+r2_poly2 <- summary(mod_poly2)$r.squared
+r2_poly2
+```
+
+## Confronto tra i modelli
+
+```{r compare}
+data.frame(
+  modello = c("lineare", "polinomiale grado 2"),
+  R2 = c(r2_lineare, r2_poly2)
+)
+```
+
+In generale:
+- un R² più alto indica un modello che spiega meglio la variabilità di *y*
+- attenzione però a non aumentare il grado del polinomio solo per aumentare R² (rischio di **overfitting**)
+
+## Esercizi proposti
+
+1. Calcola i **residui** del modello lineare e rappresentali in funzione di *x*.
+2. Fai lo stesso per il modello polinomiale. Quale dei due ti sembra avere residui più "casuali"?
+3. Prova ad adattare un modello di grado 3: `lm(y ~ poly(x, 3, raw = TRUE))` e confronta l'R².
+4. In base alla geologia del problema, ha senso aspettarsi una relazione lineare o curva tra queste variabili? Motiva la risposta.
