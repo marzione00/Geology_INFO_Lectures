@@ -1,0 +1,38 @@
+---
+title: "Esercizio 6 – Boxplot SiO2 per tipo di roccia"
+output:
+  html_document:
+    df_print: paged
+---
+
+# Esercizio
+
+Dataset: `magmi_analisi_chimica.csv`
+
+- Crea un boxplot di `SiO2` per `tipo_roccia`.
+- **Task aggiuntivo:** ordina le rocce dalla più basica (SiO2 più bassa) alla più acida (SiO2 più alta).
+
+```{r setup, message=FALSE, warning=FALSE}
+library(ggplot2)
+magmi <- read.csv("magmi_analisi_chimica.csv")
+```
+
+```{r todo}
+# TODO: boxplot SiO2 per tipo di roccia
+```
+
+## Soluzione
+
+```{r soluzione}
+# Boxplot semplice
+ggplot(magmi, aes(x = tipo_roccia, y = SiO2)) +
+  geom_boxplot() +
+  labs(title = "SiO2 per tipo di roccia", x = "Tipo di roccia", y = "SiO2 (%)")
+
+# Ordinare dalla più basica alla più acida
+magmi$tipo_ord <- reorder(magmi$tipo_roccia, magmi$SiO2, FUN = median)
+
+ggplot(magmi, aes(x = tipo_ord, y = SiO2)) +
+  geom_boxplot() +
+  labs(title = "SiO2 per tipo di roccia (ordinati)", x = "Tipo di roccia", y = "SiO2 (%)")
+```

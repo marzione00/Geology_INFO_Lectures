@@ -1,0 +1,37 @@
+---
+title: "Esercizio 1 – Istogramma granulometria"
+output:
+  html_document:
+    df_print: paged
+---
+
+# Esercizio
+
+Dataset: `sezioni_sedimentarie.csv`
+
+- Leggi il file in R.
+- Crea un istogramma di `granulometria_mm`.
+- **Task aggiuntivo:** cambia il numero di classi (bin) e osserva come cambia la forma dell'istogramma.
+
+```{r setup, message=FALSE, warning=FALSE}
+library(ggplot2)
+sed <- read.csv("sezioni_sedimentarie.csv")
+```
+
+```{r todo}
+# TODO: crea l'istogramma di granulometria_mm
+```
+
+## Soluzione
+
+```{r soluzione}
+# Istogramma base
+ggplot(sed, aes(x = granulometria_mm)) +
+  geom_histogram(binwidth = 0.05, boundary = 0) +
+  labs(title = "Istogramma granulometria", x = "Granulometria (mm)", y = "Frequenza")
+
+# Variante: cambiare numero di classi
+ggplot(sed, aes(x = granulometria_mm)) +
+  geom_histogram(bins = 5) +
+  labs(title = "Istogramma granulometria (5 classi)", x = "Granulometria (mm)", y = "Frequenza")
+```

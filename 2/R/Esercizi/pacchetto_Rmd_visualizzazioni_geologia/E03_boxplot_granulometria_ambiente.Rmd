@@ -1,0 +1,38 @@
+---
+title: "Esercizio 3 – Boxplot granulometria per ambiente"
+output:
+  html_document:
+    df_print: paged
+---
+
+# Esercizio
+
+Dataset: `sezioni_sedimentarie.csv`
+
+- Crea un boxplot di `granulometria_mm` per `ambiente`.
+- **Task aggiuntivo:** ordina gli ambienti in funzione della mediana della granulometria (dal più fine al più grossolano).
+
+```{r setup, message=FALSE, warning=FALSE}
+library(ggplot2)
+sed <- read.csv("sezioni_sedimentarie.csv")
+```
+
+```{r todo}
+# TODO: boxplot granulometria per ambiente
+```
+
+## Soluzione
+
+```{r soluzione}
+# Boxplot semplice
+ggplot(sed, aes(x = ambiente, y = granulometria_mm)) +
+  geom_boxplot() +
+  labs(title = "Granulometria per ambiente", x = "Ambiente", y = "Granulometria (mm)")
+
+# Ordinare gli ambienti per la mediana di granulometria
+sed$ambiente_ord <- reorder(sed$ambiente, sed$granulometria_mm, FUN = median)
+
+ggplot(sed, aes(x = ambiente_ord, y = granulometria_mm)) +
+  geom_boxplot() +
+  labs(title = "Granulometria per ambiente (ordinati)", x = "Ambiente", y = "Granulometria (mm)")
+```

@@ -1,0 +1,38 @@
+---
+title: "Esercizio 10 – Distanza vs magnitudo"
+output:
+  html_document:
+    df_print: paged
+---
+
+# Esercizio
+
+Dataset: `terremoti_regionale.csv`
+
+- Crea uno scatter plot di `distanza_km` (x) vs `magnitudo` (y), colorando i punti per `provincia`.
+- **Task aggiuntivo:** usa la dimensione del punto (`size`) per rappresentare `profondita_km` e aggiungi una legenda chiara.
+
+```{r setup, message=FALSE, warning=FALSE}
+library(ggplot2)
+terremoti <- read.csv("terremoti_regionale.csv")
+```
+
+```{r todo}
+# TODO: scatter plot distanza vs magnitudo con profondità come size
+```
+
+## Soluzione
+
+```{r soluzione}
+# Scatter plot base
+ggplot(terremoti, aes(x = distanza_km, y = magnitudo, color = provincia)) +
+  geom_point(size = 3) +
+  labs(title = "Distanza epicentro vs magnitudo", x = "Distanza dall'epicentro (km)", y = "Magnitudo")
+
+# Con profondità come size
+ggplot(terremoti, aes(x = distanza_km, y = magnitudo,
+                      color = provincia, size = profondita_km)) +
+  geom_point(alpha = 0.8) +
+  labs(title = "Distanza vs magnitudo (profondità come size)",
+       x = "Distanza dall'epicentro (km)", y = "Magnitudo", size = "Profondità (km)")
+```
