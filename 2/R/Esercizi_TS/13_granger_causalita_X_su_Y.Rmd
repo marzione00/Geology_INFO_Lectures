@@ -1,0 +1,131 @@
+---
+title: 'Causalità di Granger: esempio con X → Y'
+author: "Corso di Geologia - Primo anno"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  install.packages("ggplot2")
+}
+if (!requireNamespace("vars", quietly = TRUE)) {
+  install.packages("vars")
+}
+library(ggplot2)
+library(vars)
+set.seed(123)
+```
+
+## Obiettivi
+
+### Richiamo teorico
+
+La **causalità di Granger** è un concetto puramente statistico:
+
+- diciamo che X "Granger-causa" Y se il **passato di X** contiene informazione predittiva su Y che non è già contenuta nel passato di Y;
+- in pratica, confrontiamo un modello per Y che usa solo Y_{t-1}, Y_{t-2}, ... con uno che usa anche X_{t-1}, X_{t-2}, ...
+
+Se il modello "più ricco" (con X) migliora significativamente la previsione di Y (test F, p-value piccolo), allora diciamo che X Granger-causa Y.
+
+Importante:
+
+- non è causalità fisica forte (non dice che X "provoca" Y);
+- è una misura di **flusso di informazione nel tempo**;
+- si basa su un modello (in genere VAR): conclusioni sbagliate se il modello è mal specificato.
+
+
+
+In questo notebook vediamo, con un **dataset simulato**, un caso in cui X ha **causalità di Granger** su Y:
+
+- il file `granger_X_causa_Y.csv` contiene due serie X e Y;
+- X dipende solo dal proprio passato;
+- Y dipende dal proprio passato **e** dal passato di X.
+
+Usiamo un modello VAR(1) e la funzione `causality()` del pacchetto `vars` per verificare la direzione della causalità di Granger.
+
+### Origine dei dati
+
+I dati usati in questo notebook sono un **dataset didattico simulato** generato in R per questo corso e salvato nel file CSV `granger_X_causa_Y.csv` nella **stessa cartella** del notebook.
+
+---
+
+## 1. Lettura del CSV e grafico delle serie
+
+```{r}
+dati <- read.csv("granger_X_causa_Y.csv", stringsAsFactors = FALSE)
+
+str(dati)
+head(dati)
+```
+
+```{r}
+library(tidyr)
+
+dati_long <- tidyr::pivot_longer(
+  dati,
+  cols = c("X", "Y"),
+  names_to = "Variabile",
+  values_to = "Valore"
+)
+
+ggplot(dati_long, aes(x = t, y = Valore, color = Variabile)) +
+  geom_line() +
+  labs(
+    x = "Tempo (t)",
+    y = "Valore",
+    title = "Serie X e Y (caso con X → Y in senso Granger)"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 2. Stima di un VAR(1)
+
+```{r}
+dati_ts <- ts(cbind(X = dati$X, Y = dati$Y))
+
+var1 <- VAR(dati_ts, p = 1, type = "const")
+summary(var1)
+```
+
+---
+
+## 3. Test di causalità di Granger
+
+```{r}
+# Test: X causa Granger Y?
+caus_X_to_Y <- causality(var1, cause = "X")
+caus_X_to_Y
+```
+
+```{r}
+# Test: Y causa Granger X?
+caus_Y_to_X <- causality(var1, cause = "Y")
+caus_Y_to_X
+```
+
+**Interpretazione didattica (tipica):**
+
+- nel caso simulato, ci aspettiamo che il test "`cause = 'X'`" dia un **p-value piccolo** → rifiutiamo l'ipotesi "X non aiuta a prevedere Y" → **X Granger-causa Y**;  
+- viceversa, per "`cause = 'Y'`", il p-value dovrebbe essere più grande → non rifiutiamo l'ipotesi "Y non aiuta a prevedere X" → Y **non** Granger-causa X.
+
+Attenzione: questo non significa vera causalità fisica (in senso forte), ma solo **potere predittivo aggiuntivo** di X su Y.
+
+---
+
+## 4. Cosa ci faccio nella pratica con un test di Granger?
+
+- Se X è, ad esempio, una **variabile climatica** (precipitazioni) e Y una **variabile idrologica** (portata del fiume), il test di Granger ci dice se **la storia di X contiene informazione predittiva** su Y oltre a quella del solo Y.  
+- Questo è utile per decidere se ha senso includere X in un **modello di previsione** per Y.  
+- Non è una prova di causalità fisica, ma uno strumento statistico per capire il **flusso di informazione nel tempo**.
+
+---
+
+## 5. Idee per esercizi
+
+1. Modifica i coefficienti di simulazione (in un altro script) per ottenere casi con causalità bidirezionale X ↔ Y.  
+2. Aggiungi una terza variabile Z e discuti come il test di Granger possa cambiare al variare del modello (VAR a 3 variabili).  
+3. Pensa a coppie di variabili geofisiche reali in cui ti aspetti o non ti aspetti una causalità di Granger.

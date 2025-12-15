@@ -1,0 +1,162 @@
+---
+title: "Serie annuale di portata (fiume tipo Nilo)"
+author: "Corso di Geologia - Primo anno"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+# Installiamo ggplot2 se non è già presente
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  install.packages("ggplot2")
+}
+library(ggplot2)
+
+# Per ripetibilità di eventuali simulazioni (qui non servirebbe, ma è una buona abitudine)
+set.seed(123)
+```
+
+## Obiettivi
+
+### Origine dei dati
+
+
+
+### Richiamo teorico
+
+Una **serie temporale** è una sequenza di osservazioni ordinate nel tempo.  
+In questo notebook lavoriamo con una serie **annuale**:
+
+- un valore per ogni anno;
+- l'ordine nel tempo è fondamentale (non possiamo mescolare gli anni);
+- siamo interessati sia alla **variabilità interannuale** sia a eventuali **cambiamenti di regime** (passaggio a un livello medio diverso).
+
+Alcuni concetti chiave:
+
+- **Valore medio**: riassume il "livello tipico" della serie in un certo periodo.
+- **Deviazione standard**: misura quanto i valori oscillano attorno al loro livello medio.
+- **Cambio di regime**: se in un certo periodo tutti i valori tendono a essere più alti (o più bassi) che in un altro, parliamo di cambio di regime o di shift nel livello medio.
+- **Media mobile**: una media calcolata su una finestra (qui alcuni anni) che "scorre" nel tempo e aiuta a vedere l'andamento di fondo, filtrando la variabilità a breve termine.
+
+I dati usati in questo notebook sono un **dataset didattico simulato** generato in R per questo corso e salvato nel file CSV `nile_portata_annua.csv` nella **stessa cartella** del notebook.
+
+
+In questo notebook usiamo un **dataset didattico** con la portata annuale di un fiume (ispirato al Nilo) per:
+
+- capire cosa sia una **serie temporale annuale**
+- calcolare statistiche di base
+- visualizzare la serie con **ggplot2**
+- mettere a fuoco l'idea di **cambio di regime** e di **media mobile**
+
+I dati sono nel file CSV `nile_portata_annua.csv` nella **stessa cartella** di questo notebook.
+
+---
+
+## 1. Lettura del CSV
+
+```{r}
+dati <- read.csv("nile_portata_annua.csv", stringsAsFactors = FALSE)
+
+str(dati)
+head(dati)
+```
+
+Le colonne sono:
+
+- `Anno`: anno di osservazione  
+- `Portata_108m3`: portata media annua (unità arbitrarie, pensala come 10^8 m³/anno)
+
+---
+
+## 2. Grafico della serie temporale (asse x = Anno)
+
+```{r}
+ggplot(dati, aes(x = Anno, y = Portata_108m3)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1) +
+  labs(
+    x = "Anno",
+    y = "Portata (10^8 m^3/anno)",
+    title = "Portata annuale del fiume (dataset didattico)"
+  ) +
+  theme_minimal()
+```
+
+Osservazioni:
+
+- abbiamo **un valore per ogni anno**
+- la serie mostra **variabilità interannuale**
+- si intravede un possibile cambiamento dopo un certo periodo (simulato apposta)
+
+---
+
+## 3. Statistiche descrittive di base
+
+```{r}
+summary(dati$Portata_108m3)
+
+media_generale <- mean(dati$Portata_108m3)
+sd_generale    <- sd(dati$Portata_108m3)
+
+media_generale
+sd_generale
+```
+
+---
+
+## 4. Confronto tra due periodi (prima e dopo il 1900)
+
+```{r}
+dati$Periodo <- ifelse(dati$Anno < 1900, "Prima_1900", "Dopo_1900")
+
+tapply(dati$Portata_108m3, dati$Periodo, mean)
+tapply(dati$Portata_108m3, dati$Periodo, sd)
+```
+
+```{r}
+ggplot(dati, aes(x = Periodo, y = Portata_108m3, fill = Periodo)) +
+  geom_boxplot(alpha = 0.7, width = 0.5) +
+  labs(
+    x = NULL,
+    y = "Portata (10^8 m^3/anno)",
+    title = "Confronto della portata tra due periodi"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+---
+
+## 5. Media mobile quinquennale
+
+Per evidenziare l'andamento di fondo usiamo una **media mobile** sui 5 anni.
+
+```{r}
+k <- 5  # ampiezza finestra
+
+# Funzione semplice per media mobile centrata
+media_mobile_centrata <- function(x, k) {
+  stats::filter(x, rep(1/k, k), sides = 2)
+}
+
+dati$MM5 <- as.numeric(media_mobile_centrata(dati$Portata_108m3, k))
+
+ggplot(dati, aes(x = Anno)) +
+  geom_line(aes(y = Portata_108m3), color = "grey70") +
+  geom_line(aes(y = MM5), linewidth = 1) +
+  labs(
+    x = "Anno",
+    y = "Portata (10^8 m^3/anno)",
+    title = "Portata con media mobile quinquennale"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 6. Idee per esercizi
+
+1. Cambia il valore di `k` (es. 3, 10) e confronta le diverse medie mobili.  
+2. Prova a calcolare la media e la deviazione standard su un periodo di 30 anni (finestra mobile) e discuti i risultati.  
+3. Considera l’ipotesi che il cambio di portata sia dovuto alla costruzione di una grande diga: che altri dati reali ti servirebbero per verificarla?

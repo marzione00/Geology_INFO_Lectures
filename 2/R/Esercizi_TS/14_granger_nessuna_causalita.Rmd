@@ -1,0 +1,118 @@
+---
+title: 'Causalità di Granger: esempio senza causalità'
+author: "Corso di Geologia - Primo anno"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  install.packages("ggplot2")
+}
+if (!requireNamespace("vars", quietly = TRUE)) {
+  install.packages("vars")
+}
+library(ggplot2)
+library(vars)
+set.seed(123)
+```
+
+## Obiettivi
+
+### Richiamo teorico
+
+Nel caso di due serie generate indipendentemente, non ci si aspetta **causalità di Granger** in nessuna direzione:
+
+- il passato di X non aggiunge informazione utile per prevedere Y;
+- il passato di Y non aggiunge informazione utile per prevedere X.
+
+Il test di Granger applicato a un modello VAR(1) verifica proprio se aggiungere i lag di X (o di Y) riduce in modo significativo l'errore di previsione.  
+
+In questo notebook, l'obiettivo è far vedere un caso "pulito" in cui il test, correttamente, **non** trova causalità: questo è importante per capire che il test non deve sempre "trovare qualcosa", ma riflettere la struttura reale (o simulata) dei dati.
+
+
+
+In questo notebook vediamo un caso opposto al precedente: due serie X e Y **non** hanno causalità di Granger l'una sull'altra.
+
+- il file `granger_nessuna_causalita.csv` contiene due serie generate **indipendentemente** (ognuna è un AR(1) separato);  
+- non ci aspettiamo che il passato di X aiuti a prevedere Y, né viceversa.
+
+### Origine dei dati
+
+I dati usati in questo notebook sono un **dataset didattico simulato** generato in R per questo corso e salvato nel file CSV `granger_nessuna_causalita.csv` nella **stessa cartella** del notebook.
+
+---
+
+## 1. Lettura del CSV e grafico delle serie
+
+```{r}
+dati <- read.csv("granger_nessuna_causalita.csv", stringsAsFactors = FALSE)
+
+str(dati)
+head(dati)
+```
+
+```{r}
+library(tidyr)
+
+dati_long <- tidyr::pivot_longer(
+  dati,
+  cols = c("X", "Y"),
+  names_to = "Variabile",
+  values_to = "Valore"
+)
+
+ggplot(dati_long, aes(x = t, y = Valore, color = Variabile)) +
+  geom_line() +
+  labs(
+    x = "Tempo (t)",
+    y = "Valore",
+    title = "Serie X e Y (caso senza causalità di Granger)"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 2. VAR(1) e test di Granger
+
+```{r}
+dati_ts <- ts(cbind(X = dati$X, Y = dati$Y))
+
+var1 <- VAR(dati_ts, p = 1, type = "const")
+summary(var1)
+```
+
+```{r}
+caus_X_to_Y <- causality(var1, cause = "X")
+caus_X_to_Y
+```
+
+```{r}
+caus_Y_to_X <- causality(var1, cause = "Y")
+caus_Y_to_X
+```
+
+**Interpretazione didattica (tipica):**
+
+- qui ci aspettiamo **p-value grandi** in entrambe le direzioni → non rifiutiamo l'ipotesi di "nessuna Granger-causalità";  
+- questo è coerente con il fatto che le serie sono state simulate **indipendentemente**.  
+
+---
+
+## 3. Confronto con il caso precedente
+
+Confrontando questo notebook con quello in cui `X → Y` in senso Granger, lo studente vede:
+
+- cosa cambia nei risultati di `causality()`;  
+- come leggere rapidamente i p-value in funzione dell'ipotesi nulla;  
+- perché è importante avere in mente **come sono stati generati i dati** per interpretare correttamente i test.
+
+---
+
+## 4. Idee per esercizi
+
+1. Prova a introdurre un legame debole tra le serie (es. Y_t dipende da 0.1·X_{t-1}) e verifica se il test di Granger è abbastanza sensibile da rilevarlo.  
+2. Simula tre serie indipendenti e verifica che i test di Granger non trovino causalità fittizie (almeno nella maggior parte dei casi).  
+3. Discuti i rischi di interpretare il risultato del test di Granger come prova di causalità fisica vera e propria.

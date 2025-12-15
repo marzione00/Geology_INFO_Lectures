@@ -1,0 +1,138 @@
+---
+title: "Conteggi sismici mensili in un'area (serie di conteggio)"
+author: "Corso di Geologia - Primo anno"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  install.packages("ggplot2")
+}
+library(ggplot2)
+set.seed(123)
+```
+
+## Obiettivi
+
+### Origine dei dati
+
+
+
+### Richiamo teorico
+
+Le serie di **conteggi** (numero di terremoti per mese) hanno alcune caratteristiche particolari:
+
+- i valori sono interi e non negativi;
+- l'interpretazione classica li collega a processi di tipo **Poisson** (eventi rari);
+- la presenza di **autocorrelazione** indica che i mesi vicini tendono ad avere attività sismica simile (sequenze, aftershock, ecc.).
+
+L'**ACF (Autocorrelation Function)** misura quanto la serie in un certo mese è correlata con se stessa dopo 1, 2, 3, ... mesi.  
+
+- Se l'ACF è ≈ 0 per tutti i lag > 0 → la serie è molto vicina a un **rumore bianco** (assenza di memoria).
+- Se l'ACF è positiva per i primi lag e poi decresce → la serie è **stazionaria ma con memoria a breve raggio**.
+
+I dati usati in questo notebook sono un **dataset didattico simulato** generato in R per questo corso e salvato nel file CSV `conteggi_sismici_mensili_areaA.csv` nella **stessa cartella** del notebook.
+
+
+Usiamo il CSV `conteggi_sismici_mensili_areaA.csv` (dataset didattico) per:
+
+- lavorare con una **serie mensile di conteggi** (numero di terremoti)  
+- calcolare l’**autocorrelazione (ACF)** dei conteggi  
+- verificare se esiste una stagionalità media per mese  
+- portare gli studenti verso analisi simili a quelle che farebbero con un vero catalogo USGS
+
+---
+
+## 1. Lettura del CSV
+
+```{r}
+dati <- read.csv("conteggi_sismici_mensili_areaA.csv", stringsAsFactors = FALSE)
+
+str(dati)
+head(dati)
+```
+
+Colonne:
+
+- `Anno`  
+- `Mese`  
+- `N_eventi`: numero di eventi sismici (sopra una certa magnitudo) nel mese
+
+```{r}
+dati$AnnoDecimale <- dati$Anno + (dati$Mese - 0.5) / 12
+```
+
+---
+
+## 2. Serie dei conteggi mensili
+
+```{r}
+ggplot(dati, aes(x = AnnoDecimale, y = N_eventi)) +
+  geom_line(linewidth = 0.6) +
+  labs(
+    x = "Anno (decimale)",
+    y = "Numero di eventi/mese",
+    title = "Conteggi sismici mensili - Area A (dataset didattico)"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 3. Autocorrelazione (ACF) della serie di conteggi
+
+```{r}
+# Convertiamo in oggetto ts con frequenza mensile
+serie_ts <- ts(dati$N_eventi, frequency = 12)
+
+acf_res <- acf(serie_ts, plot = FALSE)
+
+acf_df <- data.frame(
+  lag = as.numeric(acf_res$lag),
+  acf = as.numeric(acf_res$acf)
+)
+
+ggplot(subset(acf_df, lag > 0), aes(x = lag, y = acf)) +
+  geom_col(width = 0.4) +
+  geom_hline(yintercept = 0) +
+  labs(
+    x = "Lag (mesi)",
+    y = "Autocorrelazione",
+    title = "ACF dei conteggi sismici mensili"
+  ) +
+  theme_minimal()
+```
+
+**Interpretazione didattica dell'ACF**
+
+- Per una serie di conteggi mensili come questa, ci aspettiamo in genere **autocorrelazioni positive ai primi lag** (mesi vicini si assomigliano).  
+- La presenza di un leggero ciclo inserito nei dati fa sì che l'ACF possa mostrare **andamenti ondulati** per lag più grandi.  
+- L'ACF non rimane "alta" per molti lag come in un random walk: questo è coerente con una serie **stazionaria ma correlata nel tempo**, non con una deriva non stazionaria.
+
+
+---
+
+## 4. Stagionalità media mensile
+
+```{r}
+stagio <- aggregate(N_eventi ~ Mese, data = dati, mean)
+
+ggplot(stagio, aes(x = factor(Mese), y = N_eventi)) +
+  geom_col() +
+  labs(
+    x = "Mese",
+    y = "Numero medio di eventi",
+    title = "Stagionalità media del numero di terremoti"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 5. Idee per esercizi
+
+1. Calcola i conteggi **annuali** (somma sui 12 mesi) e confronta gli anni più attivi con quelli meno attivi.  
+2. Applica un semplice filtro di media mobile sui conteggi mensili per smussare la serie.  
+3. Discuti se questa serie potrebbe rappresentare un’area soggetta a sequenze sismiche ricorrenti o a sismicità più random.

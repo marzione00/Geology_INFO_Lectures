@@ -1,0 +1,149 @@
+---
+title: "Precipitazioni mensili in una stazione (serie mensile)"
+author: "Corso di Geologia - Primo anno"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  install.packages("ggplot2")
+}
+library(ggplot2)
+set.seed(123)
+```
+
+## Obiettivi
+
+### Origine dei dati
+
+
+
+### Richiamo teorico
+
+Una serie **mensile** come questa è tipicamente composta da:
+
+- una componente di **stagionalità** (i mesi dell'anno non sono equivalenti: alcuni sono più piovosi, altri più secchi);
+- una componente di **trend** di lungo periodo (ad esempio, un lieve aumento nel totale annuo);
+- una componente **irregolare** o "rumore" dovuta alla variabilità meteorologica.
+
+Concetti chiave:
+
+- La **climatologia mensile** è la media, per ciascun mese, su tutti gli anni disponibili.
+- I **totali annuali** si ottengono sommando i 12 mesi di ogni anno e servono per studiare i trend a lunga scala.
+- Un **trend lineare** è un modello molto semplice che approssima l'andamento medio nel tempo con una retta (utile come primo strumento descrittivo, non come legge fisica).
+
+I dati usati in questo notebook sono un **dataset didattico simulato** generato in R per questo corso e salvato nel file CSV `precipitazioni_mensili_stazioneA.csv` nella **stessa cartella** del notebook.
+
+
+Usiamo un **dataset didattico** di precipitazioni mensili (`precipitazioni_mensili_stazioneA.csv`) per:
+
+- lavorare con una **serie mensile** (Anno, Mese)  
+- analizzare **stagionalità** (più pioggia in certi mesi)  
+- calcolare **totali annuali** e un trend semplice  
+- usare solo strutture robuste (niente date R, solo numeri Anno/Mese)
+
+---
+
+## 1. Lettura del CSV
+
+```{r}
+dati <- read.csv("precipitazioni_mensili_stazioneA.csv", stringsAsFactors = FALSE)
+
+str(dati)
+head(dati)
+```
+
+Colonne:
+
+- `Anno`  
+- `Mese` (1–12)  
+- `Prec_mm` (totale mensile di pioggia, in mm)
+
+---
+
+## 2. Indice temporale come anno decimale
+
+Per avere un asse x continuo, costruiamo un **anno decimale**:
+
+```{r}
+dati$AnnoDecimale <- dati$Anno + (dati$Mese - 0.5) / 12
+
+head(dati)
+```
+
+---
+
+## 3. Serie mensile con ggplot2
+
+```{r}
+ggplot(dati, aes(x = AnnoDecimale, y = Prec_mm)) +
+  geom_line(linewidth = 0.6) +
+  labs(
+    x = "Anno (decimale)",
+    y = "Precipitazione mensile (mm)",
+    title = "Precipitazioni mensili - Stazione A (dataset didattico)"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 4. Stagionalità media mensile
+
+```{r}
+stagio <- aggregate(Prec_mm ~ Mese, data = dati, mean)
+
+ggplot(stagio, aes(x = factor(Mese), y = Prec_mm)) +
+  geom_col() +
+  labs(
+    x = "Mese",
+    y = "Precipitazione media (mm/mese)",
+    title = "Climatologia mensile delle precipitazioni"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 5. Totali annuali e trend
+
+```{r}
+annua <- aggregate(Prec_mm ~ Anno, data = dati, sum)
+
+ggplot(annua, aes(x = Anno, y = Prec_mm)) +
+  geom_col() +
+  labs(
+    x = "Anno",
+    y = "Precipitazione annuale (mm/anno)",
+    title = "Totale annuo di precipitazioni"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+# Trend lineare sulla precipitazione annuale
+mod <- lm(Prec_mm ~ Anno, data = annua)
+summary(mod)
+```
+
+```{r}
+ggplot(annua, aes(x = Anno, y = Prec_mm)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE) +
+  labs(
+    x = "Anno",
+    y = "Precipitazione annuale (mm/anno)",
+    title = "Trend annuale della precipitazione"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 6. Idee per esercizi
+
+1. Individua gli anni “secchi” (ad es. sotto il 20° percentile delle precipitazioni annue).  
+2. Calcola la varianza intra-annuale: per ciascun anno, la deviazione standard dei 12 mesi.  
+3. Confronta la climatologia mensile con quella della temperatura (vedi notebook dedicato).

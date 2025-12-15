@@ -1,0 +1,154 @@
+---
+title: "Macchie solari mensili (cicli di attività)"
+author: "Corso di Geologia - Primo anno"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  install.packages("ggplot2")
+}
+library(ggplot2)
+set.seed(123)
+```
+
+## Obiettivi
+
+### Origine dei dati
+
+
+
+### Richiamo teorico
+
+Le **macchie solari** sono un indicatore dell'attività magnetica del Sole e mostrano una nota **quasi-periodicità di circa 11 anni**.  
+
+Dal punto di vista delle serie temporali:
+
+- non abbiamo solo un trend o una stagionalità semplice, ma una **componente ciclica** su scala pluriennale;
+- una serie ciclica genera tipicamente un'**ACF oscillante**: l'autocorrelazione è positiva per piccoli lag, diventa negativa a circa mezzo periodo, e torna positiva intorno a un multiplo del periodo.
+
+Nel nostro dataset didattico la periodicità è simulata in modo semplificato, ma mantiene l'idea chiave: la serie non è rumore bianco, bensì una sequenza con **forte memoria a lungo termine** e componenti quasi-periodiche.
+
+I dati usati in questo notebook sono un **dataset didattico simulato** generato in R per questo corso e salvato nel file CSV `macchie_solari_mensili.csv` nella **stessa cartella** del notebook.
+
+
+Con il CSV `macchie_solari_mensili.csv` (dataset ciclico simulato) vogliamo:
+
+- visualizzare una serie mensile con **cicli quasi periodici**  
+- calcolare l’**autocorrelazione** per mettere in evidenza il periodo dominante  
+- introdurre l’idea di **analisi spettrale** (in modo molto semplice)
+
+---
+
+## 1. Lettura del CSV
+
+```{r}
+dati <- read.csv("macchie_solari_mensili.csv", stringsAsFactors = FALSE)
+
+str(dati)
+head(dati)
+```
+
+Colonne:
+
+- `Anno`  
+- `Mese`  
+- `Sunspots`: numero di macchie solari (valore simulato ma realistico)
+
+```{r}
+dati$AnnoDecimale <- dati$Anno + (dati$Mese - 0.5) / 12
+```
+
+---
+
+## 2. Serie mensile
+
+```{r}
+ggplot(dati, aes(x = AnnoDecimale, y = Sunspots)) +
+  geom_line(linewidth = 0.6) +
+  labs(
+    x = "Anno (decimale)",
+    y = "Macchie solari (numero)",
+    title = "Macchie solari mensili (dataset ciclico simulato)"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 3. Autocorrelazione (ACF)
+
+```{r}
+serie_ts <- ts(dati$Sunspots, frequency = 12)
+
+acf_res <- acf(serie_ts, plot = FALSE)
+
+acf_df <- data.frame(
+  lag = as.numeric(acf_res$lag),
+  acf = as.numeric(acf_res$acf)
+)
+
+ggplot(subset(acf_df, lag > 0), aes(x = lag, y = acf)) +
+  geom_col(width = 0.4) +
+  geom_hline(yintercept = 0) +
+  labs(
+    x = "Lag (mesi)",
+    y = "Autocorrelazione",
+    title = "ACF delle macchie solari"
+  ) +
+  theme_minimal()
+```
+
+**Interpretazione dettagliata della forma dell'ACF**
+
+- A lag molto piccoli (vicino a 1) l'autocorrelazione è **molto alta** (quasi 1): questo significa che il numero di macchie solari in un certo mese è molto simile a quello dei mesi immediatamente successivi e precedenti. La serie ha quindi una **forte persistenza**: non salta caoticamente da valori bassi ad altissimi da un mese all'altro.
+- Mano a mano che il lag aumenta, l'autocorrelazione **decresce lentamente**, ma rimane positiva per un intervallo abbastanza lungo: questo è il segno di una **memoria a lungo termine** nella serie. Valori distanti nel tempo (mesi o anni dopo) sono ancora correlati, perché appartengono allo stesso ciclo di attività solare.
+- Nel grafico mostrato qui consideriamo solo i primi lags (poche decine di mesi). In questo intervallo vediamo solo la **prima parte** della storia: l'ACF sembra semplicemente diminuire, senza ancora cambiare segno.
+
+Se estendiamo il calcolo dell'ACF a lag molto più grandi (centinaia di mesi), la forma diventa **ondulata**:
+
+- l'autocorrelazione torna verso zero e poi diventa **negativa** intorno a mezzo ciclo;
+- successivamente torna di nuovo **positiva** intorno a un multiplo del ciclo (circa 11 anni ≈ 132 mesi), indicando che il numero di macchie solari tende a somigliarsi di nuovo quando il Sole si trova in una fase dello stesso ciclo.
+
+In sintesi:
+
+- la forma osservata ai piccoli lag (decrescita lenta da valori molto alti) indica che la serie è **fortemente dipendente dal passato** e non è affatto un rumore bianco;
+- la presenza di un ciclo di 11 anni fa sì che, su scale temporali più ampie di quelle mostrate nel grafico, l'ACF mostri un **andamento oscillante** tipico delle serie **quasi-periodiche**.
+
+Questo è un ottimo esempio per spiegare agli studenti che:
+
+- guardare l'ACF a lag troppo piccoli può dare l'impressione di una serie "solo molto persistente";
+- ma ampliando l'asse dei lag si scopre la struttura **ciclica** nascosta sotto la persistenza di breve termine.
+
+
+---
+
+## 4. Analisi spettrale (facoltativa)
+
+```{r}
+sp <- spectrum(serie_ts, plot = FALSE)
+
+sp_df <- data.frame(
+  freq = sp$freq,
+  spec = sp$spec
+)
+
+ggplot(sp_df, aes(x = freq, y = spec)) +
+  geom_line() +
+  labs(
+    x = "Frequenza (cicli per mese)",
+    y = "Potenza",
+    title = "Spettro di potenza (macchie solari)"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 5. Idee per esercizi
+
+1. Individua graficamente la lunghezza del ciclo principale (in anni) usando sia ACF sia spettro.  
+2. Confronta questa serie con una serie climatica e discuti le differenze.  
+3. Spiega in che modo una periodicità nell’attività solare potrebbe (o non potrebbe) influenzare il sistema climatico terrestre.

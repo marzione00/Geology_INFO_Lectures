@@ -1,0 +1,124 @@
+---
+title: "Livello del mare giornaliero (smoothing e trend)"
+author: "Corso di Geologia - Primo anno"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  install.packages("ggplot2")
+}
+library(ggplot2)
+set.seed(123)
+```
+
+## Obiettivi
+
+### Origine dei dati
+
+
+
+### Richiamo teorico
+
+Una serie giornaliera di livello del mare contiene contributi su molte scale:
+
+- **maree astronomiche** (ore–giorni);
+- **forzanti meteorologiche** (giorni–settimane);
+- **cambiamenti stagionali** (mesi);
+- eventuale **trend di lungo periodo** (innalzamento del livello medio).
+
+La **media mobile** è uno strumento filtrante:
+
+- una finestra corta (es. 7 giorni) attenua la variabilità molto rapida;
+- una finestra più lunga (es. 30 giorni) evidenzia componenti ancora più lente;
+- confrontare diverse scale di smoothing aiuta a collegare le fluttuazioni osservate ai possibili processi fisici che le generano.
+
+I dati usati in questo notebook sono un **dataset didattico simulato** generato in R per questo corso e salvato nel file CSV `livello_mare_giornaliero_stazioneX.csv` nella **stessa cartella** del notebook.
+
+
+Con il CSV `livello_mare_giornaliero_stazioneX.csv` (un anno di dati giornalieri simulati) vogliamo:
+
+- analizzare una **serie giornaliera** di livello del mare  
+- applicare una **media mobile** per filtrare la variabilità ad alta frequenza  
+- ragionare su trend lenti e oscillazioni stagionali
+
+---
+
+## 1. Lettura del CSV
+
+```{r}
+dati <- read.csv("livello_mare_giornaliero_stazioneX.csv", stringsAsFactors = FALSE)
+
+str(dati)
+head(dati)
+```
+
+Colonne:
+
+- `Anno` (qui sempre 2020)  
+- `GiornoAnno` (1–365)  
+- `Livello_m` (livello medio giornaliero, in metri rispetto a un datum)
+
+---
+
+## 2. Serie giornaliera con ggplot2
+
+```{r}
+ggplot(dati, aes(x = GiornoAnno, y = Livello_m)) +
+  geom_line(linewidth = 0.6) +
+  labs(
+    x = "Giorno dell'anno",
+    y = "Livello del mare (m)",
+    title = "Livello del mare giornaliero - Stazione X (dataset didattico)"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 3. Media mobile su 7 giorni
+
+```{r}
+media_mobile_centrata <- function(x, k) {
+  stats::filter(x, rep(1/k, k), sides = 2)
+}
+
+dati$MM7 <- as.numeric(media_mobile_centrata(dati$Livello_m, 7))
+
+ggplot(dati, aes(x = GiornoAnno)) +
+  geom_line(aes(y = Livello_m), color = "grey70") +
+  geom_line(aes(y = MM7), linewidth = 1) +
+  labs(
+    x = "Giorno dell'anno",
+    y = "Livello del mare (m)",
+    title = "Livello del mare con media mobile 7 giorni"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 4. Media mobile su 30 giorni
+
+```{r}
+dati$MM30 <- as.numeric(media_mobile_centrata(dati$Livello_m, 30))
+
+ggplot(dati, aes(x = GiornoAnno)) +
+  geom_line(aes(y = MM30), linewidth = 1) +
+  labs(
+    x = "Giorno dell'anno",
+    y = "Livello del mare (m)",
+    title = "Livello del mare con media mobile 30 giorni"
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 5. Idee per esercizi
+
+1. Confronta la media mobile a 7 e 30 giorni e discuti quali fenomeni (maree, meteo, cambiamenti stagionali) possono corrispondere alle diverse scale.  
+2. Aggiungi una colonna che rappresenti il **trend lineare** del livello nel corso dell’anno e confrontalo con la media mobile.  
+3. Immagina di avere 30 anni di questi dati: quali analisi faresti per valutare l’innalzamento del livello medio del mare?
