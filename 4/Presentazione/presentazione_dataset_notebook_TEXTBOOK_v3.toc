@@ -1,0 +1,6 @@
+\beamer@sectionintoc {1}{Premessa: cosa significa ``fare analisi'' in geologia con R}{2}{0}{1}
+\beamer@sectionintoc {2}{Notebook 00: importazione e debug}{7}{0}{2}
+\beamer@sectionintoc {3}{Dataset 1: Morfometria fossile (Notebook 01--02)}{10}{0}{3}
+\beamer@sectionintoc {4}{Dataset 2: Microsonda elettronica (Notebook 03--04)}{21}{0}{4}
+\beamer@sectionintoc {5}{Tecniche avanzate (Notebook 05--10): teoria essenziale}{31}{0}{5}
+\beamer@sectionintoc {6}{Chiusura}{53}{0}{6}
