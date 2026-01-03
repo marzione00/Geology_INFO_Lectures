@@ -1,0 +1,151 @@
+---
+title: '02 – Morfometria (textbook): EDA, grafici e test con ggplot2'
+output:
+  html_document:
+    df_print: paged
+editor_options:
+  chunk_output_type: inline
+---
+
+
+## Presentazione del notebook
+In questo notebook si passa dalla “pulizia” all’interpretazione quantitativa: descrivere distribuzioni, confrontare gruppi e valutare ipotesi.
+Si imparano tecniche di esplorazione (istogrammi, scatter, boxplot) e si collegano ai riassunti numerici (media, deviazione standard).
+Vengono introdotti test di confronto (t-test e Wilcoxon) e modelli semplici come regressione lineare e logistica.
+I grafici ggplot2 sono usati per rendere leggibili pattern e differenze tra gruppi, evitando sovrapposizioni e migliorando la comunicazione.
+Al termine lo studente dovrebbe saper sostenere un’interpretazione con grafici, numeri e test coerenti tra loro.
+
+---
+
+
+```{r}
+# Pacchetti usati:
+# - readxl: lettura di file Excel
+# - ggplot2: grafici di qualità editoriale
+#
+# Se non li hai installati, esegui UNA SOLA VOLTA:
+# install.packages(c("readxl","ggplot2"))
+
+library(readxl)
+library(ggplot2)
+
+clean_colnames <- function(nms) {
+  nms <- trimws(nms)
+  nms <- gsub("[^A-Za-z0-9]+", "_", nms)
+  nms <- gsub("^_|_$", "", nms)
+  nms <- make.names(nms, unique = TRUE)
+  nms <- tolower(nms)
+  return(nms)
+}
+
+to_numeric_safe <- function(x) {
+  x <- as.character(x)
+  x <- gsub(",", ".", x)
+  x <- gsub("<|>|\\s", "", x)
+  suppressWarnings(as.numeric(x))
+}
+```
+
+
+### Introduzione al chunk 1
+Qui si carica il dataset pulito (se presente) oppure si ricostruisce rapidamente. L’output atteso è un data frame con morfotipo e variabili derivate già disponibili.
+
+
+```{r}
+if (file.exists("morfometria_clean_ggplot.csv")) {
+  morf2 <- read.csv("morfometria_clean_ggplot.csv")
+} else if (file.exists("morfometria_clean_baseR.csv")) {
+  morf2 <- read.csv("morfometria_clean_baseR.csv")
+} else {
+  morf <- read_excel("dati morfometrici fossili.xlsx", sheet = 1)
+  morf <- as.data.frame(morf)
+  names(morf) <- clean_colnames(names(morf))
+
+  col_sample <- grep("sample", names(morf), value = TRUE)
+  col_total  <- grep("total",  names(morf), value = TRUE)
+  col_inner  <- grep("inner",  names(morf), value = TRUE)
+  col_diap   <- grep("diaphragm", names(morf), value = TRUE)
+  col_spiky  <- grep("spiky",  names(morf), value = TRUE)
+  col_round  <- grep("rounded",names(morf), value = TRUE)
+
+  morf2 <- morf[, c(col_sample, col_total, col_inner, col_diap, col_spiky, col_round)]
+  names(morf2) <- c("sample","total_diam_um","inner_diam_um","diaphragm_um","spiky_mark","rounded_mark")
+
+  morf2$morphotype <- ifelse(!is.na(morf2$spiky_mark), "Spiky",
+                             ifelse(!is.na(morf2$rounded_mark), "Rounded", NA))
+  morf2$spiky_mark <- NULL; morf2$rounded_mark <- NULL
+
+  morf2$wall_thickness_um <- (morf2$total_diam_um - morf2$inner_diam_um)/2
+  morf2$inner_total <- morf2$inner_diam_um / morf2$total_diam_um
+}
+
+morf2$morphotype <- factor(morf2$morphotype, levels = c("Spiky","Rounded"))
+str(morf2)
+```
+
+### Introduzione al chunk 2
+Questo chunk produce istogrammi e densità per confrontare la distribuzione tra morfotipi. L’interpretazione riguarda asimmetrie, code e possibili differenze di forma oltre che di media.
+
+
+```{r}
+ggplot(subset(morf2, !is.na(morphotype)),
+       aes(x = total_diam_um, fill = morphotype)) +
+  geom_histogram(bins = 30, alpha = 0.5, position = "identity") +
+  labs(title = "Distribuzione del diametro totale per morfotipo",
+       x = "Diametro totale (μm)", y = "Conteggi")
+
+ggplot(subset(morf2, !is.na(morphotype)),
+       aes(x = total_diam_um, color = morphotype)) +
+  geom_density(linewidth = 1) +
+  labs(title = "Densità del diametro totale per morfotipo",
+       x = "Diametro totale (μm)", y = "Densità")
+```
+
+### Introduzione al chunk 3
+Qui si calcolano riassunti numerici per gruppo e si costruisce un boxplot. La coerenza tra numeri e grafico è il punto chiave: il boxplot dovrebbe riflettere mediana e dispersione osservate.
+
+
+```{r}
+tapply(morf2$total_diam_um, morf2$morphotype, mean, na.rm = TRUE)
+tapply(morf2$total_diam_um, morf2$morphotype, sd, na.rm = TRUE)
+
+ggplot(subset(morf2, !is.na(morphotype)),
+       aes(x = morphotype, y = total_diam_um)) +
+  geom_boxplot(outlier.alpha = 0.4) +
+  labs(title = "Boxplot diametro totale per morfotipo",
+       x = "Morfotipo", y = "Diametro totale (μm)")
+```
+
+### Introduzione al chunk 4
+In questo chunk si stimano percentuali di Spiky per livello e si visualizza un trend. L’interpretazione riguarda variazioni lungo la colonna: un aumento o diminuzione sistematica può suggerire cambiamenti paleoambientali o taphonomici.
+
+
+```{r}
+# Estrazione level se non presente
+if (!("level" %in% names(morf2))) {
+  sample_lower <- tolower(morf2$sample)
+  morf2$level <- as.integer(sub(".*slt_([0-9]+).*", "\\1", sample_lower))
+}
+
+tab <- table(morf2$level, morf2$morphotype)
+spiky_pct <- 100 * tab[, "Spiky"] / rowSums(tab)
+
+df_pct <- data.frame(level = as.numeric(names(spiky_pct)),
+                     spiky_pct = as.numeric(spiky_pct))
+df_pct <- df_pct[order(df_pct$level), ]
+
+ggplot(df_pct, aes(x = level, y = spiky_pct)) +
+  geom_line() +
+  geom_point() +
+  labs(title = "% Spiky per livello SLT",
+       x = "Livello SLT", y = "% Spiky")
+```
+
+### Introduzione al chunk 5
+Qui si applicano test di confronto. L’interpretazione non si limita al p-value: va confrontata con l’entità dell’effetto e con i grafici precedenti.
+
+
+```{r}
+t.test(total_diam_um ~ morphotype, data = subset(morf2, !is.na(morphotype)))
+wilcox.test(total_diam_um ~ morphotype, data = subset(morf2, !is.na(morphotype)))
+```

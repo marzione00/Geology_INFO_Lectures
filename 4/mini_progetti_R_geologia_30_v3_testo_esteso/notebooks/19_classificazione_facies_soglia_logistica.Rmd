@@ -1,0 +1,350 @@
+---
+title: "19 – Classificazione semplice delle facies: soglia e modello logistico"
+output: html_notebook
+---
+
+
+## Come usare questo mini‑progetto (leggimi prima)
+
+Questo notebook è pensato come un **mini‑capitolo autosufficiente**: se lo stampassi in PDF,
+dovrebbe “parlare da solo”. L’idea è che tu possa:
+
+- leggere l’inquadramento (il “perché” geologico);
+- eseguire i chunk **uno alla volta** (il “come” in R);
+- fermarti dopo ogni output e chiederti: *ha senso dal punto di vista geologico?*
+- alla fine, rifare il mini‑progetto con **un tuo dataset** simile.
+
+### Prerequisiti minimi
+Ti basta sapere: cosa sono **vettori**, **data frame**, e come eseguire un chunk in RStudio.
+Useremo **solo Base R** (niente `dplyr`) così capisci bene la logica “nuda e cruda”.
+
+### Regola d’oro (molto importante)
+In geoscienze i numeri non sono mai “solo numeri”: hanno **unità**, **range plausibili** e
+**vincoli fisici** (es. porosità tra 0 e 1 oppure tra 0 e 100%). Ogni volta che vedi un valore,
+chiediti se è plausibile.
+
+### Come lavoriamo con i dati
+Per sicurezza, ogni notebook:
+1) prova a **scaricare i dati** solo se non esistono già in `../data/`;
+2) poi legge il CSV da disco con `read.csv()`.
+
+Quindi puoi lavorare anche **offline**, ma hai comunque una “via di fuga” se un file manca.
+
+## Inquadramento del problema
+
+### Teoria essenziale: facies e categorie
+Le **facies** sono categorie geologiche (es. sabbia canalizzata vs argilla di piena).
+In R queste informazioni sono spesso gestite come:
+- stringhe (character) oppure
+- **factor** (categorie con livelli).
+
+Qui impari a fare:
+- conteggi (`table()`),
+- proporzioni,
+- confronti tra gruppi senza `dplyr` (con `tapply()`, `aggregate()`).
+
+### Glossario minimo
+- **Categoria (factor)**: variabile con livelli (facies/litologia).
+- **Proporzione**: conteggio / totale (utile per confronti).
+- **Aggregazione**: riassumere per gruppo (media, sd, ecc.).
+
+### Errori comuni
+- livelli scritti in modo diverso (“Sand”, “sand”, “SAND”) che diventano categorie diverse;
+- confronti tra gruppi con numerosità molto diversa senza segnalarlo;
+- fare medie su variabili che non hanno senso fisico (es. media di una classe).
+
+
+Un problema tipico: prevedere una **facies** usando misure continue (AI, Por, Perm).
+Qui facciamo due approcci molto semplici:
+
+1. **Regola a soglia** (threshold) su una variabile
+2. **Regressione logistica** (`glm(..., family=binomial)`) per una facies vs “non facies”
+
+Obiettivi:
+- costruire una variabile binaria (0/1);
+- stimare un modello logistico;
+- fare una matrice di confusione con `table()`.
+
+
+### Prima di eseguire il chunk `setup`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `download.file()`, `file.exists() / dir.create()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Impostiamo l’ambiente di lavoro e definiamo piccole funzioni utili che useremo più avanti.
+- Scarichiamo un file da un URL e lo salviamo su disco. Usiamo `mode="wb"` per evitare problemi su Windows con file binari.
+- Controlliamo se un file esiste e creiamo la cartella se serve: è una buona pratica per rendere il progetto riproducibile.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r setup, message=FALSE}
+# Impostazioni di base ---------------------------------------------------------
+options(stringsAsFactors = FALSE)
+
+# Funzione: scarica un file solo se non esiste già in locale -------------------
+scarica_se_manca <- function(url, dest) {
+  if (!file.exists(dest)) {
+    dir.create(dirname(dest), showWarnings = FALSE, recursive = TRUE)
+    download.file(url, destfile = dest, mode = "wb", quiet = TRUE)
+  }
+}
+
+# Nota sui percorsi:
+# - Questi notebook sono dentro la cartella "notebooks/"
+# - I dati sono nella cartella "../data/"
+# Se hai problemi di percorso, controlla getwd() e, se serve, usa setwd().
+```
+
+## Dataset
+
+## Come leggere l'output di R (micro‑guida)
+
+Quando esegui un chunk, R può stampare:
+- **testo** (es. `str(d)`), utile per capire tipi e colonne;
+- **tabelle** (es. `summary(d)`), utili per range e statistiche;
+- **grafici** (plot, hist…), che non sono “decorazioni” ma strumenti di interpretazione.
+
+Se qualcosa non torna, fai sempre questi 3 controlli:
+1) `names(d)` → i nomi delle colonne sono quelli che ti aspetti?
+2) `str(d)` → le colonne numeriche sono davvero numeriche?
+3) `summary(d)` → i range sono plausibili geologicamente?
+
+
+
+**Nome file locale:** `geostats_snms5_samples.csv`  
+**URL pubblico (solo se serve riscaricare):** https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/spatial_nonlinear_MV_facies_v5_sand_only.csv
+
+
+
+
+### Prima di eseguire il chunk `dati`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `read.csv()`, `str()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Prepariamo il dataset: download (se serve) + lettura + primo controllo.
+- Leggiamo un CSV in un data frame. Dopo l’import è fondamentale controllare struttura e tipi di colonna.
+- `str()` mostra tipi delle colonne e un’anteprima: è il controllo più rapido per capire se qualcosa è stata letta come testo invece che numerico.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r dati}
+url <- "https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/spatial_nonlinear_MV_facies_v5_sand_only.csv"
+file_locale <- file.path("..","data","geostats_snms5_samples.csv")
+
+# 1) garantiamo che il file ci sia (offline: c'è già; online: lo riscarico se manca)
+scarica_se_manca(url, file_locale)
+
+# 2) leggiamo i dati
+d <- read.csv(file_locale)
+d <- d[ , -1]
+str(d)
+```
+
+
+
+## Se qualcosa non funziona (debug rapido)
+
+- **Errore “cannot open file”**: quasi sempre è un problema di percorso. Controlla `getwd()` e
+  verifica che `../data/` esista rispetto alla cartella `notebooks/`.
+- **Colonna numerica letta come testo**: controlla separatore decimale (punto/virgola) e usa `str(d)`.
+- **Grafico vuoto o strano**: verifica che i vettori non siano tutti `NA` e che non ci siano unità sbagliate.
+- **Download bloccato**: lavora offline (i CSV sono nello zip). Il download serve solo “di emergenza”.
+
+
+## 1) Scegliamo una facies da prevedere (esempio: facies = 1)
+
+
+### Prima di eseguire il chunk `binaria`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r binaria}
+# Variabile risposta binaria: 1 se Facies==1, altrimenti 0
+y <- ifelse(d$Facies == 1, 1, 0)
+
+table(y)
+```
+
+
+## 2) Regola a soglia su AI (solo per capire l'idea)
+
+Scegliamo una soglia: se AI è maggiore della soglia, prevediamo facies 1.
+
+
+### Prima di eseguire il chunk `soglia`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r soglia}
+soglia <- median(d$AI)
+
+pred_thr <- ifelse(d$AI > soglia, 1, 0)
+
+# Matrice di confusione
+table(vero=y, previsto=pred_thr)
+```
+
+
+## 3) Modello logistico (AI + Por)
+
+
+### Prima di eseguire il chunk `glm`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `summary()`, `lm()`, `glm()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- `summary()` dà min/median/mean/max (e quartili): serve per vedere subito range e anomalie.
+- Regressione lineare: stimiamo una relazione tra variabili e interpretiamo coefficienti e residui.
+- Modello generalizzato (es. logistica): utile quando la risposta è una classe (0/1).
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r glm}
+mod <- glm(y ~ AI + Por, data=d, family=binomial)
+summary(mod)
+
+# Probabilità previste
+p <- predict(mod, type="response")
+
+# Classificazione con soglia 0.5
+pred_glm <- ifelse(p >= 0.5, 1, 0)
+table(vero=y, previsto=pred_glm)
+```
+
+
+## 4) Accuracy (accuratezza)
+
+
+### Prima di eseguire il chunk `acc`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r acc}
+conf <- table(vero=y, previsto=pred_glm)
+acc <- sum(diag(conf)) / sum(conf)
+acc
+```
+
+
+## Come interpretare i risultati (non solo “far girare il codice”)
+
+Quando hai finito i grafici e i numeri, la parte geologica è rispondere a domande del tipo:
+
+- **Qual è il pattern principale?** (trend, cluster, differenze tra gruppi)
+- **È plausibile fisicamente/geologicamente?** (unità, range, vincoli)
+- **Ci sono alternative?** (un’altra variabile spiega meglio? un outlier è un errore o un caso interessante?)
+- **Cosa useresti per convincere un lettore?** (un grafico chiaro + 2–3 numeri chiave)
+
+Un buon mini‑progetto non è lungo: è chiaro e motivato.
+
+## Conclusione ed esercizi
+
+- Cambia la facies di riferimento (es. facies 2 o 3) e ripeti.
+- Prova a includere `log10(Perm)` come variabile esplicativa (attenzione a Perm>0).
+
+## Esercizi guidati
+
+1) **Pulizia categorie**: uniforma maiuscole/minuscole e rifai conteggi e proporzioni.
+2) **Confronto**: calcola una statistica (media porosità o simile) per facies e commenta differenze.
+3) **Visualizzazione**: fai un barplot delle proporzioni con etichette leggibili.
+4) **Interpretazione**: quali facies “spiegano” i valori estremi?
+
+## Appendice R: funzioni usate qui (spiegate come in un libro)
+
+Questa sezione ti aiuta a ripassare rapidamente *cosa significa* ogni funzione che hai visto nel codice. Se la leggi tutta, spesso riesci a riscrivere l’analisi da zero senza copiare.
+
+### `glm()`
+
+Modelli generalizzati (es. logistica per classi 0/1).
+
+**Sintassi tipica:** `mod <- glm(classe ~ X, data=d, family=binomial)`
+
+**Consigli pratici / errori tipici:**
+
+- Controlla che la variabile risposta sia codificata correttamente (0/1 o factor).
+
+- Interpreta i coefficienti come log-odds (serve cautela).
+
+### `read.csv()`
+
+Legge un file CSV e lo trasforma in un **data frame** (tabella).
+
+**Sintassi tipica:** `read.csv(file, header = TRUE, sep = ",", stringsAsFactors = FALSE)`
+
+**Consigli pratici / errori tipici:**
+
+- Controlla subito `str(d)` per vedere se i numeri sono stati letti come numeri.
+
+- Se hai virgole decimali, può servire `read.csv2()` oppure impostare `dec=","`.
+
+### `str()`
+
+Mostra la **struttura** di un oggetto: tipi di colonne, prime righe, dimensioni.
+
+**Sintassi tipica:** `str(d)`
+
+**Consigli pratici / errori tipici:**
+
+- È il controllo più rapido quando qualcosa “non torna” dopo l’import.
+
+- Se una colonna è `character` ma dovrebbe essere numerica, devi convertirla.
+
+### `summary()`
+
+Riassume rapidamente una variabile (o tutte le colonne): min, quartili, mediana, media, max.
+
+**Sintassi tipica:** `summary(d)` oppure `summary(d$colonna)`
+
+**Consigli pratici / errori tipici:**
+
+- Usalo per scoprire range impossibili (porosità negative, ecc.).
+
+- Se compaiono `NA`s, valuta quante sono e come gestirle.
+
+## Come scriverlo nella relazione (testo‑modello)
+
+> Le facies sono state trattate come variabile categoriale e descritte con conteggi e proporzioni.
+> Le differenze tra facies sono state esplorate tramite statistiche per gruppo e grafici comparativi.
+> Il confronto suggerisce che alcune facies sono associate a valori più alti/bassi della proprietà
+> analizzata, coerentemente con differenze deposizionali e/o diagenetiche.
+
+Aggiungi un barplot delle proporzioni e un boxplot per confronto.
+
+## Checklist di consegna (modello per il tuo progetto)
+
+Quando userai questo notebook come “modello”, assicurati che il tuo elaborato abbia:
+
+- [ ] un titolo chiaro e un dataset salvato in `data/`;
+- [ ] **inquadramento geologico** (cosa stai studiando e perché);
+- [ ] controllo qualità (range, missing, unità);
+- [ ] almeno **2 grafici** leggibili (assi etichettati + legenda se serve);
+- [ ] 3–5 frasi di **interpretazione** (non solo numeri);
+- [ ] una breve sezione “limiti” (cosa non puoi concludere con questi dati).
+
+Suggerimento: pensa a questo notebook come a una “ricetta”. Nel tuo progetto puoi cambiare
+ingredienti (dataset) e spezie (grafici/modelli), ma la struttura resta.

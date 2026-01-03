@@ -1,0 +1,380 @@
+---
+title: "01 – Pozzo: profili di densità e porosità lungo la profondità"
+output: html_notebook
+---
+
+
+## Come usare questo mini‑progetto (leggimi prima)
+
+Questo notebook è pensato come un **mini‑capitolo autosufficiente**: se lo stampassi in PDF,
+dovrebbe “parlare da solo”. L’idea è che tu possa:
+
+- leggere l’inquadramento (il “perché” geologico);
+- eseguire i chunk **uno alla volta** (il “come” in R);
+- fermarti dopo ogni output e chiederti: *ha senso dal punto di vista geologico?*
+- alla fine, rifare il mini‑progetto con **un tuo dataset** simile.
+
+### Prerequisiti minimi
+Ti basta sapere: cosa sono **vettori**, **data frame**, e come eseguire un chunk in RStudio.
+Useremo **solo Base R** (niente `dplyr`) così capisci bene la logica “nuda e cruda”.
+
+### Regola d’oro (molto importante)
+In geoscienze i numeri non sono mai “solo numeri”: hanno **unità**, **range plausibili** e
+**vincoli fisici** (es. porosità tra 0 e 1 oppure tra 0 e 100%). Ogni volta che vedi un valore,
+chiediti se è plausibile.
+
+### Come lavoriamo con i dati
+Per sicurezza, ogni notebook:
+1) prova a **scaricare i dati** solo se non esistono già in `../data/`;
+2) poi legge il CSV da disco con `read.csv()`.
+
+Quindi puoi lavorare anche **offline**, ma hai comunque una “via di fuga” se un file manca.
+
+## Inquadramento del problema
+
+### Contesto geologico (2 minuti di teoria)
+Nei pozzi (well) misuriamo proprietà lungo la profondità: sono i cosiddetti **log**.
+Anche se qui usiamo un dataset semplice, l’idea è la stessa dei dati reali: una colonna
+di profondità (z) e una o più proprietà (densità, porosità, ecc.).
+
+- **Densità** tende ad aumentare con la compattazione e con la cementazione.
+- **Porosità** tende a diminuire con la profondità (compattazione) e con l’aumento di matrice/cemento.
+
+Una cosa pratica: quasi sempre in geologia vogliamo la profondità che “aumenta verso il basso”.
+In un grafico normale l’asse Y cresce verso l’alto, quindi qui useremo il trucco di
+**invertire l’asse** (`ylim = rev(range(z))`).
+
+### Glossario minimo
+- **Log di pozzo**: misure lungo la profondità (proprietà fisiche, geochimiche, ecc.).
+- **Compattazione**: riduzione della porosità con aumento di carico litostatico.
+- **Cementazione**: precipitazione di cementi che riduce pori e aumenta densità.
+- **Unità**: controlla sempre se porosità è in frazione (0–1) o percento (0–100).
+
+### Errori comuni (da evitare)
+- invertire per sbaglio la profondità (grafico “sottosopra”);
+- confrontare dataset con unità diverse;
+- interpretare piccoli zig‑zag come “strati” senza verificare rumore/risoluzione.
+
+
+In un **pozzo** (well) possiamo misurare proprietà fisiche delle rocce lungo la profondità.
+Due esempi molto comuni sono:
+
+- **Densità** (quanto “pesa” la roccia a parità di volume)
+- **Porosità** (quanta parte del volume è vuoto / pori)
+
+L'obiettivo di questo mini‑progetto è imparare a:
+
+1. leggere un dataset da file CSV;
+2. fare un controllo rapido della struttura dei dati;
+3. costruire grafici semplici (Base R) per interpretare un profilo lungo la profondità.
+
+
+### Prima di eseguire il chunk `setup`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `download.file()`, `file.exists() / dir.create()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Impostiamo l’ambiente di lavoro e definiamo piccole funzioni utili che useremo più avanti.
+- Scarichiamo un file da un URL e lo salviamo su disco. Usiamo `mode="wb"` per evitare problemi su Windows con file binari.
+- Controlliamo se un file esiste e creiamo la cartella se serve: è una buona pratica per rendere il progetto riproducibile.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r setup, message=FALSE}
+# Impostazioni di base ---------------------------------------------------------
+options(stringsAsFactors = FALSE)
+
+# Funzione: scarica un file solo se non esiste già in locale -------------------
+scarica_se_manca <- function(url, dest) {
+  if (!file.exists(dest)) {
+    dir.create(dirname(dest), showWarnings = FALSE, recursive = TRUE)
+    download.file(url, destfile = dest, mode = "wb", quiet = TRUE)
+  }
+}
+
+# Nota sui percorsi:
+# - Questi notebook sono dentro la cartella "notebooks/"
+# - I dati sono nella cartella "../data/"
+# Se hai problemi di percorso, controlla getwd() e, se serve, usa setwd().
+```
+
+## Dataset
+
+## Come leggere l'output di R (micro‑guida)
+
+Quando esegui un chunk, R può stampare:
+- **testo** (es. `str(d)`), utile per capire tipi e colonne;
+- **tabelle** (es. `summary(d)`), utili per range e statistiche;
+- **grafici** (plot, hist…), che non sono “decorazioni” ma strumenti di interpretazione.
+
+Se qualcosa non torna, fai sempre questi 3 controlli:
+1) `names(d)` → i nomi delle colonne sono quelli che ti aspetti?
+2) `str(d)` → le colonne numeriche sono davvero numeriche?
+3) `summary(d)` → i range sono plausibili geologicamente?
+
+
+
+**Nome file locale:** `geostats_density_por_data.csv`  
+**URL pubblico (solo se serve riscaricare):** https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/Density_Por_data.csv
+
+
+
+
+### Prima di eseguire il chunk `dati`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `read.csv()`, `str()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Prepariamo il dataset: download (se serve) + lettura + primo controllo.
+- Leggiamo un CSV in un data frame. Dopo l’import è fondamentale controllare struttura e tipi di colonna.
+- `str()` mostra tipi delle colonne e un’anteprima: è il controllo più rapido per capire se qualcosa è stata letta come testo invece che numerico.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r dati}
+url <- "https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/Density_Por_data.csv"
+file_locale <- file.path("..","data","geostats_density_por_data.csv")
+
+# 1) garantiamo che il file ci sia (offline: c'è già; online: lo riscarico se manca)
+scarica_se_manca(url, file_locale)
+
+# 2) leggiamo i dati
+d <- read.csv(file_locale)
+str(d)
+```
+
+
+
+## Se qualcosa non funziona (debug rapido)
+
+- **Errore “cannot open file”**: quasi sempre è un problema di percorso. Controlla `getwd()` e
+  verifica che `../data/` esista rispetto alla cartella `notebooks/`.
+- **Colonna numerica letta come testo**: controlla separatore decimale (punto/virgola) e usa `str(d)`.
+- **Grafico vuoto o strano**: verifica che i vettori non siano tutti `NA` e che non ci siano unità sbagliate.
+- **Download bloccato**: lavora offline (i CSV sono nello zip). Il download serve solo “di emergenza”.
+
+
+## 1) Controllo veloce (numeri, range, missing)
+
+
+### Prima di eseguire il chunk `controllo`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `summary()`, `is.na() / colSums()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Facciamo Quality Control: range, missing, possibili problemi prima di analizzare.
+- `summary()` dà min/median/mean/max (e quartili): serve per vedere subito range e anomalie.
+- Contiamo i valori mancanti: prima di qualsiasi analisi devi sapere quante misure mancano.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r controllo}
+summary(d)
+
+# Controllo dei missing (NA) per colonna:
+colSums(is.na(d))
+```
+
+
+## 2) Grafico: densità e porosità vs profondità
+
+In geologia è comune rappresentare i log di pozzo con la profondità che aumenta verso il basso.
+In Base R possiamo ottenere questo effetto invertendo l'asse Y.
+
+
+### Prima di eseguire il chunk `profili`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `plot()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Costruiamo grafici per capire pattern e anomalie.
+- Costruiamo un grafico in Base R. I grafici sono lo strumento numero uno per capire i dati.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r profili}
+# Prepariamo i vettori (è più chiaro lavorare con nomi corti)
+z   <- d$Depth
+rho <- d$Density
+phi <- d$Porosity
+
+# Grafico della densità
+plot(rho, z,
+     type = "l",              # linea
+     xlab = "Densità",
+     ylab = "Profondità",
+     main = "Profilo di densità (rho) lungo il pozzo")
+
+# Invertiamo l'asse Y: profondità maggiore = più in basso
+axis(2, at = pretty(z), labels = pretty(z))
+ylim <- range(z)
+# (trucco semplice: ridisegniamo il grafico con ylim invertito)
+plot(rho, z, type="l", xlab="Densità", ylab="Profondità",
+     main="Profilo di densità (asse profondità invertito)",
+     ylim = rev(range(z)))
+
+# Grafico della porosità
+plot(phi, z, type="l", xlab="Porosità", ylab="Profondità",
+     main="Profilo di porosità (asse profondità invertito)",
+     ylim = rev(range(z)))
+```
+
+
+## 3) Due grafici nella stessa figura (par(mfrow))
+
+
+### Prima di eseguire il chunk `doppio`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `plot()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Costruiamo un grafico in Base R. I grafici sono lo strumento numero uno per capire i dati.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r doppio}
+par(mfrow = c(1, 2))  # 1 riga, 2 colonne
+
+plot(rho, z, type="l", xlab="Densità", ylab="Profondità",
+     main="Densità", ylim = rev(range(z)))
+
+plot(phi, z, type="l", xlab="Porosità", ylab="Profondità",
+     main="Porosità", ylim = rev(range(z)))
+
+par(mfrow = c(1, 1))  # reset
+```
+
+
+## Come interpretare i risultati (non solo “far girare il codice”)
+
+Quando hai finito i grafici e i numeri, la parte geologica è rispondere a domande del tipo:
+
+- **Qual è il pattern principale?** (trend, cluster, differenze tra gruppi)
+- **È plausibile fisicamente/geologicamente?** (unità, range, vincoli)
+- **Ci sono alternative?** (un’altra variabile spiega meglio? un outlier è un errore o un caso interessante?)
+- **Cosa useresti per convincere un lettore?** (un grafico chiaro + 2–3 numeri chiave)
+
+Un buon mini‑progetto non è lungo: è chiaro e motivato.
+
+## Conclusione ed esercizi
+
+- Osserva: dove la **densità** aumenta, la **porosità** tende a diminuire?
+- Prova a cambiare `type="l"` in `type="b"` per vedere punti + linea.
+- Aggiungi una griglia (`grid()`) ai grafici.
+
+## Esercizi guidati (per trasformarlo nel tuo progetto)
+
+1) **Unità e range**: controlla se la porosità è 0–1 o 0–100. Riscrivi i grafici in modo coerente.
+2) **Pulizia**: elimina (o marca) eventuali valori impossibili (es. densità < 1 o porosità < 0).
+3) **Facies/litologie** (se presenti): colora il profilo per categoria.
+4) **Derivata “a vista”**: dove cambiano bruscamente densità/porosità? Potrebbero essere contatti litologici?
+5) **Output**: salva un grafico in PNG con `png()` / `dev.off()` e allegalo alla consegna.
+
+## Appendice R: funzioni usate qui (spiegate come in un libro)
+
+Questa sezione ti aiuta a ripassare rapidamente *cosa significa* ogni funzione che hai visto nel codice. Se la leggi tutta, spesso riesci a riscrivere l’analisi da zero senza copiare.
+
+### `is.na()`
+
+Controlla se un valore è mancante (NA). Restituisce TRUE/FALSE.
+
+**Sintassi tipica:** `is.na(x)`
+
+**Consigli pratici / errori tipici:**
+
+- Per contare NA: `sum(is.na(x))` oppure `colSums(is.na(d))`.
+
+- NA non è zero: è “mancante”.
+
+### `plot()`
+
+Grafico base (scatter, linee, ecc.). È estremamente versatile.
+
+**Sintassi tipica:** `plot(x, y, type = "p")` (punti) oppure `type="l"` (linea)
+
+**Consigli pratici / errori tipici:**
+
+- Etichetta sempre assi (`xlab`, `ylab`) e titolo (`main`).
+
+- In geologia spesso usi trasformazioni (log) o assi invertiti (profondità).
+
+### `read.csv()`
+
+Legge un file CSV e lo trasforma in un **data frame** (tabella).
+
+**Sintassi tipica:** `read.csv(file, header = TRUE, sep = ",", stringsAsFactors = FALSE)`
+
+**Consigli pratici / errori tipici:**
+
+- Controlla subito `str(d)` per vedere se i numeri sono stati letti come numeri.
+
+- Se hai virgole decimali, può servire `read.csv2()` oppure impostare `dec=","`.
+
+### `str()`
+
+Mostra la **struttura** di un oggetto: tipi di colonne, prime righe, dimensioni.
+
+**Sintassi tipica:** `str(d)`
+
+**Consigli pratici / errori tipici:**
+
+- È il controllo più rapido quando qualcosa “non torna” dopo l’import.
+
+- Se una colonna è `character` ma dovrebbe essere numerica, devi convertirla.
+
+### `summary()`
+
+Riassume rapidamente una variabile (o tutte le colonne): min, quartili, mediana, media, max.
+
+**Sintassi tipica:** `summary(d)` oppure `summary(d$colonna)`
+
+**Consigli pratici / errori tipici:**
+
+- Usalo per scoprire range impossibili (porosità negative, ecc.).
+
+- Se compaiono `NA`s, valuta quante sono e come gestirle.
+
+## Come scriverlo nella relazione (testo‑modello)
+
+> Nel dataset analizzato, densità e porosità variano lungo la profondità del pozzo.
+> La profondità è stata rappresentata con asse invertito (valori maggiori verso il basso),
+> come nei log geologici. Si osserva che gli intervalli a densità più elevata tendono ad
+> avere porosità più bassa, coerentemente con l’idea di compattazione/cementazione.
+> Eventuali cambi bruschi nei profili possono indicare contatti litologici o variazioni
+> di facies che meritano un’analisi più dettagliata.
+
+Riscrivi questo paragrafo usando *i tuoi numeri* (range, profondità, facies).
+
+## Checklist di consegna (modello per il tuo progetto)
+
+Quando userai questo notebook come “modello”, assicurati che il tuo elaborato abbia:
+
+- [ ] un titolo chiaro e un dataset salvato in `data/`;
+- [ ] **inquadramento geologico** (cosa stai studiando e perché);
+- [ ] controllo qualità (range, missing, unità);
+- [ ] almeno **2 grafici** leggibili (assi etichettati + legenda se serve);
+- [ ] 3–5 frasi di **interpretazione** (non solo numeri);
+- [ ] una breve sezione “limiti” (cosa non puoi concludere con questi dati).
+
+Suggerimento: pensa a questo notebook come a una “ricetta”. Nel tuo progetto puoi cambiare
+ingredienti (dataset) e spezie (grafici/modelli), ma la struttura resta.

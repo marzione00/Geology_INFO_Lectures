@@ -1,0 +1,25 @@
+{
+    "id": "1E7BD848",
+    "path": "C:/Users/Drako/Downloads/10_notebook_R_fossili_baseR_senza_dplyr/01_Importazione_PBDB_baseR.Rmd",
+    "project_path": null,
+    "type": "r_markdown",
+    "hash": "4176365010",
+    "contents": "",
+    "dirty": false,
+    "created": 1767469332059.0,
+    "source_on_save": false,
+    "relative_order": 3,
+    "properties": {
+        "chunk_output_type": "inline",
+        "source_window_id": "",
+        "Source": "Source"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1767469328,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1767469328,
+    "read_only": false,
+    "read_only_alternatives": []
+}

@@ -1,0 +1,138 @@
+---
+title: "Indice – 30 mini‑progetti in R (Base R) per Geologia (testo esteso)"
+output: html_notebook
+---
+
+## Cos'è questa raccolta
+
+Questi 30 notebook sono pensati come **mini‑progetti modello** per studenti del **primo anno di Geologia**.
+Ogni notebook è scritto per essere letto come una piccola dispensa:
+
+- prima **ti spiega il problema** (contesto geologico);
+- poi **ti guida nell’analisi** con chunk commentati e testo tra un chunk e l’altro;
+- alla fine ti dà **esercizi** e una **checklist** per trasformarlo nel tuo progetto.
+
+L’obiettivo non è “imparare a memoria il codice”, ma imparare un metodo ripetibile:
+**import → controllo qualità → grafici → analisi → interpretazione → consegna riproducibile**.
+
+---
+
+## Come è organizzata la cartella
+
+- `notebooks/` contiene i 30 file `.Rmd` (questa raccolta)
+- `data/` contiene i dataset `.csv` già pronti per lavorare **offline**
+- `DATA_SOURCES.md` contiene gli URL originali (trasparenza delle fonti)
+- `mini_progetti_R_geologia_30.Rproj` è il progetto RStudio (consigliato)
+
+Quasi tutti i notebook leggono i dati così:
+
+- sono dentro `notebooks/`
+- cercano i CSV in `../data/`
+
+Se apri il progetto `.Rproj` e lavori da lì, i percorsi funzionano senza stress.
+
+---
+
+## Prerequisiti minimi
+
+Ti basta sapere:
+
+- cosa sono **vettori** e **data frame**;
+- come eseguire un chunk (Run) e come fare Knit in RStudio;
+- l’idea di “variabile numerica” e “variabile categoriale”.
+
+Useremo **solo Base R** (niente `dplyr`), proprio perché così capisci bene la logica.
+
+---
+
+## Percorso consigliato (se parti da zero)
+
+1) **Fondamenta**: 01–03  
+   import, controlli, grafici di profilo e regressione semplice
+
+2) **Descrivere e ripulire**: 04–08  
+   facies, trasformazioni (log), outlier, statistiche per gruppo
+
+3) **Multivariato e modelli**: 09–13  
+   PCA, clustering, correlazioni, train/test, selezione variabili
+
+4) **Spaziale e griglie**: 14–19  
+   image/contour, gradienti, mappe punti, IDW e validazione
+
+5) **Incertezza e casi studio**: 20–30  
+   bootstrap/Monte Carlo + mini‑casi (geochimica, vulcani, pipeline EDA)
+
+---
+
+## Come leggere l'output di R (micro‑guida)
+
+Quando esegui un chunk, R può stampare:
+
+- **testo** (es. `str(d)`), utile per capire tipi e colonne;
+- **tabelle** (es. `summary(d)`), utili per range e statistiche;
+- **grafici** (plot, hist…), che non sono “decorazioni” ma strumenti di interpretazione.
+
+Se qualcosa non torna, fai sempre questi 3 controlli:
+
+1) `names(d)` → i nomi delle colonne sono quelli che ti aspetti?
+2) `str(d)` → le colonne numeriche sono davvero numeriche?
+3) `summary(d)` → i range sono plausibili geologicamente?
+
+---
+
+## Se qualcosa non funziona (debug rapido)
+
+- **Errore “cannot open file”**: quasi sempre è un problema di percorso. Controlla `getwd()` e
+  verifica che `../data/` esista rispetto a `notebooks/`.
+- **Colonna numerica letta come testo**: controlla separatore decimale (punto/virgola) e usa `str(d)`.
+- **Grafico vuoto o strano**: verifica che i vettori non siano tutti `NA` e che non ci siano unità sbagliate.
+- **Download bloccato**: lavora offline (i CSV sono nello zip). Il download serve solo “di emergenza”.
+
+---
+
+## Come trasformare un notebook in un tuo progetto (ricetta)
+
+1) Copia un notebook e rinominalo (es. `PROGETTO_mio.Rmd`)
+2) Sostituisci il dataset in `data/` con il tuo CSV (stessa idea, colonne simili)
+3) Aggiorna l’inquadramento: **cosa stai studiando** e **perché**
+4) Mantieni la struttura:
+   - import e QC
+   - grafici esplorativi
+   - 1 analisi centrale (regressione / PCA / clustering / mappa…)
+   - interpretazione
+   - limiti e sviluppi
+
+---
+
+## Checklist di consegna (rubrica minima)
+
+Un elaborato “passabile” ha:
+
+- [ ] dataset allegato e leggibile (CSV in `data/`)
+- [ ] codice riproducibile (si esegue senza errori)
+- [ ] grafici con assi e unità
+- [ ] testo che spiega cosa fai e perché (almeno 1–2 pagine)
+- [ ] interpretazione geologica (non solo statistica)
+- [ ] limiti (cosa non puoi concludere)
+
+Un elaborato “buono” in più:
+
+- [ ] confronta alternative (es. modello lineare vs log‑trasformazione)
+- [ ] discute outlier e qualità dati con buon senso geologico
+- [ ] produce 1 figura finale “da relazione”
+
+---
+
+## Indice dei file (nome → argomento)
+
+Apri la cartella `notebooks/` e segui la numerazione:
+
+- 01–08: pozzo/petrofisica, facies, outlier, regressioni di base
+- 09–13: PCA, clustering, correlazioni, train/test e selezione variabili
+- 14–19: griglie 2D, pendenza/gradiente, mappe e IDW
+- 20–21: bootstrap e Monte Carlo
+- 22–26: geochimica / chimica degli elementi (dataset semplici)
+- 27–29: vulcani (VEI, mappe lat/lon, impatti)
+- 30: pipeline EDA “generale” (modello riutilizzabile)
+
+Buono studio: se ti abitui a **scrivere cosa fai mentre lo fai**, metà dell’esame è già vinta.

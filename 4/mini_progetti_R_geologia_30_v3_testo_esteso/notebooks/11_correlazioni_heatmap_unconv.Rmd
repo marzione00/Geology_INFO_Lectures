@@ -1,0 +1,311 @@
+---
+title: "11 – Correlazioni: matrice, heatmap e interpretazione geologica"
+output: html_notebook
+---
+
+
+## Come usare questo mini‑progetto (leggimi prima)
+
+Questo notebook è pensato come un **mini‑capitolo autosufficiente**: se lo stampassi in PDF,
+dovrebbe “parlare da solo”. L’idea è che tu possa:
+
+- leggere l’inquadramento (il “perché” geologico);
+- eseguire i chunk **uno alla volta** (il “come” in R);
+- fermarti dopo ogni output e chiederti: *ha senso dal punto di vista geologico?*
+- alla fine, rifare il mini‑progetto con **un tuo dataset** simile.
+
+### Prerequisiti minimi
+Ti basta sapere: cosa sono **vettori**, **data frame**, e come eseguire un chunk in RStudio.
+Useremo **solo Base R** (niente `dplyr`) così capisci bene la logica “nuda e cruda”.
+
+### Regola d’oro (molto importante)
+In geoscienze i numeri non sono mai “solo numeri”: hanno **unità**, **range plausibili** e
+**vincoli fisici** (es. porosità tra 0 e 1 oppure tra 0 e 100%). Ogni volta che vedi un valore,
+chiediti se è plausibile.
+
+### Come lavoriamo con i dati
+Per sicurezza, ogni notebook:
+1) prova a **scaricare i dati** solo se non esistono già in `../data/`;
+2) poi legge il CSV da disco con `read.csv()`.
+
+Quindi puoi lavorare anche **offline**, ma hai comunque una “via di fuga” se un file manca.
+
+## Inquadramento del problema
+
+### Teoria essenziale: correlazioni e “colinearità”
+Una matrice di correlazione ti dice quali variabili si muovono insieme.
+Attenzione:
+- una correlazione alta può essere dovuta a un fattore comune (es. compattazione con profondità);
+- variabili molto correlate possono creare problemi in regressione multipla (**colinearità**).
+
+Qui useremo `cor()` e rappresentazioni tipo heatmap in Base R, per imparare a leggere
+la “mappa” delle relazioni.
+
+### Glossario minimo
+- **Correlazione**: misura di relazione lineare (−1…+1).
+- **Colinearità**: predittori molto correlati tra loro (problemi nei modelli multipli).
+- **Heatmap**: rappresentazione a colori di una matrice (qui: correlazioni).
+
+### Errori comuni
+- interpretare correlazioni come cause;
+- confrontare correlazioni su dataset con molti NA senza gestirli;
+- non controllare outlier che possono gonfiare o invertire una correlazione.
+
+
+Le **correlazioni** aiutano a capire quali variabili variano insieme.
+Esempi:
+- Porosità vs Permeabilità (spesso correlate, ma non sempre linearmente)
+- TOC vs Prod (possibile relazione in shale)
+
+Obiettivi:
+- calcolare una matrice di correlazione con `cor()`;
+- visualizzare la matrice con `image()` (heatmap base);
+- interpretare alcune correlazioni “forti”.
+
+
+### Prima di eseguire il chunk `setup`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `download.file()`, `file.exists() / dir.create()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Impostiamo l’ambiente di lavoro e definiamo piccole funzioni utili che useremo più avanti.
+- Scarichiamo un file da un URL e lo salviamo su disco. Usiamo `mode="wb"` per evitare problemi su Windows con file binari.
+- Controlliamo se un file esiste e creiamo la cartella se serve: è una buona pratica per rendere il progetto riproducibile.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r setup, message=FALSE}
+# Impostazioni di base ---------------------------------------------------------
+options(stringsAsFactors = FALSE)
+
+# Funzione: scarica un file solo se non esiste già in locale -------------------
+scarica_se_manca <- function(url, dest) {
+  if (!file.exists(dest)) {
+    dir.create(dirname(dest), showWarnings = FALSE, recursive = TRUE)
+    download.file(url, destfile = dest, mode = "wb", quiet = TRUE)
+  }
+}
+
+# Nota sui percorsi:
+# - Questi notebook sono dentro la cartella "notebooks/"
+# - I dati sono nella cartella "../data/"
+# Se hai problemi di percorso, controlla getwd() e, se serve, usa setwd().
+```
+
+## Dataset
+
+## Come leggere l'output di R (micro‑guida)
+
+Quando esegui un chunk, R può stampare:
+- **testo** (es. `str(d)`), utile per capire tipi e colonne;
+- **tabelle** (es. `summary(d)`), utili per range e statistiche;
+- **grafici** (plot, hist…), che non sono “decorazioni” ma strumenti di interpretazione.
+
+Se qualcosa non torna, fai sempre questi 3 controlli:
+1) `names(d)` → i nomi delle colonne sono quelli che ti aspetti?
+2) `str(d)` → le colonne numeriche sono davvero numeriche?
+3) `summary(d)` → i range sono plausibili geologicamente?
+
+
+
+**Nome file locale:** `geostats_unconv_MV_v5.csv`  
+**URL pubblico (solo se serve riscaricare):** https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/unconv_MV_v5.csv
+
+
+
+
+### Prima di eseguire il chunk `dati`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `read.csv()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Prepariamo il dataset: download (se serve) + lettura + primo controllo.
+- Leggiamo un CSV in un data frame. Dopo l’import è fondamentale controllare struttura e tipi di colonna.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r dati}
+url <- "https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/unconv_MV_v5.csv"
+file_locale <- file.path("..","data","geostats_unconv_MV_v5.csv")
+
+# 1) garantiamo che il file ci sia (offline: c'è già; online: lo riscarico se manca)
+scarica_se_manca(url, file_locale)
+
+# 2) leggiamo i dati
+d <- read.csv(file_locale)
+```
+
+
+
+## Se qualcosa non funziona (debug rapido)
+
+- **Errore “cannot open file”**: quasi sempre è un problema di percorso. Controlla `getwd()` e
+  verifica che `../data/` esista rispetto alla cartella `notebooks/`.
+- **Colonna numerica letta come testo**: controlla separatore decimale (punto/virgola) e usa `str(d)`.
+- **Grafico vuoto o strano**: verifica che i vettori non siano tutti `NA` e che non ci siano unità sbagliate.
+- **Download bloccato**: lavora offline (i CSV sono nello zip). Il download serve solo “di emergenza”.
+
+
+## 1) Matrice di correlazione
+
+
+### Prima di eseguire il chunk `cor`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `cor() / cor.test()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Correlazione: misura relazione lineare (attenzione a non confondere con causalità).
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r cor}
+num <- d[ , -1]   # tolgo 'Well'
+C <- cor(num)
+round(C, 2)
+```
+
+
+## 2) Heatmap base con image()
+
+`image()` disegna una griglia colorata; qui non scegliamo colori “custom”,
+ma usiamo la palette di default.
+
+
+### Prima di eseguire il chunk `heatmap`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `image() / contour()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Visualizziamo una griglia (raster) e/o le isolinee: concetti base di cartografia numerica.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r heatmap}
+# Per far combaciare righe/colonne in modo intuitivo, invertiamo una dimensione
+image(C[nrow(C):1, ],
+      axes = FALSE,
+      main = "Heatmap della correlazione (Base R)")
+
+axis(1, at=seq(0,1,length.out=ncol(C)), labels=colnames(C), las=2)
+axis(2, at=seq(0,1,length.out=nrow(C)), labels=rev(rownames(C)), las=2)
+```
+
+
+## 3) Trovare la correlazione più alta con Prod
+
+
+### Prima di eseguire il chunk `prod`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r prod}
+cor_prod <- C["Prod", ]
+sort(cor_prod, decreasing=TRUE)
+```
+
+
+## Come interpretare i risultati (non solo “far girare il codice”)
+
+Quando hai finito i grafici e i numeri, la parte geologica è rispondere a domande del tipo:
+
+- **Qual è il pattern principale?** (trend, cluster, differenze tra gruppi)
+- **È plausibile fisicamente/geologicamente?** (unità, range, vincoli)
+- **Ci sono alternative?** (un’altra variabile spiega meglio? un outlier è un errore o un caso interessante?)
+- **Cosa useresti per convincere un lettore?** (un grafico chiaro + 2–3 numeri chiave)
+
+Un buon mini‑progetto non è lungo: è chiaro e motivato.
+
+## Conclusione ed esercizi
+
+- Quale variabile è più correlata con `Prod`? È geologicamente sensato?
+- Ricorda: correlazione **non** implica causalità.
+
+## Esercizi guidati
+
+1) **Selezione**: scegli 5 variabili e fai la matrice di correlazione solo su quelle.
+2) **Outlier**: rimuovi 1–2 punti estremi e guarda come cambiano le correlazioni principali.
+3) **Modello**: scegli una variabile risposta e discuti quali predittori sono colineari.
+
+## Appendice R: funzioni usate qui (spiegate come in un libro)
+
+Questa sezione ti aiuta a ripassare rapidamente *cosa significa* ogni funzione che hai visto nel codice. Se la leggi tutta, spesso riesci a riscrivere l’analisi da zero senza copiare.
+
+### `cor()`
+
+Calcola la correlazione (di default Pearson) tra variabili.
+
+**Sintassi tipica:** `cor(x, y, use = "complete.obs")`
+
+**Consigli pratici / errori tipici:**
+
+- Gestisci gli NA con `use="complete.obs"`.
+
+- Correlazione non implica causalità.
+
+### `image()`
+
+Visualizza una matrice come immagine (raster).
+
+**Sintassi tipica:** `image(x, y, z)` (dove z è una matrice)
+
+**Consigli pratici / errori tipici:**
+
+- Assicurati che orientamento x/y sia corretto.
+
+- Abbina spesso `contour()` per isolinee.
+
+### `read.csv()`
+
+Legge un file CSV e lo trasforma in un **data frame** (tabella).
+
+**Sintassi tipica:** `read.csv(file, header = TRUE, sep = ",", stringsAsFactors = FALSE)`
+
+**Consigli pratici / errori tipici:**
+
+- Controlla subito `str(d)` per vedere se i numeri sono stati letti come numeri.
+
+- Se hai virgole decimali, può servire `read.csv2()` oppure impostare `dec=","`.
+
+## Come scriverlo nella relazione (testo‑modello)
+
+> È stata calcolata la matrice di correlazione tra le variabili principali.
+> La rappresentazione tipo heatmap evidenzia gruppi di variabili che covariano, suggerendo
+> possibili controlli comuni (es. profondità/compattazione). Sono discusse correlazioni forti
+> e potenziali problemi di colinearità nei modelli multipli. I risultati sono interpretati
+> con cautela perché outlier e NA possono influenzare le stime.
+
+Scegli 2 correlazioni e spiegale geologicamente.
+
+## Checklist di consegna (modello per il tuo progetto)
+
+Quando userai questo notebook come “modello”, assicurati che il tuo elaborato abbia:
+
+- [ ] un titolo chiaro e un dataset salvato in `data/`;
+- [ ] **inquadramento geologico** (cosa stai studiando e perché);
+- [ ] controllo qualità (range, missing, unità);
+- [ ] almeno **2 grafici** leggibili (assi etichettati + legenda se serve);
+- [ ] 3–5 frasi di **interpretazione** (non solo numeri);
+- [ ] una breve sezione “limiti” (cosa non puoi concludere con questi dati).
+
+Suggerimento: pensa a questo notebook come a una “ricetta”. Nel tuo progetto puoi cambiare
+ingredienti (dataset) e spezie (grafici/modelli), ma la struttura resta.

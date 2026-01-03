@@ -1,0 +1,54 @@
+---
+title: "20. Report riproducibile: costruire un mini-report con RMarkdown"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Impostazioni generali del notebook
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Obiettivi
+- Capire l'idea della riproducibilità: stesso codice → stessi risultati
+- Salvare output (CSV, PNG) in modo ordinato
+- Usare chunk options utili
+
+## Teoria
+Un report riproducibile è utile in geologia perché:
+- puoi rifare lo stesso lavoro su nuovi dati (altra campagna, altro affioramento)
+- puoi consegnare un elaborato in modo trasparente: chi legge vede il codice e i risultati
+
+```{r 20_report}
+campioni <- read.csv("../data/campioni_roccia.csv", stringsAsFactors = FALSE)
+
+# Mini analisi: porosità media per litologia
+campioni$litologia <- factor(campioni$litologia)
+agg <- aggregate(porosita_perc ~ litologia, data = campioni, FUN = mean, na.rm = TRUE)
+agg
+
+# Salviamo la tabella come CSV (nella cartella data/)
+write.csv(agg, "../data/porosita_media_per_litologia.csv", row.names = FALSE)
+
+# Grafico: boxplot porosità per litologia
+png("../data/boxplot_porosita_per_litologia.png", width = 900, height = 500)
+boxplot(porosita_perc ~ litologia, data = campioni,
+        ylab = "Porosità (%)", xlab = "Litologia",
+        main = "Porosità per litologia")
+dev.off()
+
+```
+
+## Risultati (spiegazione breve)
+- La tabella `agg` riassume la porosità media per litologia.
+- Il PNG salvato permette di includere il grafico in relazioni o slide.
+
+## Per controllo e riproducibilità
+```{r}
+sessionInfo()
+```
+
+## Esercizi
+1. Fai lo stesso report usando la densità (media per litologia + boxplot).
+2. Esporta anche un CSV con i soli campioni “sedimentari” (arenaria, calcare, dolomia, argillite).

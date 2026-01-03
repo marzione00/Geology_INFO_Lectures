@@ -1,0 +1,54 @@
+---
+title: '09. Unire tabelle: merge() e match()'
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Impostazioni generali del notebook
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Obiettivi
+- Capire perché si separano tabelle (campioni vs geochimica)
+- Unire con `merge()` usando una chiave (`sample_id`)
+- Distinguere tra **inner join** e **left join** (concetto)
+
+## Teoria: join
+- **Inner join**: tieni solo le righe presenti in entrambe le tabelle.
+- **Left join**: tieni tutte le righe della tabella “sinistra”, aggiungendo dove possibile i dati della “destra”.
+
+In base R, `merge()` fa tutto questo con argomenti diversi.
+
+```{r 09_merge}
+campioni <- read.csv("../data/campioni_roccia.csv", stringsAsFactors = FALSE)
+geoch <- read.csv("../data/geochimica_ossidi.csv", stringsAsFactors = FALSE)
+
+# Controlliamo le chiavi
+head(campioni$sample_id)
+head(geoch$sample_id)
+
+# 1) Inner join (default): solo campioni che hanno anche geochimica
+inner <- merge(campioni, geoch, by = "sample_id")
+dim(inner)
+head(inner)
+
+# 2) Left join: manteniamo TUTTI i campioni, anche quelli senza geochimica
+left <- merge(campioni, geoch, by = "sample_id", all.x = TRUE)
+dim(left)
+head(left)
+
+# 3) match(): restituisce gli indici di corrispondenza
+idx <- match(campioni$sample_id, geoch$sample_id)
+head(idx)
+
+# Possiamo usare idx per "attaccare" una colonna (es: tipo_roccia)
+campioni$tipo_roccia <- geoch$tipo_roccia[idx]
+table(campioni$tipo_roccia, useNA = "ifany")
+
+```
+
+## Esercizi
+1. Fai un left join e poi conta quanti `NA` ci sono in `SiO2`.
+2. Seleziona solo i campioni con tipo_roccia non NA e guarda la tabella delle litologie.

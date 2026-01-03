@@ -1,0 +1,321 @@
+---
+title: "21 – Monte Carlo: propagare l'errore di misura sulla porosità"
+output: html_notebook
+---
+
+
+## Come usare questo mini‑progetto (leggimi prima)
+
+Questo notebook è pensato come un **mini‑capitolo autosufficiente**: se lo stampassi in PDF,
+dovrebbe “parlare da solo”. L’idea è che tu possa:
+
+- leggere l’inquadramento (il “perché” geologico);
+- eseguire i chunk **uno alla volta** (il “come” in R);
+- fermarti dopo ogni output e chiederti: *ha senso dal punto di vista geologico?*
+- alla fine, rifare il mini‑progetto con **un tuo dataset** simile.
+
+### Prerequisiti minimi
+Ti basta sapere: cosa sono **vettori**, **data frame**, e come eseguire un chunk in RStudio.
+Useremo **solo Base R** (niente `dplyr`) così capisci bene la logica “nuda e cruda”.
+
+### Regola d’oro (molto importante)
+In geoscienze i numeri non sono mai “solo numeri”: hanno **unità**, **range plausibili** e
+**vincoli fisici** (es. porosità tra 0 e 1 oppure tra 0 e 100%). Ogni volta che vedi un valore,
+chiediti se è plausibile.
+
+### Come lavoriamo con i dati
+Per sicurezza, ogni notebook:
+1) prova a **scaricare i dati** solo se non esistono già in `../data/`;
+2) poi legge il CSV da disco con `read.csv()`.
+
+Quindi puoi lavorare anche **offline**, ma hai comunque una “via di fuga” se un file manca.
+
+## Inquadramento del problema
+
+### Teoria essenziale: incertezza (bootstrap e Monte Carlo)
+In geologia spesso hai pochi campioni. Due strumenti base per ragionare sull’incertezza:
+
+- **bootstrap**: ricampiona con reinserimento per stimare la variabilità di una statistica (es. media porosità);
+- **Monte Carlo**: simula errori di misura e guarda come cambiano i risultati.
+
+Non serve matematica pesante: serve capire l’idea
+*“quanto mi fiderei di questo numero se ripetessi il campionamento?”*.
+
+### Glossario minimo
+- **Bootstrap**: ricampionamento con reinserimento per stimare variabilità.
+- **Intervallo di confidenza empirico**: ad es. quantili 2.5% e 97.5% delle simulazioni.
+- **Monte Carlo**: simulazione ripetuta con errori casuali.
+
+### Errori comuni
+- usare troppi pochi campioni bootstrap (risultati instabili);
+- interpretare un intervallo come “certezza”: è una stima sotto assunzioni;
+- dimenticare di fissare `set.seed()` quando vuoi risultati riproducibili.
+
+
+Ogni misura ha un'incertezza. Se la porosità ha un errore tipico (es. ±0.02),
+come cambia la media stimata?
+
+Facciamo una simulazione Monte Carlo:
+
+1. per ogni osservazione aggiungiamo rumore (errore di misura);
+2. calcoliamo la media;
+3. ripetiamo molte volte.
+
+Obiettivi:
+- usare `rnorm()` per simulare errori;
+- costruire una distribuzione della media “misurata”;
+- confrontare con la media osservata.
+
+
+### Prima di eseguire il chunk `setup`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `download.file()`, `file.exists() / dir.create()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Impostiamo l’ambiente di lavoro e definiamo piccole funzioni utili che useremo più avanti.
+- Scarichiamo un file da un URL e lo salviamo su disco. Usiamo `mode="wb"` per evitare problemi su Windows con file binari.
+- Controlliamo se un file esiste e creiamo la cartella se serve: è una buona pratica per rendere il progetto riproducibile.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r setup, message=FALSE}
+# Impostazioni di base ---------------------------------------------------------
+options(stringsAsFactors = FALSE)
+
+# Funzione: scarica un file solo se non esiste già in locale -------------------
+scarica_se_manca <- function(url, dest) {
+  if (!file.exists(dest)) {
+    dir.create(dirname(dest), showWarnings = FALSE, recursive = TRUE)
+    download.file(url, destfile = dest, mode = "wb", quiet = TRUE)
+  }
+}
+
+# Nota sui percorsi:
+# - Questi notebook sono dentro la cartella "notebooks/"
+# - I dati sono nella cartella "../data/"
+# Se hai problemi di percorso, controlla getwd() e, se serve, usa setwd().
+```
+
+## Dataset
+
+## Come leggere l'output di R (micro‑guida)
+
+Quando esegui un chunk, R può stampare:
+- **testo** (es. `str(d)`), utile per capire tipi e colonne;
+- **tabelle** (es. `summary(d)`), utili per range e statistiche;
+- **grafici** (plot, hist…), che non sono “decorazioni” ma strumenti di interpretazione.
+
+Se qualcosa non torna, fai sempre questi 3 controlli:
+1) `names(d)` → i nomi delle colonne sono quelli che ti aspetti?
+2) `str(d)` → le colonne numeriche sono davvero numeriche?
+3) `summary(d)` → i range sono plausibili geologicamente?
+
+
+
+**Nome file locale:** `geostats_snms5_samples.csv`  
+**URL pubblico (solo se serve riscaricare):** https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/spatial_nonlinear_MV_facies_v5_sand_only.csv
+
+
+
+
+### Prima di eseguire il chunk `dati`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `read.csv()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Prepariamo il dataset: download (se serve) + lettura + primo controllo.
+- Leggiamo un CSV in un data frame. Dopo l’import è fondamentale controllare struttura e tipi di colonna.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r dati}
+url <- "https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/spatial_nonlinear_MV_facies_v5_sand_only.csv"
+file_locale <- file.path("..","data","geostats_snms5_samples.csv")
+
+# 1) garantiamo che il file ci sia (offline: c'è già; online: lo riscarico se manca)
+scarica_se_manca(url, file_locale)
+
+# 2) leggiamo i dati
+d <- read.csv(file_locale)
+d <- d[ , -1]
+```
+
+
+
+## Se qualcosa non funziona (debug rapido)
+
+- **Errore “cannot open file”**: quasi sempre è un problema di percorso. Controlla `getwd()` e
+  verifica che `../data/` esista rispetto alla cartella `notebooks/`.
+- **Colonna numerica letta come testo**: controlla separatore decimale (punto/virgola) e usa `str(d)`.
+- **Grafico vuoto o strano**: verifica che i vettori non siano tutti `NA` e che non ci siano unità sbagliate.
+- **Download bloccato**: lavora offline (i CSV sono nello zip). Il download serve solo “di emergenza”.
+
+
+## 1) Scelta dei dati
+
+Useremo tutte le porosità, indipendentemente dalla facies.
+
+
+### Prima di eseguire il chunk `dati_phi`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r dati_phi}
+phi <- d$Por
+mean(phi)
+sd(phi)
+```
+
+
+## 2) Simulazione Monte Carlo
+
+Assumiamo un errore gaussiano con deviazione standard `sigma_err`.
+
+
+### Prima di eseguire il chunk `mc`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `hist()`, `set.seed()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Istogramma: serve per vedere forma della distribuzione e possibili asimmetrie/outlier.
+- Rendiamo i risultati riproducibili (stesso “random” ogni volta).
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r mc}
+set.seed(202)
+M <- 3000
+sigma_err <- 0.02
+
+m_sim <- numeric(M)
+for (k in 1:M) {
+  phi_mis <- phi + rnorm(length(phi), mean=0, sd=sigma_err)
+  m_sim[k] <- mean(phi_mis)
+}
+
+hist(m_sim, breaks=30,
+     main="Monte Carlo: media porosità con errore di misura",
+     xlab="Media simulata")
+abline(v=mean(phi), lwd=2)
+grid()
+```
+
+
+## 3) Intervallo 95% della media “misurata”
+
+
+### Prima di eseguire il chunk `ci`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r ci}
+quantile(m_sim, probs=c(0.025, 0.975))
+```
+
+
+## Come interpretare i risultati (non solo “far girare il codice”)
+
+Quando hai finito i grafici e i numeri, la parte geologica è rispondere a domande del tipo:
+
+- **Qual è il pattern principale?** (trend, cluster, differenze tra gruppi)
+- **È plausibile fisicamente/geologicamente?** (unità, range, vincoli)
+- **Ci sono alternative?** (un’altra variabile spiega meglio? un outlier è un errore o un caso interessante?)
+- **Cosa useresti per convincere un lettore?** (un grafico chiaro + 2–3 numeri chiave)
+
+Un buon mini‑progetto non è lungo: è chiaro e motivato.
+
+## Conclusione ed esercizi
+
+- Prova sigma_err = 0.01 e 0.05 e confronta la larghezza dell'intervallo.
+- Se vuoi essere più realistico, imposta un limite [0,1] alla porosità (es. `pmin(pmax(phi_mis,0),1)`).
+
+## Esercizi guidati
+
+1) **Numero simulazioni**: prova 100, 1000, 10000 e osserva come si stabilizzano i risultati.
+2) **Intervallo empirico**: calcola quantili 2.5% e 97.5% e interpretali.
+3) **Errore di misura**: cambia l’ampiezza dell’errore simulato e guarda come cresce l’incertezza finale.
+4) **Reporting**: scrivi un testo “da relazione” con valore stimato + intervallo.
+
+## Appendice R: funzioni usate qui (spiegate come in un libro)
+
+Questa sezione ti aiuta a ripassare rapidamente *cosa significa* ogni funzione che hai visto nel codice. Se la leggi tutta, spesso riesci a riscrivere l’analisi da zero senza copiare.
+
+### `hist()`
+
+Istogramma: mostra come sono distribuiti i valori.
+
+**Sintassi tipica:** `hist(x, breaks = 20)`
+
+**Consigli pratici / errori tipici:**
+
+- Se la distribuzione è molto asimmetrica, prova anche una scala log (spiegandola).
+
+- Non scegliere troppi bins: deve restare leggibile.
+
+### `read.csv()`
+
+Legge un file CSV e lo trasforma in un **data frame** (tabella).
+
+**Sintassi tipica:** `read.csv(file, header = TRUE, sep = ",", stringsAsFactors = FALSE)`
+
+**Consigli pratici / errori tipici:**
+
+- Controlla subito `str(d)` per vedere se i numeri sono stati letti come numeri.
+
+- Se hai virgole decimali, può servire `read.csv2()` oppure impostare `dec=","`.
+
+### `set.seed()`
+
+Rende riproducibili i risultati “casuali”.
+
+**Sintassi tipica:** `set.seed(123)`
+
+**Consigli pratici / errori tipici:**
+
+- Mettilo prima di `sample()`, `kmeans()`, bootstrap, ecc.
+
+- Così studente e docente ottengono lo stesso risultato.
+
+## Come scriverlo nella relazione (testo‑modello)
+
+> L’incertezza della stima è stata valutata tramite simulazione/ricampionamento.
+> Con bootstrap/Monte Carlo si ottiene una distribuzione di possibili valori, da cui
+> si ricavano intervalli empirici (quantili). Questo approccio permette di quantificare
+> “quanto può variare” il risultato a causa di campionamento limitato e/o errori di misura.
+> Il risultato finale è riportato come valore centrale + intervallo, invece che come numero singolo.
+
+Riporta sempre B (numero simulazioni) e l’assunzione sull’errore.
+
+## Checklist di consegna (modello per il tuo progetto)
+
+Quando userai questo notebook come “modello”, assicurati che il tuo elaborato abbia:
+
+- [ ] un titolo chiaro e un dataset salvato in `data/`;
+- [ ] **inquadramento geologico** (cosa stai studiando e perché);
+- [ ] controllo qualità (range, missing, unità);
+- [ ] almeno **2 grafici** leggibili (assi etichettati + legenda se serve);
+- [ ] 3–5 frasi di **interpretazione** (non solo numeri);
+- [ ] una breve sezione “limiti” (cosa non puoi concludere con questi dati).
+
+Suggerimento: pensa a questo notebook come a una “ricetta”. Nel tuo progetto puoi cambiare
+ingredienti (dataset) e spezie (grafici/modelli), ma la struttura resta.

@@ -1,0 +1,58 @@
+---
+title: "01. Primi passi in R con esempi geologici"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Impostazioni generali del notebook
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Obiettivi
+- Capire cosa sono **oggetti** e **variabili** in R
+- Usare R come calcolatrice
+- Creare vettori e fare operazioni di base
+- Fare un primo grafico semplice
+
+> Nota: useremo solo **base R** (niente `dplyr`).
+
+## Teoria essenziale (in 5 minuti)
+In R quasi tutto è un **oggetto**: numeri, vettori, tabelle (data frame), funzioni.
+- L'assegnazione si fa con `<-` (si può anche usare `=`, ma in R si usa spesso `<-`).
+- Un **vettore** è una lista di valori dello stesso tipo (tutti numeri, o tutte stringhe…).
+- Una **funzione** è un comando che fa qualcosa (es. `mean()` calcola la media).
+
+```{r 01_calcolatrice_vettori}
+# R come calcolatrice
+2 + 2
+10 / 4
+3^2  # elevamento a potenza
+
+# Creiamo una variabile (esempio: spessore di uno strato in metri)
+spessore_m <- 2.4
+spessore_m
+
+# Convertiamo metri -> centimetri
+spessore_cm <- spessore_m * 100
+spessore_cm
+
+# Creiamo un vettore di spessori (misure su 5 strati)
+spessori <- c(1.2, 0.8, 2.4, 1.6, 3.1)
+
+# Operazioni su un vettore
+spessori * 100          # in cm
+sum(spessori)           # spessore totale
+mean(spessori)          # spessore medio
+length(spessori)        # quanti strati abbiamo misurato?
+
+# Un primo grafico: spessore per numero di strato
+plot(spessori, type = "b", xlab = "Numero strato", ylab = "Spessore (m)",
+     main = "Spessori misurati")
+
+```
+
+## Esercizi (veloci)
+1. Crea un vettore `porosita <- c(12, 18, 7, 4, 22)` e calcola media e massimo.
+2. Disegna un grafico di `porosita` come nel caso degli spessori.

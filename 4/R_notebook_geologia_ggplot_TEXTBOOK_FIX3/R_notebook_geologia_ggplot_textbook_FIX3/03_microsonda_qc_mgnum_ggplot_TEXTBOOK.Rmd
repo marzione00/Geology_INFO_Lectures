@@ -1,0 +1,131 @@
+---
+title: '03 – Microsonda (textbook): QC, Mg# e grafici ggplot2'
+output:
+  html_document:
+    df_print: paged
+editor_options:
+  chunk_output_type: inline
+---
+
+
+## Presentazione del notebook
+Questo notebook introduce l’analisi geochimica microsonda in modo controllato: importazione, conversione numerica, controllo qualità e indici composizionali.
+Si enfatizza la necessità di verificare il Totale analitico prima di interpretare differenze tra analisi e fasi.
+Viene calcolato Mg# in forma molare, con attenzione al significato petrologico dell’indice e alla gestione di NA.
+I grafici ggplot2 vengono impiegati per visualizzare distribuzioni, confronti tra gruppi QC e relazioni tra ossidi principali.
+Al termine lo studente dovrebbe saper distinguere un pattern geochimico reale da un artefatto dovuto a dati problematici.
+
+---
+
+
+```{r}
+# Pacchetti usati:
+# - readxl: lettura di file Excel
+# - ggplot2: grafici di qualità editoriale
+#
+# Se non li hai installati, esegui UNA SOLA VOLTA:
+# install.packages(c("readxl","ggplot2"))
+
+library(readxl)
+library(ggplot2)
+
+clean_colnames <- function(nms) {
+  nms <- trimws(nms)
+  nms <- gsub("[^A-Za-z0-9]+", "_", nms)
+  nms <- gsub("^_|_$", "", nms)
+  nms <- make.names(nms, unique = TRUE)
+  nms <- tolower(nms)
+  return(nms)
+}
+
+to_numeric_safe <- function(x) {
+  x <- as.character(x)
+  x <- gsub(",", ".", x)
+  x <- gsub("<|>|\\s", "", x)
+  suppressWarnings(as.numeric(x))
+}
+```
+
+
+### Introduzione al chunk 1
+Qui si importano i dati microsonda, si puliscono i nomi delle colonne e si convertono in numerico gli ossidi principali. L’output atteso è un data frame con colonne numeriche effettivamente utilizzabili.
+
+
+```{r}
+micro <- read_excel("traverse_microsonda.xlsx", sheet = 1)
+micro <- as.data.frame(micro)
+names(micro) <- clean_colnames(names(micro))
+
+num_cols <- c("mgo","feo","sio2","al2o3","cr2o3","cao","nio","na2o","k2o","tio2","mno","total")
+num_cols <- num_cols[num_cols %in% names(micro)]
+for (cn in num_cols) micro[[cn]] <- to_numeric_safe(micro[[cn]])
+
+str(micro[, num_cols, drop = FALSE])
+```
+
+### Introduzione al chunk 2
+In questo chunk si costruisce il flag di qualità basato sul Totale e si visualizza la distribuzione. L’interpretazione consiste nel verificare quante analisi ricadono in OK e se esistono code verso valori troppo bassi o troppo alti.
+
+
+```{r}
+micro$total_flag <- ifelse(micro$total < 97, "LOW",
+                           ifelse(micro$total > 101, "HIGH", "OK"))
+
+micro$total_flag <- factor(micro$total_flag, levels = c("OK","LOW","HIGH"))
+
+table(micro$total_flag, useNA = "ifany")
+
+ggplot(micro, aes(x = total, fill = total_flag)) +
+  geom_histogram(bins = 30, alpha = 0.7) +
+  labs(title = "Distribuzione del Totale (wt%) con flag QC",
+       x = "Totale (wt%)", y = "Conteggi")
+```
+
+### Introduzione al chunk 3
+Qui si calcola Mg# (molar) e si osserva la sua distribuzione. L’interpretazione riguarda il range (0–1) e la possibile differenza tra analisi OK e non-OK.
+
+
+```{r}
+micro$mol_mg <- micro$mgo / 40.304
+micro$mol_fe <- micro$feo / 71.844
+micro$mg_number <- micro$mol_mg / (micro$mol_mg + micro$mol_fe)
+
+summary(micro$mg_number)
+
+ggplot(micro, aes(x = mg_number, fill = total_flag)) +
+  geom_histogram(bins = 30, alpha = 0.7) +
+  labs(title = "Distribuzione di Mg# (molar) per flag QC",
+       x = "Mg#", y = "Conteggi")
+```
+
+### Introduzione al chunk 4
+In questo chunk si costruisce una classificazione didattica delle fasi e si verifica se i dati si separano in ‘nuvole’ nei diagrammi. L’interpretazione è esplorativa: la separazione visiva suggerisce coerenza della classificazione e/o esistenza di fasi distinte.
+
+
+```{r}
+phase <- rep("other", nrow(micro))
+phase[micro$sio2 < 10 & micro$cr2o3 > 5] <- "spl"
+phase[micro$mgo > 40 & micro$sio2 < 47] <- "ol"
+phase[micro$cao > 15]                  <- "cpx"
+phase[micro$cao < 5 & micro$sio2 > 50] <- "opx"
+micro$phase <- factor(phase)
+
+ggplot(micro, aes(x = sio2, y = mgo, color = phase, shape = total_flag)) +
+  geom_point(alpha = 0.8) +
+  labs(title = "MgO vs SiO2 (color = fase; shape = QC)",
+       x = "SiO2 (wt%)", y = "MgO (wt%)")
+```
+
+### Introduzione al chunk 5
+Qui si confronta Mg# tra fasi con un boxplot. L’interpretazione riguarda le differenze di mediana e la variabilità interna di ciascuna fase.
+
+
+```{r}
+ggplot(micro, aes(x = phase, y = mg_number, fill = phase)) +
+  geom_boxplot(outlier.alpha = 0.4) +
+  labs(title = "Mg# per fase (classificazione didattica)",
+       x = "Fase", y = "Mg#") +
+  theme(legend.position = "none")
+
+write.csv(micro, "microsonda_clean_ggplot.csv", row.names = FALSE)
+```

@@ -1,0 +1,53 @@
+---
+title: '04. Statistica descrittiva: descrivere porosità, densità e permeabilità'
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Impostazioni generali del notebook
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Obiettivi
+- Calcolare statistiche descrittive (media, mediana, sd, quantili)
+- Fare tabelle di frequenza per variabili categoriali
+- Interpretare in modo “geologico” i numeri
+
+## Teoria
+Le statistiche descrittive servono per:
+- capire l'ordine di grandezza (porosità 5% vs 25%)
+- confrontare gruppi (arenarie vs calcari)
+- trovare valori strani (possibili errori o campioni anomali)
+
+```{r 04_descrittiva}
+campioni <- read.csv("../data/campioni_roccia.csv", stringsAsFactors = FALSE)
+
+# Media e mediana della densità (ignorando NA)
+mean(campioni$densita_g_cm3, na.rm = TRUE)
+median(campioni$densita_g_cm3, na.rm = TRUE)
+
+# Deviazione standard
+sd(campioni$densita_g_cm3, na.rm = TRUE)
+
+# Quantili (0%, 25%, 50%, 75%, 100%)
+quantile(campioni$porosita_perc, probs = c(0, 0.25, 0.5, 0.75, 1), na.rm = TRUE)
+
+# Tabella di frequenza delle litologie
+table(campioni$litologia)
+
+# Possiamo anche fare proporzioni
+prop.table(table(campioni$litologia))
+
+# Un confronto rapido: boxplot della porosità per litologia
+campioni$litologia <- factor(campioni$litologia)
+boxplot(porosita_perc ~ litologia, data = campioni,
+        ylab = "Porosità (%)", xlab = "Litologia",
+        main = "Porosità per litologia")
+
+```
+
+## Esercizi
+1. Calcola min e max della permeabilità (`range(..., na.rm=TRUE)`).
+2. Quale litologia è la più frequente nel dataset?

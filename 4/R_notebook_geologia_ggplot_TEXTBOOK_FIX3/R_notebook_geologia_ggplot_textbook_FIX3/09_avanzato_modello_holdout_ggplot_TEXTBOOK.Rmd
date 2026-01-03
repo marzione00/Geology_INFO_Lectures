@@ -1,0 +1,132 @@
+---
+title: '09 – Avanzato (textbook): modello logistico e valutazione (holdout) + ggplot2'
+output:
+  html_document:
+    df_print: paged
+editor_options:
+  chunk_output_type: inline
+---
+
+
+## Presentazione del notebook
+Questo notebook introduce la modellazione predittiva: costruire un modello e valutarlo su dati non usati in addestramento.
+Si usa un modello logistico per prevedere il morfotipo da variabili morfometriche e si applica una validazione semplice (holdout).
+Oltre a accuratezza, si discutono sensibilità e specificità tramite matrice di confusione.
+Con ggplot2 si visualizzano le probabilità previste per capire se il modello separa bene le classi e dove sbaglia.
+Al termine lo studente dovrebbe distinguere chiaramente tra adattamento del modello e capacità di generalizzare a nuovi dati.
+
+---
+
+
+```{r}
+# Pacchetti usati:
+# - readxl: lettura di file Excel
+# - ggplot2: grafici di qualità editoriale
+#
+# Se non li hai installati, esegui UNA SOLA VOLTA:
+# install.packages(c("readxl","ggplot2"))
+
+library(readxl)
+library(ggplot2)
+
+clean_colnames <- function(nms) {
+  nms <- trimws(nms)
+  nms <- gsub("[^A-Za-z0-9]+", "_", nms)
+  nms <- gsub("^_|_$", "", nms)
+  nms <- make.names(nms, unique = TRUE)
+  nms <- tolower(nms)
+  return(nms)
+}
+
+to_numeric_safe <- function(x) {
+  x <- as.character(x)
+  x <- gsub(",", ".", x)
+  x <- gsub("<|>|\\s", "", x)
+  suppressWarnings(as.numeric(x))
+}
+```
+
+
+### Introduzione al chunk 1
+Qui si costruisce un dataset con risposta binaria (is_spiky) e predittori. L’output atteso è una tabella senza NA nel morfotipo e con variabili numeriche utilizzabili nel modello.
+
+
+```{r}
+morf <- read_excel("dati morfometrici fossili.xlsx", sheet = 1)
+morf <- as.data.frame(morf)
+names(morf) <- clean_colnames(names(morf))
+
+col_total  <- grep("total",  names(morf), value = TRUE)
+col_inner  <- grep("inner",  names(morf), value = TRUE)
+col_diap   <- grep("diaphragm", names(morf), value = TRUE)
+col_spiky  <- grep("spiky",  names(morf), value = TRUE)
+col_round  <- grep("rounded",names(morf), value = TRUE)
+
+dat <- morf[, c(col_total, col_inner, col_diap, col_spiky, col_round)]
+names(dat) <- c("total_diam_um","inner_diam_um","diaphragm_um","spiky_mark","rounded_mark")
+
+dat$morphotype <- ifelse(!is.na(dat$spiky_mark), "Spiky",
+                         ifelse(!is.na(dat$rounded_mark), "Rounded", NA))
+dat$spiky_mark <- NULL; dat$rounded_mark <- NULL
+
+dat$wall_thickness_um <- (dat$total_diam_um - dat$inner_diam_um)/2
+dat$inner_total <- dat$inner_diam_um / dat$total_diam_um
+
+dat <- subset(dat, !is.na(morphotype))
+dat$is_spiky <- ifelse(dat$morphotype=="Spiky", 1, 0)
+
+table(dat$morphotype)
+```
+
+### Introduzione al chunk 2
+Divisione holdout train/test. L’output atteso è la creazione di due insiemi: uno per stimare il modello e uno per valutare prestazioni su dati ‘nuovi’.
+
+
+```{r}
+set.seed(1)
+n <- nrow(dat)
+idx <- sample(1:n, size = floor(0.7*n))
+
+train <- dat[idx, ]
+test  <- dat[-idx, ]
+
+nrow(train); nrow(test)
+```
+
+### Introduzione al chunk 3
+Stima del modello logistico e lettura dei coefficienti. L’interpretazione riguarda direzione dell’effetto (segno) e forza della relazione, senza confondere significatività statistica con importanza geologica.
+
+
+```{r}
+mod <- glm(is_spiky ~ total_diam_um + wall_thickness_um + inner_total + diaphragm_um,
+           data = train, family = binomial)
+summary(mod)
+```
+
+### Introduzione al chunk 4
+Predizioni sul test set e matrice di confusione. La soglia 0.5 trasforma probabilità in classi; è una scelta convenzionale, non obbligatoria.
+
+
+```{r}
+p <- predict(mod, newdata = test, type = "response")
+pred_class <- ifelse(p >= 0.5, 1, 0)
+
+tab <- table(pred = pred_class, obs = test$is_spiky)
+tab
+
+accuracy <- sum(diag(tab)) / sum(tab)
+accuracy
+```
+
+### Introduzione al chunk 5
+Visualizzazione ggplot2 delle probabilità previste per classe osservata. L’interpretazione è diagnostica: buona separazione significa probabilità alte per Spiky e basse per Rounded; sovrapposizione indica ambiguità del modello.
+
+
+```{r}
+dfp <- data.frame(p = p, obs = factor(test$is_spiky, levels = c(0,1), labels = c("Rounded(0)","Spiky(1)")))
+
+ggplot(dfp, aes(x = p, fill = obs)) +
+  geom_histogram(bins = 30, alpha = 0.6, position = "identity") +
+  labs(title = "Probabilità previste sul test set",
+       x = "P(Spiky)", y = "Conteggi")
+```

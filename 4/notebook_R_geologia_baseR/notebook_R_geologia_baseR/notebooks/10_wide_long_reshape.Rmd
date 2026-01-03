@@ -1,0 +1,52 @@
+---
+title: '10. Dati ''wide'' e ''long'': reshape e stack (conteggi fossili)'
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Impostazioni generali del notebook
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Obiettivi
+- Capire differenza tra formato **wide** (colonne = specie) e **long** (una colonna per specie + una per abbondanza)
+- Passare da wide a long con `stack()`
+- Tornare indietro con `reshape()`
+
+```{r 10_wide_long}
+foss <- read.csv("../data/fossili_outcrop.csv", stringsAsFactors = FALSE)
+head(foss)
+
+# Questo dataset è in formato "wide": una colonna per ogni gruppo fossile.
+# Convertiamo in "long" con stack(). Prima selezioniamo solo le colonne dei conteggi.
+conteggi <- foss[, c("brachiopodi","bivalvi","ammoniti","foraminiferi","coralli")]
+
+long_counts <- stack(conteggi)
+# stack() crea due colonne: values (conteggio) e ind (nome della variabile)
+head(long_counts)
+
+# Aggiungiamo l'identificativo dell'outcrop ripetendolo
+long_df <- data.frame(
+  outcrop_id = rep(foss$outcrop_id, times = ncol(conteggi)),
+  ambiente = rep(foss$ambiente, times = ncol(conteggi)),
+  gruppo = long_counts$ind,
+  conteggio = long_counts$values
+)
+
+head(long_df)
+
+# Ora possiamo fare un grafico: conteggi medi per gruppo
+tapply(long_df$conteggio, long_df$gruppo, mean)
+
+# Torniamo da long a wide con reshape()
+wide_back <- reshape(long_df, idvar = "outcrop_id", timevar = "gruppo",
+                     direction = "wide")
+head(wide_back)
+
+```
+
+## Esercizi
+1. Calcola per ogni *ambiente* la media dei coralli (usa `tapply` o `aggregate` sul dataset wide).
+2. Nel dataset long, filtra solo `gruppo == "coralli"` e fai un boxplot per ambiente.

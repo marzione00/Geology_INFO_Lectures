@@ -1,0 +1,302 @@
+---
+title: "23 – Proprietà fisiche: quali elementi sono liquidi a temperatura ambiente?"
+output: html_notebook
+---
+
+
+## Come usare questo mini‑progetto (leggimi prima)
+
+Questo notebook è pensato come un **mini‑capitolo autosufficiente**: se lo stampassi in PDF,
+dovrebbe “parlare da solo”. L’idea è che tu possa:
+
+- leggere l’inquadramento (il “perché” geologico);
+- eseguire i chunk **uno alla volta** (il “come” in R);
+- fermarti dopo ogni output e chiederti: *ha senso dal punto di vista geologico?*
+- alla fine, rifare il mini‑progetto con **un tuo dataset** simile.
+
+### Prerequisiti minimi
+Ti basta sapere: cosa sono **vettori**, **data frame**, e come eseguire un chunk in RStudio.
+Useremo **solo Base R** (niente `dplyr`) così capisci bene la logica “nuda e cruda”.
+
+### Regola d’oro (molto importante)
+In geoscienze i numeri non sono mai “solo numeri”: hanno **unità**, **range plausibili** e
+**vincoli fisici** (es. porosità tra 0 e 1 oppure tra 0 e 100%). Ogni volta che vedi un valore,
+chiediti se è plausibile.
+
+### Come lavoriamo con i dati
+Per sicurezza, ogni notebook:
+1) prova a **scaricare i dati** solo se non esistono già in `../data/`;
+2) poi legge il CSV da disco con `read.csv()`.
+
+Quindi puoi lavorare anche **offline**, ma hai comunque una “via di fuga” se un file manca.
+
+## Inquadramento del problema
+
+### Teoria essenziale: dati chimici e “regole del gioco”
+I dati geochimici e chimico‑fisici hanno spesso:
+- unità diverse (%, ppm),
+- vincoli (percentuali ~ somma 100),
+- valori mancanti e colonne con nomi “sporchi” (spazi, parentesi, simboli).
+
+Qui fai esercizio su:
+- pulizia (rinominare, convertire in numerico),
+- grafici e trend,
+- interpretazione “scientifica”: cosa significa un andamento con Z (numero atomico),
+  o con un indice semplice.
+
+### Glossario minimo
+- **Z**: numero atomico (ordine degli elementi nella tavola periodica).
+- **ppm / %**: unità comuni; non vanno mischiate senza conversione.
+- **Vincolo di somma**: composizioni percentuali spesso sommano ~100 (con errori).
+
+### Errori comuni
+- fare grafici con variabili in unità diverse senza indicarlo;
+- ignorare che le composizioni sono “chiuse” (somma costante) e possono creare correlazioni spurie;
+- non convertire colonne “character” in numerico dopo import.
+
+
+In mineralogia / geochimica può essere utile ragionare sulle proprietà fisiche degli elementi:
+punto di fusione, ebollizione, densità.
+
+Domanda: **quali elementi sono liquidi a ~298 K (circa 25°C)?**
+
+Obiettivi:
+- trasformare colonne in numerico gestendo i missing;
+- filtrare un data.frame con indicizzazione logica;
+- stampare una tabella finale.
+
+
+### Prima di eseguire il chunk `setup`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `download.file()`, `file.exists() / dir.create()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Impostiamo l’ambiente di lavoro e definiamo piccole funzioni utili che useremo più avanti.
+- Scarichiamo un file da un URL e lo salviamo su disco. Usiamo `mode="wb"` per evitare problemi su Windows con file binari.
+- Controlliamo se un file esiste e creiamo la cartella se serve: è una buona pratica per rendere il progetto riproducibile.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r setup, message=FALSE}
+# Impostazioni di base ---------------------------------------------------------
+options(stringsAsFactors = FALSE)
+
+# Funzione: scarica un file solo se non esiste già in locale -------------------
+scarica_se_manca <- function(url, dest) {
+  if (!file.exists(dest)) {
+    dir.create(dirname(dest), showWarnings = FALSE, recursive = TRUE)
+    download.file(url, destfile = dest, mode = "wb", quiet = TRUE)
+  }
+}
+
+# Nota sui percorsi:
+# - Questi notebook sono dentro la cartella "notebooks/"
+# - I dati sono nella cartella "../data/"
+# Se hai problemi di percorso, controlla getwd() e, se serve, usa setwd().
+```
+
+## Dataset
+
+## Come leggere l'output di R (micro‑guida)
+
+Quando esegui un chunk, R può stampare:
+- **testo** (es. `str(d)`), utile per capire tipi e colonne;
+- **tabelle** (es. `summary(d)`), utili per range e statistiche;
+- **grafici** (plot, hist…), che non sono “decorazioni” ma strumenti di interpretazione.
+
+Se qualcosa non torna, fai sempre questi 3 controlli:
+1) `names(d)` → i nomi delle colonne sono quelli che ti aspetti?
+2) `str(d)` → le colonne numeriche sono davvero numeriche?
+3) `summary(d)` → i range sono plausibili geologicamente?
+
+
+
+**Nome file locale:** `element_data_scipython.csv`  
+**URL pubblico (solo se serve riscaricare):** https://scipython.com/chem/documents/15/element-data.csv
+
+
+
+
+### Prima di eseguire il chunk `dati`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `read.csv()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Prepariamo il dataset: download (se serve) + lettura + primo controllo.
+- Leggiamo un CSV in un data frame. Dopo l’import è fondamentale controllare struttura e tipi di colonna.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r dati}
+url <- "https://scipython.com/chem/documents/15/element-data.csv"
+file_locale <- file.path("..","data","element_data_scipython.csv")
+
+# 1) garantiamo che il file ci sia (offline: c'è già; online: lo riscarico se manca)
+scarica_se_manca(url, file_locale)
+
+# 2) leggiamo i dati
+e <- read.csv(file_locale)
+```
+
+
+
+## Se qualcosa non funziona (debug rapido)
+
+- **Errore “cannot open file”**: quasi sempre è un problema di percorso. Controlla `getwd()` e
+  verifica che `../data/` esista rispetto alla cartella `notebooks/`.
+- **Colonna numerica letta come testo**: controlla separatore decimale (punto/virgola) e usa `str(d)`.
+- **Grafico vuoto o strano**: verifica che i vettori non siano tutti `NA` e che non ci siano unità sbagliate.
+- **Download bloccato**: lavora offline (i CSV sono nello zip). Il download serve solo “di emergenza”.
+
+
+## 1) Convertiamo i punti di fusione/ebollizione in numerico
+
+
+### Prima di eseguire il chunk `numerico`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `summary()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- `summary()` dà min/median/mean/max (e quartili): serve per vedere subito range e anomalie.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r numerico}
+mp <- suppressWarnings(as.numeric(e$Melting.point..K))
+bp <- suppressWarnings(as.numeric(e$Boiling.point..K))
+
+e$MP_K <- mp
+e$BP_K <- bp
+
+summary(e$MP_K)
+summary(e$BP_K)
+```
+
+
+## 2) Filtriamo gli elementi liquidi a 298 K
+
+Condizione “liquido” (semplificata): MP <= 298 < BP.
+
+
+### Prima di eseguire il chunk `filtro`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `is.na() / colSums()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Contiamo i valori mancanti: prima di qualsiasi analisi devi sapere quante misure mancano.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r filtro}
+T <- 298
+
+idx <- which(!is.na(e$MP_K) & !is.na(e$BP_K) & e$MP_K <= T & T < e$BP_K)
+liquidi <- e[idx, c("Element","Symbol","Z","MP_K","BP_K")]
+
+liquidi
+nrow(liquidi)
+```
+
+
+## Come interpretare i risultati (non solo “far girare il codice”)
+
+Quando hai finito i grafici e i numeri, la parte geologica è rispondere a domande del tipo:
+
+- **Qual è il pattern principale?** (trend, cluster, differenze tra gruppi)
+- **È plausibile fisicamente/geologicamente?** (unità, range, vincoli)
+- **Ci sono alternative?** (un’altra variabile spiega meglio? un outlier è un errore o un caso interessante?)
+- **Cosa useresti per convincere un lettore?** (un grafico chiaro + 2–3 numeri chiave)
+
+Un buon mini‑progetto non è lungo: è chiaro e motivato.
+
+## Conclusione ed esercizi
+
+- Quali elementi risultano liquidi? Ti torna (es. Hg)?
+- Prova con altre temperature (es. 273 K, 373 K).
+
+## Esercizi guidati
+
+1) **Pulizia nomi**: rinomina le colonne con nomi brevi e coerenti (senza spazi).
+2) **Unità**: scegli 2 variabili in % e 2 in ppm (se presenti) e spiega perché non vanno mescolate.
+3) **Trend**: individua un elemento “anomalo” e ipotizza una spiegazione (chimica/mineralogia).
+4) **Grafico finale**: fai un grafico ben etichettato (unità!), pronto per essere consegnato.
+
+## Appendice R: funzioni usate qui (spiegate come in un libro)
+
+Questa sezione ti aiuta a ripassare rapidamente *cosa significa* ogni funzione che hai visto nel codice. Se la leggi tutta, spesso riesci a riscrivere l’analisi da zero senza copiare.
+
+### `is.na()`
+
+Controlla se un valore è mancante (NA). Restituisce TRUE/FALSE.
+
+**Sintassi tipica:** `is.na(x)`
+
+**Consigli pratici / errori tipici:**
+
+- Per contare NA: `sum(is.na(x))` oppure `colSums(is.na(d))`.
+
+- NA non è zero: è “mancante”.
+
+### `read.csv()`
+
+Legge un file CSV e lo trasforma in un **data frame** (tabella).
+
+**Sintassi tipica:** `read.csv(file, header = TRUE, sep = ",", stringsAsFactors = FALSE)`
+
+**Consigli pratici / errori tipici:**
+
+- Controlla subito `str(d)` per vedere se i numeri sono stati letti come numeri.
+
+- Se hai virgole decimali, può servire `read.csv2()` oppure impostare `dec=","`.
+
+### `summary()`
+
+Riassume rapidamente una variabile (o tutte le colonne): min, quartili, mediana, media, max.
+
+**Sintassi tipica:** `summary(d)` oppure `summary(d$colonna)`
+
+**Consigli pratici / errori tipici:**
+
+- Usalo per scoprire range impossibili (porosità negative, ecc.).
+
+- Se compaiono `NA`s, valuta quante sono e come gestirle.
+
+## Come scriverlo nella relazione (testo‑modello)
+
+> Il dataset geochimico è stato pulito (colonne convertite in numerico, gestione dei NA)
+> e descritto con statistiche e grafici. È stato esplorato il comportamento degli elementi
+> rispetto a una variabile di riferimento (es. Z o un indice composizionale), evidenziando
+> trend e anomalie. Le anomalie sono discusse in termini di possibili controlli mineralogici
+> o processi geochimici, tenendo conto delle unità (%, ppm) e dei vincoli composizionali.
+
+Inserisci almeno un grafico ben etichettato con unità.
+
+## Checklist di consegna (modello per il tuo progetto)
+
+Quando userai questo notebook come “modello”, assicurati che il tuo elaborato abbia:
+
+- [ ] un titolo chiaro e un dataset salvato in `data/`;
+- [ ] **inquadramento geologico** (cosa stai studiando e perché);
+- [ ] controllo qualità (range, missing, unità);
+- [ ] almeno **2 grafici** leggibili (assi etichettati + legenda se serve);
+- [ ] 3–5 frasi di **interpretazione** (non solo numeri);
+- [ ] una breve sezione “limiti” (cosa non puoi concludere con questi dati).
+
+Suggerimento: pensa a questo notebook come a una “ricetta”. Nel tuo progetto puoi cambiare
+ingredienti (dataset) e spezie (grafici/modelli), ma la struttura resta.

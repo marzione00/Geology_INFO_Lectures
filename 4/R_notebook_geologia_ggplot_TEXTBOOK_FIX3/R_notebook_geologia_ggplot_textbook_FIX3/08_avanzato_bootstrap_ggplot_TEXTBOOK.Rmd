@@ -1,0 +1,158 @@
+---
+title: '08 – Avanzato (textbook): bootstrap e intervalli di confidenza con ggplot2'
+output:
+  html_document:
+    df_print: paged
+editor_options:
+  chunk_output_type: inline
+---
+
+
+## Presentazione del notebook
+Questo notebook introduce il bootstrap come metodo per stimare l’incertezza di una statistica senza assumere una distribuzione teorica specifica.
+Si applica il bootstrap alla differenza di medie tra morfotipi e alla media di Mg# nella microsonda (filtrando analisi OK).
+La distribuzione bootstrap viene visualizzata con ggplot2 e l’intervallo di confidenza percentilico viene rappresentato con linee verticali.
+Il focus didattico è interpretare l’intervallo: se include lo zero (per differenze), la separazione non è robusta; se è lontano dallo zero, l’effetto è più credibile.
+Al termine lo studente dovrebbe saper implementare un bootstrap, leggere la distribuzione risultante e riportare un intervallo di confidenza in una relazione.
+
+---
+
+
+```{r}
+# Pacchetti usati:
+# - readxl: lettura di file Excel
+# - ggplot2: grafici di qualità editoriale
+#
+# Se non li hai installati, esegui UNA SOLA VOLTA:
+# install.packages(c("readxl","ggplot2"))
+
+library(readxl)
+library(ggplot2)
+
+clean_colnames <- function(nms) {
+  nms <- trimws(nms)
+  nms <- gsub("[^A-Za-z0-9]+", "_", nms)
+  nms <- gsub("^_|_$", "", nms)
+  nms <- make.names(nms, unique = TRUE)
+  nms <- tolower(nms)
+  return(nms)
+}
+
+to_numeric_safe <- function(x) {
+  x <- as.character(x)
+  x <- gsub(",", ".", x)
+  x <- gsub("<|>|\\s", "", x)
+  suppressWarnings(as.numeric(x))
+}
+```
+
+
+### Introduzione al chunk 1
+Qui si prepara la differenza osservata tra medie (Spiky − Rounded). Questa è la statistica di riferimento che il bootstrap cercherà di ‘stabilizzare’ con resampling.
+
+
+```{r}
+morf <- read_excel("dati morfometrici fossili.xlsx", sheet = 1)
+morf <- as.data.frame(morf)
+names(morf) <- clean_colnames(names(morf))
+
+col_total  <- grep("total",  names(morf), value = TRUE)
+col_spiky  <- grep("spiky",  names(morf), value = TRUE)
+col_round  <- grep("rounded",names(morf), value = TRUE)
+
+dat <- morf[, c(col_total, col_spiky, col_round)]
+names(dat) <- c("total_diam_um","spiky_mark","rounded_mark")
+
+dat$morphotype <- ifelse(!is.na(dat$spiky_mark), "Spiky",
+                         ifelse(!is.na(dat$rounded_mark), "Rounded", NA))
+
+sp <- subset(dat, morphotype=="Spiky")$total_diam_um
+rd <- subset(dat, morphotype=="Rounded")$total_diam_um
+
+diff_obs <- mean(sp, na.rm=TRUE) - mean(rd, na.rm=TRUE)
+diff_obs
+```
+
+### Introduzione al chunk 2
+Bootstrap della differenza di medie: si campiona con reinserimento all’interno di ciascun gruppo. L’output è un vettore di stime bootstrap che approssima la distribuzione della statistica.
+
+
+```{r}
+set.seed(1)
+B <- 5000
+boot_diff <- numeric(B)
+
+for (b in 1:B) {
+  sp_b <- sample(sp, size = length(sp), replace = TRUE)
+  rd_b <- sample(rd, size = length(rd), replace = TRUE)
+  boot_diff[b] <- mean(sp_b, na.rm=TRUE) - mean(rd_b, na.rm=TRUE)
+}
+
+ci <- quantile(boot_diff, probs = c(0.025, 0.975), na.rm=TRUE)
+ci
+```
+
+### Introduzione al chunk 3
+Visualizzazione ggplot2 della distribuzione bootstrap con linee per CI, zero e differenza osservata. L’interpretazione principale: se CI non include 0, la differenza è robusta; se include 0, la separazione può essere debole.
+
+
+```{r}
+dfb <- data.frame(boot_diff = boot_diff)
+
+ggplot(dfb, aes(x = boot_diff)) +
+  geom_histogram(bins = 40) +
+  geom_vline(xintercept = as.numeric(ci), linewidth = 1) +
+  geom_vline(xintercept = 0, linetype = 2) +
+  geom_vline(xintercept = diff_obs, linewidth = 1) +
+  labs(title = "Bootstrap: differenza di medie (Spiky − Rounded)",
+       x = "Differenza di media (μm)", y = "Conteggi")
+```
+
+### Introduzione al chunk 4
+Qui si prepara Mg# per la microsonda (solo Total OK) e si stima la media osservata. L’output atteso è un vettore mg_ok numerico e privo di NA eccessivi.
+
+
+```{r}
+micro <- read_excel("traverse_microsonda.xlsx", sheet = 1)
+micro <- as.data.frame(micro)
+names(micro) <- clean_colnames(names(micro))
+
+for (cn in intersect(c("mgo","feo","total"), names(micro))) micro[[cn]] <- to_numeric_safe(micro[[cn]])
+micro$total_flag <- ifelse(micro$total < 97, "LOW", ifelse(micro$total > 101, "HIGH", "OK"))
+
+micro$mol_mg <- micro$mgo / 40.304
+micro$mol_fe <- micro$feo / 71.844
+micro$mg_number <- micro$mol_mg / (micro$mol_mg + micro$mol_fe)
+
+mg_ok <- subset(micro, total_flag=="OK")$mg_number
+mg_ok <- mg_ok[!is.na(mg_ok)]
+mean_obs <- mean(mg_ok)
+mean_obs
+```
+
+### Introduzione al chunk 5
+Bootstrap della media di Mg# e visualizzazione con ggplot2. L’intervallo ottenuto descrive l’incertezza della media stimata, utile in interpretazioni quantitative.
+
+
+```{r}
+set.seed(1)
+B <- 5000
+boot_mean <- numeric(B)
+
+for (b in 1:B) {
+  x_b <- sample(mg_ok, size = length(mg_ok), replace = TRUE)
+  boot_mean[b] <- mean(x_b)
+}
+
+ci_mg <- quantile(boot_mean, probs = c(0.025, 0.975))
+ci_mg
+
+dfm <- data.frame(boot_mean = boot_mean)
+
+ggplot(dfm, aes(x = boot_mean)) +
+  geom_histogram(bins = 40) +
+  geom_vline(xintercept = as.numeric(ci_mg), linewidth = 1) +
+  geom_vline(xintercept = mean_obs, linewidth = 1) +
+  labs(title = "Bootstrap: media di Mg# (solo Total OK)",
+       x = "Media Mg#", y = "Conteggi")
+```

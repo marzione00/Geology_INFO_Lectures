@@ -1,0 +1,394 @@
+---
+title: "03 – Pozzo: residui, outlier e qualità del modello"
+output: html_notebook
+---
+
+
+## Come usare questo mini‑progetto (leggimi prima)
+
+Questo notebook è pensato come un **mini‑capitolo autosufficiente**: se lo stampassi in PDF,
+dovrebbe “parlare da solo”. L’idea è che tu possa:
+
+- leggere l’inquadramento (il “perché” geologico);
+- eseguire i chunk **uno alla volta** (il “come” in R);
+- fermarti dopo ogni output e chiederti: *ha senso dal punto di vista geologico?*
+- alla fine, rifare il mini‑progetto con **un tuo dataset** simile.
+
+### Prerequisiti minimi
+Ti basta sapere: cosa sono **vettori**, **data frame**, e come eseguire un chunk in RStudio.
+Useremo **solo Base R** (niente `dplyr`) così capisci bene la logica “nuda e cruda”.
+
+### Regola d’oro (molto importante)
+In geoscienze i numeri non sono mai “solo numeri”: hanno **unità**, **range plausibili** e
+**vincoli fisici** (es. porosità tra 0 e 1 oppure tra 0 e 100%). Ogni volta che vedi un valore,
+chiediti se è plausibile.
+
+### Come lavoriamo con i dati
+Per sicurezza, ogni notebook:
+1) prova a **scaricare i dati** solo se non esistono già in `../data/`;
+2) poi legge il CSV da disco con `read.csv()`.
+
+Quindi puoi lavorare anche **offline**, ma hai comunque una “via di fuga” se un file manca.
+
+## Inquadramento del problema
+
+### Teoria essenziale: qualità del dato (perché quasi sempre è il vero problema)
+Nei dataset reali trovi spesso:
+- valori mancanti (`NA`);
+- valori impossibili (porosità negativa, densità fuori range);
+- outlier (errori di misura o campioni “speciali”).
+
+Qui impari un approccio **ripetibile**:
+1) guardare range e statistiche (`summary()`);
+2) contare `NA`;
+3) identificare outlier con regole semplici (IQR, z‑score);
+4) decidere cosa fare: correggere, rimuovere, o mantenere (con motivazione geologica).
+
+### Glossario minimo
+- **NA**: dato mancante. Non è zero: è “non misurato / non disponibile”.
+- **Outlier**: valore molto distante dalla maggioranza; può essere errore o fenomeno reale.
+- **IQR**: intervallo interquartile (Q3–Q1), usato per regole robuste sugli outlier.
+- **z‑score**: standardizzazione (x − media) / sd.
+
+### Errori comuni
+- rimuovere outlier “a prescindere” senza motivazione geologica;
+- fare medie ignorando NA senza accorgersene;
+- mischiare colonne numeriche e testuali in calcoli (R a volte converte in modo silenzioso).
+
+
+Una regressione non serve solo a “disegnare una retta”: dobbiamo anche capire **quanto** si adatta bene ai dati e se ci sono punti strani (**outlier**).
+
+In questo mini‑progetto impariamo a:
+
+- calcolare **residui** (osservato − previsto);
+- costruire grafici diagnostici semplici;
+- calcolare un errore medio (RMSE).
+
+
+### Prima di eseguire il chunk `setup`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `download.file()`, `file.exists() / dir.create()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Impostiamo l’ambiente di lavoro e definiamo piccole funzioni utili che useremo più avanti.
+- Scarichiamo un file da un URL e lo salviamo su disco. Usiamo `mode="wb"` per evitare problemi su Windows con file binari.
+- Controlliamo se un file esiste e creiamo la cartella se serve: è una buona pratica per rendere il progetto riproducibile.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r setup, message=FALSE}
+# Impostazioni di base ---------------------------------------------------------
+options(stringsAsFactors = FALSE)
+
+# Funzione: scarica un file solo se non esiste già in locale -------------------
+scarica_se_manca <- function(url, dest) {
+  if (!file.exists(dest)) {
+    dir.create(dirname(dest), showWarnings = FALSE, recursive = TRUE)
+    download.file(url, destfile = dest, mode = "wb", quiet = TRUE)
+  }
+}
+
+# Nota sui percorsi:
+# - Questi notebook sono dentro la cartella "notebooks/"
+# - I dati sono nella cartella "../data/"
+# Se hai problemi di percorso, controlla getwd() e, se serve, usa setwd().
+```
+
+## Dataset
+
+## Come leggere l'output di R (micro‑guida)
+
+Quando esegui un chunk, R può stampare:
+- **testo** (es. `str(d)`), utile per capire tipi e colonne;
+- **tabelle** (es. `summary(d)`), utili per range e statistiche;
+- **grafici** (plot, hist…), che non sono “decorazioni” ma strumenti di interpretazione.
+
+Se qualcosa non torna, fai sempre questi 3 controlli:
+1) `names(d)` → i nomi delle colonne sono quelli che ti aspetti?
+2) `str(d)` → le colonne numeriche sono davvero numeriche?
+3) `summary(d)` → i range sono plausibili geologicamente?
+
+
+
+**Nome file locale:** `geostats_density_por_data.csv`  
+**URL pubblico (solo se serve riscaricare):** https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/Density_Por_data.csv
+
+
+
+
+### Prima di eseguire il chunk `dati`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `read.csv()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Prepariamo il dataset: download (se serve) + lettura + primo controllo.
+- Leggiamo un CSV in un data frame. Dopo l’import è fondamentale controllare struttura e tipi di colonna.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r dati}
+url <- "https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/Density_Por_data.csv"
+file_locale <- file.path("..","data","geostats_density_por_data.csv")
+
+# 1) garantiamo che il file ci sia (offline: c'è già; online: lo riscarico se manca)
+scarica_se_manca(url, file_locale)
+
+# 2) leggiamo i dati
+d <- read.csv(file_locale)
+```
+
+
+
+## Se qualcosa non funziona (debug rapido)
+
+- **Errore “cannot open file”**: quasi sempre è un problema di percorso. Controlla `getwd()` e
+  verifica che `../data/` esista rispetto alla cartella `notebooks/`.
+- **Colonna numerica letta come testo**: controlla separatore decimale (punto/virgola) e usa `str(d)`.
+- **Grafico vuoto o strano**: verifica che i vettori non siano tutti `NA` e che non ci siano unità sbagliate.
+- **Download bloccato**: lavora offline (i CSV sono nello zip). Il download serve solo “di emergenza”.
+
+
+## 1) Fit del modello e residui
+
+
+### Prima di eseguire il chunk `fit`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `summary()`, `lm()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- `summary()` dà min/median/mean/max (e quartili): serve per vedere subito range e anomalie.
+- Regressione lineare: stimiamo una relazione tra variabili e interpretiamo coefficienti e residui.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r fit}
+mod <- lm(Density ~ Porosity, data = d)
+
+# Residui: differenza tra valore osservato e valore previsto dal modello
+res <- resid(mod)
+
+# Valori previsti
+fit <- fitted(mod)
+
+summary(res)
+```
+
+
+## 2) Grafico residui vs valori previsti
+
+Se il modello è ragionevole, i residui dovrebbero oscillare attorno a 0 senza pattern evidenti.
+
+
+### Prima di eseguire il chunk `residui`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `plot()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Costruiamo un grafico in Base R. I grafici sono lo strumento numero uno per capire i dati.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r residui}
+plot(fit, res, pch=16,
+     xlab = "Valori previsti",
+     ylab = "Residui (osservato - previsto)",
+     main = "Residui vs previsti")
+abline(h = 0, lwd = 2)
+grid()
+```
+
+
+## 3) RMSE (Root Mean Squared Error)
+
+\[
+RMSE = \sqrt{\frac{1}{n}\sum (residui^2)}
+\]
+
+
+### Prima di eseguire il chunk `rmse`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r rmse}
+rmse <- sqrt(mean(res^2))
+rmse
+```
+
+
+## 4) Individuare outlier con la regola dell'IQR
+
+Una regola semplice: consideriamo “outlier” i residui fuori da
+
+- Q1 − 1.5 * IQR
+- Q3 + 1.5 * IQR
+
+
+### Prima di eseguire il chunk `outlier`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r outlier}
+q1 <- quantile(res, 0.25)
+q3 <- quantile(res, 0.75)
+iqr <- q3 - q1
+
+lim_inf <- q1 - 1.5 * iqr
+lim_sup <- q3 + 1.5 * iqr
+
+idx_out <- which(res < lim_inf | res > lim_sup)
+idx_out
+length(idx_out)
+```
+
+
+### Visualizziamo gli outlier sul grafico
+
+
+### Prima di eseguire il chunk `evidenzia`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `plot()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Costruiamo un grafico in Base R. I grafici sono lo strumento numero uno per capire i dati.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r evidenzia}
+plot(d$Porosity, d$Density, pch=16,
+     xlab="Porosità", ylab="Densità",
+     main="Outlier evidenziati (in rosso)")
+abline(mod, lwd=2)
+
+# punti outlier in rosso
+points(d$Porosity[idx_out], d$Density[idx_out], pch=16, col="red")
+grid()
+```
+
+
+## Come interpretare i risultati (non solo “far girare il codice”)
+
+Quando hai finito i grafici e i numeri, la parte geologica è rispondere a domande del tipo:
+
+- **Qual è il pattern principale?** (trend, cluster, differenze tra gruppi)
+- **È plausibile fisicamente/geologicamente?** (unità, range, vincoli)
+- **Ci sono alternative?** (un’altra variabile spiega meglio? un outlier è un errore o un caso interessante?)
+- **Cosa useresti per convincere un lettore?** (un grafico chiaro + 2–3 numeri chiave)
+
+Un buon mini‑progetto non è lungo: è chiaro e motivato.
+
+## Conclusione ed esercizi
+
+- Prova a rifare il modello togliendo gli outlier e confronta l'RMSE.
+- Secondo te gli outlier sono errori di misura o potrebbero avere un significato geologico?
+
+## Esercizi guidati
+
+1) **NA**: prova due strategie: (a) rimuovere le righe con NA, (b) imputare con la mediana. Confronta.
+2) **Outlier**: scegli 1 outlier e scrivi due interpretazioni possibili: errore di misura vs campione speciale.
+3) **Sensibilità**: ricalcola una statistica (media/mediana) prima e dopo la rimozione degli outlier.
+4) **Regole**: cambia la soglia (IQR*1.5 → IQR*3) e guarda come cambiano gli outlier identificati.
+
+## Appendice R: funzioni usate qui (spiegate come in un libro)
+
+Questa sezione ti aiuta a ripassare rapidamente *cosa significa* ogni funzione che hai visto nel codice. Se la leggi tutta, spesso riesci a riscrivere l’analisi da zero senza copiare.
+
+### `lm()`
+
+Regressione lineare (modello `Y ~ X`).
+
+**Sintassi tipica:** `mod <- lm(Y ~ X, data = d)`
+
+**Consigli pratici / errori tipici:**
+
+- Guarda sempre `summary(mod)` e i residui (`plot(mod)`).
+
+- Se Y è molto asimmetrica, spesso conviene modellare `log10(Y)`.
+
+### `plot()`
+
+Grafico base (scatter, linee, ecc.). È estremamente versatile.
+
+**Sintassi tipica:** `plot(x, y, type = "p")` (punti) oppure `type="l"` (linea)
+
+**Consigli pratici / errori tipici:**
+
+- Etichetta sempre assi (`xlab`, `ylab`) e titolo (`main`).
+
+- In geologia spesso usi trasformazioni (log) o assi invertiti (profondità).
+
+### `read.csv()`
+
+Legge un file CSV e lo trasforma in un **data frame** (tabella).
+
+**Sintassi tipica:** `read.csv(file, header = TRUE, sep = ",", stringsAsFactors = FALSE)`
+
+**Consigli pratici / errori tipici:**
+
+- Controlla subito `str(d)` per vedere se i numeri sono stati letti come numeri.
+
+- Se hai virgole decimali, può servire `read.csv2()` oppure impostare `dec=","`.
+
+### `summary()`
+
+Riassume rapidamente una variabile (o tutte le colonne): min, quartili, mediana, media, max.
+
+**Sintassi tipica:** `summary(d)` oppure `summary(d$colonna)`
+
+**Consigli pratici / errori tipici:**
+
+- Usalo per scoprire range impossibili (porosità negative, ecc.).
+
+- Se compaiono `NA`s, valuta quante sono e come gestirle.
+
+## Come scriverlo nella relazione (testo‑modello)
+
+> Prima dell’analisi sono stati eseguiti controlli di qualità: verifica dei range,
+> conteggio dei valori mancanti (NA) e individuazione di possibili outlier con una regola
+> robusta (IQR/z‑score). Gli outlier sono stati discussi criticamente perché possono
+> rappresentare errori di misura oppure campioni con caratteristiche geologiche particolari.
+> Le statistiche principali sono state calcolate riportando chiaramente come sono stati
+> gestiti i valori mancanti.
+
+Aggiungi una tabella con: n totale, n NA, n outlier.
+
+## Checklist di consegna (modello per il tuo progetto)
+
+Quando userai questo notebook come “modello”, assicurati che il tuo elaborato abbia:
+
+- [ ] un titolo chiaro e un dataset salvato in `data/`;
+- [ ] **inquadramento geologico** (cosa stai studiando e perché);
+- [ ] controllo qualità (range, missing, unità);
+- [ ] almeno **2 grafici** leggibili (assi etichettati + legenda se serve);
+- [ ] 3–5 frasi di **interpretazione** (non solo numeri);
+- [ ] una breve sezione “limiti” (cosa non puoi concludere con questi dati).
+
+Suggerimento: pensa a questo notebook come a una “ricetta”. Nel tuo progetto puoi cambiare
+ingredienti (dataset) e spezie (grafici/modelli), ma la struttura resta.

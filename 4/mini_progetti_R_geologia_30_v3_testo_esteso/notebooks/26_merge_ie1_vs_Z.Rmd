@@ -1,0 +1,362 @@
+---
+title: "26 – Unire tabelle: energia di ionizzazione vs numero atomico (merge)"
+output: html_notebook
+---
+
+
+## Come usare questo mini‑progetto (leggimi prima)
+
+Questo notebook è pensato come un **mini‑capitolo autosufficiente**: se lo stampassi in PDF,
+dovrebbe “parlare da solo”. L’idea è che tu possa:
+
+- leggere l’inquadramento (il “perché” geologico);
+- eseguire i chunk **uno alla volta** (il “come” in R);
+- fermarti dopo ogni output e chiederti: *ha senso dal punto di vista geologico?*
+- alla fine, rifare il mini‑progetto con **un tuo dataset** simile.
+
+### Prerequisiti minimi
+Ti basta sapere: cosa sono **vettori**, **data frame**, e come eseguire un chunk in RStudio.
+Useremo **solo Base R** (niente `dplyr`) così capisci bene la logica “nuda e cruda”.
+
+### Regola d’oro (molto importante)
+In geoscienze i numeri non sono mai “solo numeri”: hanno **unità**, **range plausibili** e
+**vincoli fisici** (es. porosità tra 0 e 1 oppure tra 0 e 100%). Ogni volta che vedi un valore,
+chiediti se è plausibile.
+
+### Come lavoriamo con i dati
+Per sicurezza, ogni notebook:
+1) prova a **scaricare i dati** solo se non esistono già in `../data/`;
+2) poi legge il CSV da disco con `read.csv()`.
+
+Quindi puoi lavorare anche **offline**, ma hai comunque una “via di fuga” se un file manca.
+
+## Inquadramento del problema
+
+### Nota didattica
+Se ti sembra “tanto testo”, è voluto: l’obiettivo è che tu possa usare questo file come
+una mini‑dispensa. Il codice è importante, ma in geoscienze conta ancora di più la capacità di
+**raccontare cosa hai fatto** e **perché ha senso**.
+
+### Teoria essenziale: unire tabelle in geologia
+Spesso i dati sono separati:
+- file A: misure (porosità, densità…)
+- file B: coordinate, facies, metadata
+
+Saper fare join con `merge()` è fondamentale per costruire dataset “analizzabili”.
+
+### Errori comuni
+- chiavi non uniche (duplicate) che moltiplicano le righe;
+- chiavi scritte in modo diverso (spazi, maiuscole);
+- join sbagliato (inner vs left) che elimina dati senza accorgersene.
+
+
+Un esercizio utile (anche in geochimica) è **unire tabelle** con informazioni diverse:
+- proprietà fisiche degli elementi (Z, densità, abbondanza…)
+- energie di ionizzazione (reattività)
+
+Qui uniamo due dataset usando il simbolo dell'elemento.
+
+Obiettivi:
+- leggere due CSV;
+- armonizzare i nomi delle colonne;
+- usare `merge()` (Base R);
+- fare un grafico IE1 vs Z.
+
+
+### Prima di eseguire il chunk `setup`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `download.file()`, `file.exists() / dir.create()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Impostiamo l’ambiente di lavoro e definiamo piccole funzioni utili che useremo più avanti.
+- Scarichiamo un file da un URL e lo salviamo su disco. Usiamo `mode="wb"` per evitare problemi su Windows con file binari.
+- Controlliamo se un file esiste e creiamo la cartella se serve: è una buona pratica per rendere il progetto riproducibile.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r setup, message=FALSE}
+# Impostazioni di base ---------------------------------------------------------
+options(stringsAsFactors = FALSE)
+
+# Funzione: scarica un file solo se non esiste già in locale -------------------
+scarica_se_manca <- function(url, dest) {
+  if (!file.exists(dest)) {
+    dir.create(dirname(dest), showWarnings = FALSE, recursive = TRUE)
+    download.file(url, destfile = dest, mode = "wb", quiet = TRUE)
+  }
+}
+
+# Nota sui percorsi:
+# - Questi notebook sono dentro la cartella "notebooks/"
+# - I dati sono nella cartella "../data/"
+# Se hai problemi di percorso, controlla getwd() e, se serve, usa setwd().
+```
+
+## Dataset
+
+## Come leggere l'output di R (micro‑guida)
+
+Quando esegui un chunk, R può stampare:
+- **testo** (es. `str(d)`), utile per capire tipi e colonne;
+- **tabelle** (es. `summary(d)`), utili per range e statistiche;
+- **grafici** (plot, hist…), che non sono “decorazioni” ma strumenti di interpretazione.
+
+Se qualcosa non torna, fai sempre questi 3 controlli:
+1) `names(d)` → i nomi delle colonne sono quelli che ti aspetti?
+2) `str(d)` → le colonne numeriche sono davvero numeriche?
+3) `summary(d)` → i range sono plausibili geologicamente?
+
+
+
+- Element data: https://scipython.com/chem/documents/15/element-data.csv
+- Ionization energies: https://scipython.com/documents/44/ionization-energies.csv
+
+
+### Prima di eseguire il chunk `dati`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `read.csv()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Prepariamo il dataset: download (se serve) + lettura + primo controllo.
+- Leggiamo un CSV in un data frame. Dopo l’import è fondamentale controllare struttura e tipi di colonna.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r dati}
+# --- Element data ---
+url_e <- "https://scipython.com/chem/documents/15/element-data.csv"
+file_e <- file.path("..","data","element_data_scipython.csv")
+scarica_se_manca(url_e, file_e)
+e <- read.csv(file_e)
+
+# --- Ionization energies ---
+url_ie <- "https://scipython.com/documents/44/ionization-energies.csv"
+file_ie <- file.path("..","data","ionization_energies_scipython.csv")
+scarica_se_manca(url_ie, file_ie)
+ie <- read.csv(file_ie, skip=1, fill=TRUE)
+
+# Pulizia numerica colonne energia
+for (k in 2:ncol(ie)) {
+  ie[[k]] <- suppressWarnings(as.numeric(ie[[k]]))
+}
+
+# Rinominiamo la colonna simbolo per fare merge
+names(ie)[1] <- "Symbol"
+
+# La prima energia (IE1) è la seconda colonna
+names(ie)[2]  # nome colonna
+```
+
+
+
+## Se qualcosa non funziona (debug rapido)
+
+- **Errore “cannot open file”**: quasi sempre è un problema di percorso. Controlla `getwd()` e
+  verifica che `../data/` esista rispetto alla cartella `notebooks/`.
+- **Colonna numerica letta come testo**: controlla separatore decimale (punto/virgola) e usa `str(d)`.
+- **Grafico vuoto o strano**: verifica che i vettori non siano tutti `NA` e che non ci siano unità sbagliate.
+- **Download bloccato**: lavora offline (i CSV sono nello zip). Il download serve solo “di emergenza”.
+
+
+## 1) Merge (join) per Symbol
+
+
+### Prima di eseguire il chunk `merge`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `merge() / match()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Unione di tabelle: fondamentale quando hai dati in file diversi (es. logs e coordinate).
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r merge}
+m <- merge(e, ie, by="Symbol")
+nrow(m)
+head(m[, c("Element","Symbol","Z", names(ie)[2])])
+```
+
+
+## 2) Grafico IE1 vs Z
+
+
+### Prima di eseguire il chunk `plot`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `is.na() / colSums()`, `plot()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Costruiamo grafici per capire pattern e anomalie.
+- Contiamo i valori mancanti: prima di qualsiasi analisi devi sapere quante misure mancano.
+- Costruiamo un grafico in Base R. I grafici sono lo strumento numero uno per capire i dati.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r plot}
+ie1_name <- names(ie)[2]
+idx <- which(!is.na(m$Z) & !is.na(m[[ie1_name]]))
+
+plot(m$Z[idx], m[[ie1_name]][idx], pch=16,
+     xlab="Numero atomico Z",
+     ylab=ie1_name,
+     main="Prima energia di ionizzazione vs Z")
+grid()
+```
+
+
+## 3) Relazione semplice (correlazione)
+
+
+### Prima di eseguire il chunk `cor`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `cor() / cor.test()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Correlazione: misura relazione lineare (attenzione a non confondere con causalità).
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r cor}
+cor(m$Z[idx], m[[ie1_name]][idx])
+```
+
+
+## Come interpretare i risultati (non solo “far girare il codice”)
+
+Quando hai finito i grafici e i numeri, la parte geologica è rispondere a domande del tipo:
+
+- **Qual è il pattern principale?** (trend, cluster, differenze tra gruppi)
+- **È plausibile fisicamente/geologicamente?** (unità, range, vincoli)
+- **Ci sono alternative?** (un’altra variabile spiega meglio? un outlier è un errore o un caso interessante?)
+- **Cosa useresti per convincere un lettore?** (un grafico chiaro + 2–3 numeri chiave)
+
+Un buon mini‑progetto non è lungo: è chiaro e motivato.
+
+## Conclusione ed esercizi
+
+- Prova a etichettare alcuni punti (H, He, Na, K, ...): usa `text()`.
+- Filtra gli elementi con abbondanza crostale nota e confronta IE1 vs abbondanza.
+
+## Esercizi guidati
+
+1) Cambia un grafico (titolo, etichette, colori) per renderlo “da consegna”.
+2) Aggiungi una tabella riassuntiva con 3 numeri chiave.
+3) Scrivi 5 righe di interpretazione come se fossero la didascalia di una figura.
+
+## Appendice R: funzioni usate qui (spiegate come in un libro)
+
+Questa sezione ti aiuta a ripassare rapidamente *cosa significa* ogni funzione che hai visto nel codice. Se la leggi tutta, spesso riesci a riscrivere l’analisi da zero senza copiare.
+
+### `cor()`
+
+Calcola la correlazione (di default Pearson) tra variabili.
+
+**Sintassi tipica:** `cor(x, y, use = "complete.obs")`
+
+**Consigli pratici / errori tipici:**
+
+- Gestisci gli NA con `use="complete.obs"`.
+
+- Correlazione non implica causalità.
+
+### `is.na()`
+
+Controlla se un valore è mancante (NA). Restituisce TRUE/FALSE.
+
+**Sintassi tipica:** `is.na(x)`
+
+**Consigli pratici / errori tipici:**
+
+- Per contare NA: `sum(is.na(x))` oppure `colSums(is.na(d))`.
+
+- NA non è zero: è “mancante”.
+
+### `merge()`
+
+Unisce due data frame usando una chiave (join).
+
+**Sintassi tipica:** `merge(A, B, by = "id", all.x = TRUE)` (left join)
+
+**Consigli pratici / errori tipici:**
+
+- Controlla duplicati nella chiave: possono moltiplicare righe.
+
+- Verifica il numero di righe prima e dopo il merge.
+
+### `names()`
+
+Elenca i nomi delle colonne di un data frame.
+
+**Sintassi tipica:** `names(d)`
+
+**Consigli pratici / errori tipici:**
+
+- Serve per evitare errori di battitura quando chiami una colonna.
+
+- Puoi rinominare con `names(d)[i] <- "nuovo_nome"`.
+
+### `plot()`
+
+Grafico base (scatter, linee, ecc.). È estremamente versatile.
+
+**Sintassi tipica:** `plot(x, y, type = "p")` (punti) oppure `type="l"` (linea)
+
+**Consigli pratici / errori tipici:**
+
+- Etichetta sempre assi (`xlab`, `ylab`) e titolo (`main`).
+
+- In geologia spesso usi trasformazioni (log) o assi invertiti (profondità).
+
+### `read.csv()`
+
+Legge un file CSV e lo trasforma in un **data frame** (tabella).
+
+**Sintassi tipica:** `read.csv(file, header = TRUE, sep = ",", stringsAsFactors = FALSE)`
+
+**Consigli pratici / errori tipici:**
+
+- Controlla subito `str(d)` per vedere se i numeri sono stati letti come numeri.
+
+- Se hai virgole decimali, può servire `read.csv2()` oppure impostare `dec=","`.
+
+## Come scriverlo nella relazione (testo‑modello)
+
+> Il dataset è stato importato e sottoposto a controlli di qualità (struttura, NA, range).
+> Successivamente sono stati prodotti grafici esplorativi per identificare pattern e anomalie.
+> Le osservazioni principali sono state sintetizzate in poche frasi interpretative,
+> evidenziando limiti e possibili sviluppi dell’analisi.
+
+Personalizza con 2 numeri chiave e 1 figura.
+
+## Checklist di consegna (modello per il tuo progetto)
+
+Quando userai questo notebook come “modello”, assicurati che il tuo elaborato abbia:
+
+- [ ] un titolo chiaro e un dataset salvato in `data/`;
+- [ ] **inquadramento geologico** (cosa stai studiando e perché);
+- [ ] controllo qualità (range, missing, unità);
+- [ ] almeno **2 grafici** leggibili (assi etichettati + legenda se serve);
+- [ ] 3–5 frasi di **interpretazione** (non solo numeri);
+- [ ] una breve sezione “limiti” (cosa non puoi concludere con questi dati).
+
+Suggerimento: pensa a questo notebook come a una “ricetta”. Nel tuo progetto puoi cambiare
+ingredienti (dataset) e spezie (grafici/modelli), ma la struttura resta.

@@ -1,0 +1,177 @@
+---
+title: '07 – Avanzato (textbook): clustering con factoextra (fviz) e confronto con
+  classi'
+output:
+  html_document:
+    df_print: paged
+editor_options:
+  chunk_output_type: inline
+---
+
+
+## Presentazione del notebook
+Questo notebook introduce il clustering come strumento esplorativo per individuare gruppi naturali nei dati senza usare etichette a priori.
+Si applicano k-means e clustering gerarchico su variabili standardizzate, perché le distanze dipendono dalla scala.
+Per la visualizzazione si usa `factoextra`, che produce grafici ggplot2 per (1) scelta del numero di cluster; (2) rappresentazione dei cluster; (3) dendrogrammi.
+I grafici fviz sono mostrati separatamente e le etichette degli individui vengono disattivate per evitare sovrapposizioni.
+Al termine lo studente dovrebbe saper confrontare cluster ottenuti “da soli” con una classificazione nota (morfotipo o fase) e discutere coerenza e limiti.
+
+---
+
+```{r}
+# Pacchetti: factoextra + ggrepel migliorano la qualità grafica e l’etichettatura
+# install.packages(c("factoextra","ggrepel"))  # se necessario
+
+library(readxl)
+library(ggplot2)
+library(factoextra)
+library(ggrepel)
+
+# Installazione automatica (utile durante il knitting):
+if (!requireNamespace("factoextra", quietly = TRUE)) {
+  install.packages("factoextra")
+}
+if (!requireNamespace("ggrepel", quietly = TRUE)) {
+  install.packages("ggrepel")
+}
+
+clean_colnames <- function(nms) {
+  nms <- trimws(nms)
+  nms <- gsub("[^A-Za-z0-9]+", "_", nms)
+  nms <- gsub("^_|_$", "", nms)
+  nms <- make.names(nms, unique = TRUE)
+  nms <- tolower(nms)
+  return(nms)
+}
+to_numeric_safe <- function(x) {
+  x <- as.character(x)
+  x <- gsub(",", ".", x)
+  x <- gsub("<|>|[[:space:]]", "", x)
+  suppressWarnings(as.numeric(x))
+}
+```
+
+### Introduzione al chunk 1
+Qui si prepara il dataset morfometrico e si standardizzano le variabili numeriche. L’output atteso è una matrice X_scaled adatta a metodi basati su distanze (k-means, hclust).
+
+
+```{r}
+morf <- read_excel("dati morfometrici fossili.xlsx", sheet = 1)
+morf <- as.data.frame(morf)
+names(morf) <- clean_colnames(names(morf))
+
+col_total  <- grep("total",  names(morf), value = TRUE)
+col_inner  <- grep("inner",  names(morf), value = TRUE)
+col_diap   <- grep("diaphragm", names(morf), value = TRUE)
+col_spiky  <- grep("spiky",  names(morf), value = TRUE)
+col_round  <- grep("rounded",names(morf), value = TRUE)
+
+morf2 <- morf[, c(col_total, col_inner, col_diap, col_spiky, col_round)]
+names(morf2) <- c("total_diam_um","inner_diam_um","diaphragm_um","spiky_mark","rounded_mark")
+
+# Conversione sicura a numerico: se le colonne sono state lette come testo (es. virgole decimali),
+# le trasformiamo in numeri prima di fare calcoli e clustering.
+for (cn in c("total_diam_um","inner_diam_um","diaphragm_um")) {
+  morf2[[cn]] <- to_numeric_safe(morf2[[cn]])
+}
+morf2$morphotype <- ifelse(!is.na(morf2$spiky_mark), "Spiky",
+                           ifelse(!is.na(morf2$rounded_mark), "Rounded", NA))
+morf2$spiky_mark <- NULL; morf2$rounded_mark <- NULL
+morf2$morphotype <- factor(morf2$morphotype, levels = c("Spiky","Rounded"))
+
+morf2$wall_thickness_um <- (morf2$total_diam_um - morf2$inner_diam_um)/2
+morf2$inner_total <- morf2$inner_diam_um / morf2$total_diam_um
+
+X <- morf2[, c("total_diam_um","inner_diam_um","diaphragm_um","wall_thickness_um","inner_total")]
+
+# Il clustering (k-means, distanze, ecc.) NON gestisce valori mancanti: li rimuoviamo in modo esplicito.
+keep <- complete.cases(X)
+X_cc <- X[keep, ]
+morf2_cc <- morf2[keep, ]
+
+# Standardizzazione: porta tutte le variabili su scala comparabile (media 0, deviazione standard 1)
+X_scaled <- scale(X_cc)
+```
+
+### Introduzione al chunk 2
+Scelta del numero di cluster con `fviz_nbclust` (metodo WSS). Il grafico ‘a gomito’ suggerisce un k ragionevole. Si evita di sovrapporre etichette perché si lavora su molte osservazioni.
+
+
+```{r}
+set.seed(1)
+fviz_nbclust(X_scaled, kmeans, method = "wss") +
+  labs(title = "Scelta di k (WSS – elbow method)")
+```
+
+### Introduzione al chunk 3
+K-means con k=2 e visualizzazione con `fviz_cluster`. Le etichette degli individui sono disattivate per evitare sovrapposizioni; si usa invece la geometria dei punti e (opzionale) ellissi.
+
+
+```{r}
+set.seed(1)
+km2 <- kmeans(X_scaled, centers = 2, nstart = 25)
+
+fviz_cluster(km2, data = X_scaled, geom = "point", ellipse.type = "norm", show.clust.cent = TRUE) +
+  labs(title = "K-means (k=2) – visualizzazione dei cluster")
+```
+
+### Introduzione al chunk 4
+Confronto cluster vs morfotipo con tabella di contingenza. L’interpretazione consiste nel vedere se un cluster corrisponde in modo predominante a un morfotipo oppure se i gruppi risultano mescolati.
+
+
+```{r}
+table(cluster = km2$cluster, morphotype = morf2_cc$morphotype, useNA = "ifany")
+```
+
+### Introduzione al chunk 5
+Clustering gerarchico (Ward) e dendrogramma con `fviz_dend`. Le etichette sono disattivate (show_labels=FALSE) per evitare sovrapposizioni. L’interpretazione riguarda la presenza di separazioni nette nell’albero.
+
+
+```{r}
+d <- dist(X_scaled)
+hc <- hclust(d, method = "ward.D2")
+
+fviz_dend(hc, k = 2, rect = TRUE, show_labels = FALSE) +
+  labs(title = "Dendrogramma (Ward) con k=2")
+```
+
+### Introduzione al chunk 6
+Esempio microsonda: clustering chimico (solo Total OK) e confronto con fase didattica. Si ottiene un clustering sui principali ossidi e si verifica quanto coincide con una classificazione a soglia.
+
+
+```{r}
+micro <- read_excel("traverse_microsonda.xlsx", sheet = 1)
+micro <- as.data.frame(micro)
+names(micro) <- clean_colnames(names(micro))
+
+for (cn in intersect(c("sio2","mgo","feo","cao","cr2o3","al2o3","total"), names(micro))) {
+  micro[[cn]] <- to_numeric_safe(micro[[cn]])
+}
+
+micro$total_flag <- ifelse(micro$total < 97, "LOW", ifelse(micro$total > 101, "HIGH", "OK"))
+
+phase <- rep("other", nrow(micro))
+phase[micro$sio2 < 10 & micro$cr2o3 > 5] <- "spl"
+phase[micro$mgo > 40 & micro$sio2 < 47] <- "ol"
+phase[micro$cao > 15]                  <- "cpx"
+phase[micro$cao < 5 & micro$sio2 > 50] <- "opx"
+micro$phase <- factor(phase)
+
+micro_ok <- subset(micro, total_flag == "OK")
+Xc <- micro_ok[, c("sio2","mgo","feo","cao","cr2o3","al2o3")]
+
+# Anche qui eliminiamo righe incomplete prima di standardizzare e clusterizzare.
+keepc <- complete.cases(Xc)
+Xc_cc <- Xc[keepc, ]
+micro_ok_cc <- micro_ok[keepc, ]
+
+Xc_scaled <- scale(Xc_cc)
+
+set.seed(1)
+km4 <- kmeans(Xc_scaled, centers = 4, nstart = 30)
+
+fviz_cluster(km4, data = Xc_scaled, geom = "point", show.clust.cent = TRUE) +
+  labs(title = "Microsonda (OK): k-means (k=4)")
+
+table(cluster = km4$cluster, phase = micro_ok_cc$phase)
+```

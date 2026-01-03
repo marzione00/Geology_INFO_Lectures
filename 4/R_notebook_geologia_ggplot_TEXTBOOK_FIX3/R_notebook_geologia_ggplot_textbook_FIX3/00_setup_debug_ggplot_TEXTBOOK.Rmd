@@ -1,0 +1,109 @@
+---
+title: '00 – Setup e debug (testbook): import Excel, tipi, e primi grafici con ggplot2'
+output:
+  html_document:
+    df_print: paged
+editor_options:
+  chunk_output_type: inline
+---
+
+
+## Presentazione del notebook
+Questo notebook introduce la fase più importante quando si lavora con dati reali: la preparazione dell’ambiente e la verifica dei dati importati.
+Si impara a controllare la cartella di lavoro, a leggere file Excel e a riconoscere problemi tipici (nomi di colonna, tipi non numerici).
+Viene mostrato come rendere robusto il codice attraverso funzioni di pulizia dei nomi e conversione numerica.
+Infine, si produce un primo grafico con ggplot2 per verificare che le variabili quantitative siano effettivamente utilizzabili.
+Al termine lo studente dovrebbe saper diagnosticare e correggere gli errori più frequenti prima dell’analisi.
+
+---
+
+
+```{r}
+# Pacchetti usati:
+# - readxl: lettura di file Excel
+# - ggplot2: grafici di qualità editoriale
+#
+# Se non li hai installati, esegui UNA SOLA VOLTA:
+# install.packages(c("readxl","ggplot2"))
+
+library(readxl)
+library(ggplot2)
+
+clean_colnames <- function(nms) {
+  nms <- trimws(nms)
+  nms <- gsub("[^A-Za-z0-9]+", "_", nms)
+  nms <- gsub("^_|_$", "", nms)
+  nms <- make.names(nms, unique = TRUE)
+  nms <- tolower(nms)
+  return(nms)
+}
+
+to_numeric_safe <- function(x) {
+  x <- as.character(x)
+  x <- gsub(",", ".", x)
+  x <- gsub("<|>|\\s", "", x)
+  suppressWarnings(as.numeric(x))
+}
+```
+
+
+### Introduzione al chunk 1
+In questo chunk si verifica la cartella di lavoro e la presenza dei file. L’output atteso è l’elenco dei file: se i dataset non compaiono, l’importazione fallirà.
+
+
+```{r}
+getwd()
+list.files()
+```
+
+### Introduzione al chunk 2
+Qui si importano i due fogli Excel e si ispezionano dimensioni, nomi e prime righe. L’interpretazione consiste nel verificare che le colonne attese siano presenti e che i valori appaiano plausibili.
+
+
+```{r}
+morf_raw <- read_excel("dati morfometrici fossili.xlsx", sheet = 1)
+micro_raw <- read_excel("traverse_microsonda.xlsx", sheet = 1)
+
+morf_raw <- as.data.frame(morf_raw)
+micro_raw <- as.data.frame(micro_raw)
+
+dim(morf_raw); head(morf_raw)
+dim(micro_raw); head(micro_raw)
+```
+
+### Introduzione al chunk 3
+In questo chunk si standardizzano i nomi delle colonne. Il risultato atteso è una lista di nomi in minuscolo e senza spazi/simboli, utile per evitare errori quando si richiamano le variabili.
+
+
+```{r}
+names(morf_raw) <- clean_colnames(names(morf_raw))
+names(micro_raw) <- clean_colnames(names(micro_raw))
+
+names(morf_raw)
+names(micro_raw)
+```
+
+### Introduzione al chunk 4
+Qui si controllano i tipi delle variabili (numeric vs character). Se una colonna chimica è character, i calcoli (ad es. divisioni) possono fallire. L’output di `str()` è la base della diagnostica.
+
+
+```{r}
+str(morf_raw)
+str(micro_raw)
+```
+
+### Introduzione al chunk 5
+In questo chunk si convertono alcune colonne chiave della microsonda in numerico e si crea un grafico di controllo. L’obiettivo è verificare che ggplot2 possa ‘leggere’ i dati e che la distribuzione del Totale sia ragionevole.
+
+
+```{r}
+for (cn in intersect(c("total","mgo","feo","sio2"), names(micro_raw))) {
+  micro_raw[[cn]] <- to_numeric_safe(micro_raw[[cn]])
+}
+
+# Grafico di controllo: distribuzione del totale
+ggplot(micro_raw, aes(x = total)) +
+  geom_histogram(bins = 30) +
+  labs(title = "Controllo: distribuzione del Totale (wt%)",
+       x = "Totale (wt%)", y = "Conteggi")
+```

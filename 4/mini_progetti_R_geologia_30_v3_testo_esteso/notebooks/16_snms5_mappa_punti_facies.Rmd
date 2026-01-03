@@ -1,0 +1,336 @@
+---
+title: "16 – Dati spaziali a punti: mappa campioni e facies (SNMS5)"
+output: html_notebook
+---
+
+
+## Come usare questo mini‑progetto (leggimi prima)
+
+Questo notebook è pensato come un **mini‑capitolo autosufficiente**: se lo stampassi in PDF,
+dovrebbe “parlare da solo”. L’idea è che tu possa:
+
+- leggere l’inquadramento (il “perché” geologico);
+- eseguire i chunk **uno alla volta** (il “come” in R);
+- fermarti dopo ogni output e chiederti: *ha senso dal punto di vista geologico?*
+- alla fine, rifare il mini‑progetto con **un tuo dataset** simile.
+
+### Prerequisiti minimi
+Ti basta sapere: cosa sono **vettori**, **data frame**, e come eseguire un chunk in RStudio.
+Useremo **solo Base R** (niente `dplyr`) così capisci bene la logica “nuda e cruda”.
+
+### Regola d’oro (molto importante)
+In geoscienze i numeri non sono mai “solo numeri”: hanno **unità**, **range plausibili** e
+**vincoli fisici** (es. porosità tra 0 e 1 oppure tra 0 e 100%). Ogni volta che vedi un valore,
+chiediti se è plausibile.
+
+### Come lavoriamo con i dati
+Per sicurezza, ogni notebook:
+1) prova a **scaricare i dati** solo se non esistono già in `../data/`;
+2) poi legge il CSV da disco con `read.csv()`.
+
+Quindi puoi lavorare anche **offline**, ma hai comunque una “via di fuga” se un file manca.
+
+## Inquadramento del problema
+
+### Teoria essenziale: facies e categorie
+Le **facies** sono categorie geologiche (es. sabbia canalizzata vs argilla di piena).
+In R queste informazioni sono spesso gestite come:
+- stringhe (character) oppure
+- **factor** (categorie con livelli).
+
+Qui impari a fare:
+- conteggi (`table()`),
+- proporzioni,
+- confronti tra gruppi senza `dplyr` (con `tapply()`, `aggregate()`).
+
+### Glossario minimo
+- **Categoria (factor)**: variabile con livelli (facies/litologia).
+- **Proporzione**: conteggio / totale (utile per confronti).
+- **Aggregazione**: riassumere per gruppo (media, sd, ecc.).
+
+### Errori comuni
+- livelli scritti in modo diverso (“Sand”, “sand”, “SAND”) che diventano categorie diverse;
+- confronti tra gruppi con numerosità molto diversa senza segnalarlo;
+- fare medie su variabili che non hanno senso fisico (es. media di una classe).
+
+
+Abbiamo un set di **campioni puntuali** (X,Y) con proprietà (Por, Perm, AI) e una facies.
+Questo è simile a:
+- campionamenti geochimici su una griglia
+- misure su affioramento
+- dati da pozzi/sondaggi campionati in una griglia
+
+Obiettivi:
+- visualizzare la posizione dei punti;
+- colorare per facies;
+- esplorare la relazione tra AI e porosità.
+
+
+### Prima di eseguire il chunk `setup`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `download.file()`, `file.exists() / dir.create()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Impostiamo l’ambiente di lavoro e definiamo piccole funzioni utili che useremo più avanti.
+- Scarichiamo un file da un URL e lo salviamo su disco. Usiamo `mode="wb"` per evitare problemi su Windows con file binari.
+- Controlliamo se un file esiste e creiamo la cartella se serve: è una buona pratica per rendere il progetto riproducibile.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r setup, message=FALSE}
+# Impostazioni di base ---------------------------------------------------------
+options(stringsAsFactors = FALSE)
+
+# Funzione: scarica un file solo se non esiste già in locale -------------------
+scarica_se_manca <- function(url, dest) {
+  if (!file.exists(dest)) {
+    dir.create(dirname(dest), showWarnings = FALSE, recursive = TRUE)
+    download.file(url, destfile = dest, mode = "wb", quiet = TRUE)
+  }
+}
+
+# Nota sui percorsi:
+# - Questi notebook sono dentro la cartella "notebooks/"
+# - I dati sono nella cartella "../data/"
+# Se hai problemi di percorso, controlla getwd() e, se serve, usa setwd().
+```
+
+## Dataset
+
+## Come leggere l'output di R (micro‑guida)
+
+Quando esegui un chunk, R può stampare:
+- **testo** (es. `str(d)`), utile per capire tipi e colonne;
+- **tabelle** (es. `summary(d)`), utili per range e statistiche;
+- **grafici** (plot, hist…), che non sono “decorazioni” ma strumenti di interpretazione.
+
+Se qualcosa non torna, fai sempre questi 3 controlli:
+1) `names(d)` → i nomi delle colonne sono quelli che ti aspetti?
+2) `str(d)` → le colonne numeriche sono davvero numeriche?
+3) `summary(d)` → i range sono plausibili geologicamente?
+
+
+
+**Nome file locale:** `geostats_snms5_samples.csv`  
+**URL pubblico (solo se serve riscaricare):** https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/spatial_nonlinear_MV_facies_v5_sand_only.csv
+
+
+
+
+### Prima di eseguire il chunk `dati`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `read.csv()`, `str()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Prepariamo il dataset: download (se serve) + lettura + primo controllo.
+- Leggiamo un CSV in un data frame. Dopo l’import è fondamentale controllare struttura e tipi di colonna.
+- `str()` mostra tipi delle colonne e un’anteprima: è il controllo più rapido per capire se qualcosa è stata letta come testo invece che numerico.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r dati}
+url <- "https://raw.githubusercontent.com/GeostatsGuy/GeoDataSets/master/spatial_nonlinear_MV_facies_v5_sand_only.csv"
+file_locale <- file.path("..","data","geostats_snms5_samples.csv")
+
+# 1) garantiamo che il file ci sia (offline: c'è già; online: lo riscarico se manca)
+scarica_se_manca(url, file_locale)
+
+# 2) leggiamo i dati
+d <- read.csv(file_locale)
+d <- d[ , -1]
+str(d)
+```
+
+
+
+## Se qualcosa non funziona (debug rapido)
+
+- **Errore “cannot open file”**: quasi sempre è un problema di percorso. Controlla `getwd()` e
+  verifica che `../data/` esista rispetto alla cartella `notebooks/`.
+- **Colonna numerica letta come testo**: controlla separatore decimale (punto/virgola) e usa `str(d)`.
+- **Grafico vuoto o strano**: verifica che i vettori non siano tutti `NA` e che non ci siano unità sbagliate.
+- **Download bloccato**: lavora offline (i CSV sono nello zip). Il download serve solo “di emergenza”.
+
+
+## 1) Mappa X-Y con colore per facies
+
+
+### Prima di eseguire il chunk `map`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `plot()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Costruiamo un grafico in Base R. I grafici sono lo strumento numero uno per capire i dati.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r map}
+fac <- as.factor(d$Facies)
+col_f <- as.numeric(fac)
+
+plot(d$X, d$Y, pch=16, col=col_f,
+     xlab="X", ylab="Y",
+     main="Campioni SNMS5 colorati per facies")
+grid()
+
+legend("topright",
+       legend = levels(fac),
+       col = seq_along(levels(fac)),
+       pch = 16, cex = 0.9)
+```
+
+
+## 2) Crossplot AI vs Por
+
+
+### Prima di eseguire il chunk `cross`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `plot()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Costruiamo un grafico in Base R. I grafici sono lo strumento numero uno per capire i dati.
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r cross}
+plot(d$AI, d$Por, pch=16, col=col_f,
+     xlab="AI", ylab="Porosità",
+     main="AI vs Porosità (colorato per facies)")
+grid()
+```
+
+
+## 3) Correlazione (semplice) tra AI e Por
+
+
+### Prima di eseguire il chunk `cor`
+
+Qui sotto c’è un blocco di codice R. Prima di correre, leggi cosa fa: ti evita il 90% degli errori.
+
+**Funzioni/idee chiave che incontrerai:** `cor() / cor.test()`.
+
+**Cosa stiamo facendo, passo per passo (in parole semplici):**
+- Correlazione: misura relazione lineare (attenzione a non confondere con causalità).
+
+**Cosa dovresti osservare nell’output:**
+- se vedi errori di percorso o “file not found”, controlla dove ti trovi con `getwd()`.
+- se una colonna numerica è letta come testo, ricontrolla separatori decimali e tipi con `str()`.
+
+```{r cor}
+cor(d$AI, d$Por)
+```
+
+
+## Come interpretare i risultati (non solo “far girare il codice”)
+
+Quando hai finito i grafici e i numeri, la parte geologica è rispondere a domande del tipo:
+
+- **Qual è il pattern principale?** (trend, cluster, differenze tra gruppi)
+- **È plausibile fisicamente/geologicamente?** (unità, range, vincoli)
+- **Ci sono alternative?** (un’altra variabile spiega meglio? un outlier è un errore o un caso interessante?)
+- **Cosa useresti per convincere un lettore?** (un grafico chiaro + 2–3 numeri chiave)
+
+Un buon mini‑progetto non è lungo: è chiaro e motivato.
+
+## Conclusione ed esercizi
+
+- Prova a fare il crossplot AI vs log10(Perm).
+- Le facies sono separate bene nello spazio delle variabili?
+
+## Esercizi guidati
+
+1) **Pulizia categorie**: uniforma maiuscole/minuscole e rifai conteggi e proporzioni.
+2) **Confronto**: calcola una statistica (media porosità o simile) per facies e commenta differenze.
+3) **Visualizzazione**: fai un barplot delle proporzioni con etichette leggibili.
+4) **Interpretazione**: quali facies “spiegano” i valori estremi?
+
+## Appendice R: funzioni usate qui (spiegate come in un libro)
+
+Questa sezione ti aiuta a ripassare rapidamente *cosa significa* ogni funzione che hai visto nel codice. Se la leggi tutta, spesso riesci a riscrivere l’analisi da zero senza copiare.
+
+### `cor()`
+
+Calcola la correlazione (di default Pearson) tra variabili.
+
+**Sintassi tipica:** `cor(x, y, use = "complete.obs")`
+
+**Consigli pratici / errori tipici:**
+
+- Gestisci gli NA con `use="complete.obs"`.
+
+- Correlazione non implica causalità.
+
+### `plot()`
+
+Grafico base (scatter, linee, ecc.). È estremamente versatile.
+
+**Sintassi tipica:** `plot(x, y, type = "p")` (punti) oppure `type="l"` (linea)
+
+**Consigli pratici / errori tipici:**
+
+- Etichetta sempre assi (`xlab`, `ylab`) e titolo (`main`).
+
+- In geologia spesso usi trasformazioni (log) o assi invertiti (profondità).
+
+### `read.csv()`
+
+Legge un file CSV e lo trasforma in un **data frame** (tabella).
+
+**Sintassi tipica:** `read.csv(file, header = TRUE, sep = ",", stringsAsFactors = FALSE)`
+
+**Consigli pratici / errori tipici:**
+
+- Controlla subito `str(d)` per vedere se i numeri sono stati letti come numeri.
+
+- Se hai virgole decimali, può servire `read.csv2()` oppure impostare `dec=","`.
+
+### `str()`
+
+Mostra la **struttura** di un oggetto: tipi di colonne, prime righe, dimensioni.
+
+**Sintassi tipica:** `str(d)`
+
+**Consigli pratici / errori tipici:**
+
+- È il controllo più rapido quando qualcosa “non torna” dopo l’import.
+
+- Se una colonna è `character` ma dovrebbe essere numerica, devi convertirla.
+
+## Come scriverlo nella relazione (testo‑modello)
+
+> Le facies sono state trattate come variabile categoriale e descritte con conteggi e proporzioni.
+> Le differenze tra facies sono state esplorate tramite statistiche per gruppo e grafici comparativi.
+> Il confronto suggerisce che alcune facies sono associate a valori più alti/bassi della proprietà
+> analizzata, coerentemente con differenze deposizionali e/o diagenetiche.
+
+Aggiungi un barplot delle proporzioni e un boxplot per confronto.
+
+## Checklist di consegna (modello per il tuo progetto)
+
+Quando userai questo notebook come “modello”, assicurati che il tuo elaborato abbia:
+
+- [ ] un titolo chiaro e un dataset salvato in `data/`;
+- [ ] **inquadramento geologico** (cosa stai studiando e perché);
+- [ ] controllo qualità (range, missing, unità);
+- [ ] almeno **2 grafici** leggibili (assi etichettati + legenda se serve);
+- [ ] 3–5 frasi di **interpretazione** (non solo numeri);
+- [ ] una breve sezione “limiti” (cosa non puoi concludere con questi dati).
+
+Suggerimento: pensa a questo notebook come a una “ricetta”. Nel tuo progetto puoi cambiare
+ingredienti (dataset) e spezie (grafici/modelli), ma la struttura resta.

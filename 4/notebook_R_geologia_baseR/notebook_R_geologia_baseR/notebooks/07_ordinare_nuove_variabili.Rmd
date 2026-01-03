@@ -1,0 +1,43 @@
+---
+title: "07. Ordinare e creare nuove variabili (trasformazioni utili)"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Impostazioni generali del notebook
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Obiettivi
+- Ordinare righe con `order()`
+- Creare nuove colonne (es. log10 della permeabilità)
+- Capire perché le trasformazioni sono utili (es. valori molto “spalmati”)
+
+```{r 07_sort_transform}
+campioni <- read.csv("../data/campioni_roccia.csv", stringsAsFactors = FALSE)
+
+# Creiamo una nuova variabile: log10(permeabilità)
+# ATTENZIONE: log10 non funziona su NA, quindi gestiamo NA
+campioni$log10_perm <- log10(campioni$permeabilita_mD)
+
+# Controlliamo
+head(campioni[, c("permeabilita_mD", "log10_perm")])
+
+# Ordiniamo dal valore più alto di porosità al più basso
+idx <- order(campioni$porosita_perc, decreasing = TRUE, na.last = TRUE)
+campioni_ordinati <- campioni[idx, ]
+
+head(campioni_ordinati[, c("sample_id","litologia","porosita_perc")], 10)
+
+# Ordine multiplo: prima litologia, poi porosità decrescente
+idx2 <- order(campioni$litologia, -campioni$porosita_perc, na.last = TRUE)
+campioni2 <- campioni[idx2, ]
+head(campioni2[, c("sample_id","litologia","porosita_perc")], 12)
+
+```
+
+## Esercizi
+1. Crea una colonna `densita_kg_m3` (1 g/cm3 = 1000 kg/m3).
+2. Ordina i campioni per densità crescente e mostra i primi 8.

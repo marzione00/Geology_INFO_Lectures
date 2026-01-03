@@ -1,0 +1,52 @@
+---
+title: '18. Pulizia dati: stringhe e factor (nomi formazioni e litologie)'
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Impostazioni generali del notebook
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Obiettivi
+- Capire problemi tipici: spazi, maiuscole/minuscole, typo
+- Usare funzioni base: `tolower()`, `toupper()`, `trimws()`, `gsub()`
+- Ripulire una variabile categoriale e trasformarla in factor ordinato
+
+```{r 18_pulizia}
+campioni <- read.csv("../data/campioni_roccia.csv", stringsAsFactors = FALSE)
+
+# Simuliamo un problema tipico: formazioni con spazi e maiuscole incoerenti
+set.seed(1)
+campioni$formazione_sporca <- campioni$formazione
+
+# Aggiungiamo spazi e variazioni di maiuscole in modo casuale
+ix <- sample(1:nrow(campioni), 12)
+campioni$formazione_sporca[ix] <- paste0(" ", tolower(campioni$formazione_sporca[ix]), "  ")
+
+head(campioni[, c("formazione","formazione_sporca")], 15)
+
+# Pulizia: togli spazi, uniforma in maiuscolo
+pulita <- trimws(campioni$formazione_sporca)  # toglie spazi a inizio/fine
+pulita <- toupper(pulita)                     # tutto maiuscolo
+
+# Se vogliamo ripristinare il formato "Fm_A" possiamo anche fare una sostituzione
+pulita <- gsub("^FM_", "Fm_", pulita)         # esempio: FM_A -> Fm_A (se capita)
+
+campioni$formazione_pulita <- pulita
+
+# Confronto
+table(campioni$formazione_sporca)
+table(campioni$formazione_pulita)
+
+# Trasformiamo in factor (utile per ordinare e fare grafici)
+campioni$formazione_pulita <- factor(campioni$formazione_pulita, levels = sort(unique(campioni$formazione_pulita)))
+levels(campioni$formazione_pulita)
+
+```
+
+## Esercizi
+1. Crea una colonna `litologia_pulita` con `tolower()` e poi rimetti la prima lettera maiuscola (puoi usare `paste0()` + `substr()`).
+2. Conta quante formazioni diverse ci sono prima e dopo la pulizia.
