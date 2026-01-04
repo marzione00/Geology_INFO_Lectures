@@ -1,12 +1,12 @@
 {
-    "id": "CE9544DD",
-    "path": "~/GitHub/Geology_INFO_Lectures/4/notebook_R_geologia_baseR/notebook_R_geologia_baseR/notebooks/01_introduzione_R.Rmd",
-    "project_path": "notebooks/01_introduzione_R.Rmd",
+    "id": "C4406384",
+    "path": "C:/Users/Drako/Downloads/Notebook_PCA_Clustering_15-18/15_PCA_prcomp.Rmd",
+    "project_path": null,
     "type": "r_markdown",
-    "hash": "3399942956",
+    "hash": "351169446",
     "contents": "",
     "dirty": false,
-    "created": 1767468664910.0,
+    "created": 1767541863291.0,
     "source_on_save": false,
     "relative_order": 1,
     "properties": {
@@ -14,11 +14,11 @@
         "Source": "Source"
     },
     "folds": "",
-    "lastKnownWriteTime": 1767468031,
+    "lastKnownWriteTime": 1767541845,
     "encoding": "UTF-8",
     "collab_server": "",
     "source_window": "",
-    "last_content_update": 1767468031,
+    "last_content_update": 1767541845,
     "read_only": false,
     "read_only_alternatives": []
 }

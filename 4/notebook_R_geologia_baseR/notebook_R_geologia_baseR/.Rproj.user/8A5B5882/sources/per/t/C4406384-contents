@@ -1,0 +1,257 @@
+---
+title: "15. PCA (Analisi delle Componenti Principali) con prcomp() + factoextra"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Impostazioni generali del notebook
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Scopo del notebook
+In questo notebook impari a fare una **PCA** su un dataset (ad es. misure/morfometria o geochimica):
+- **Scores** = dove finiscono i campioni nello spazio delle componenti (PC1, PC2, ...)
+- **Loadings** = quanto ogni variabile “spinge” lungo ogni componente (PC1, PC2, ...)
+
+Alla fine saprai:
+1) preparare i dati (solo numerici, NA gestiti, standardizzazione)  
+2) leggere la **varianza spiegata** (scree plot)  
+3) fare grafici PCA con **factoextra**  
+4) fare grafici **solo dei loadings** (variabili), utilissimi per interpretare PC1/PC2  
+
+---
+
+## 1) Pacchetti: useremo *factoextra*
+**Cosa faccio:** carico *factoextra* (se manca lo installo).  
+**Risultato atteso:** nessun errore e il pacchetto è disponibile.
+
+```{r pacchetti}
+if (!requireNamespace("factoextra", quietly = TRUE)) {
+  install.packages("factoextra")
+}
+library(factoextra)
+```
+
+---
+
+## 2) Carico i dati
+**Cosa faccio:** provo a leggere un CSV nella *stessa cartella del notebook*.  
+- Consigliato: un file tipo `morfometria_generica.csv` con alcune colonne numeriche e (opzionale) una colonna di gruppo (specie, facies, litologia...).  
+**Risultato atteso:** vedo le prime righe del dataset.
+
+```{r carica_dati}
+# Cambia qui se il tuo file ha un nome diverso
+file_csv <- "morfometria_generica.csv"
+
+if (file.exists(file_csv)) {
+  dati <- read.csv(file_csv, stringsAsFactors = FALSE)
+} else {
+  # Fallback didattico: dataset semplice generato al volo (così il notebook gira comunque)
+  set.seed(1)
+  dati <- data.frame(
+    gruppo = rep(c("A", "B", "C"), each = 20),
+    lunghezza = c(rnorm(20, 10, 1), rnorm(20, 12, 1), rnorm(20, 14, 1)),
+    larghezza  = c(rnorm(20,  5, 0.6), rnorm(20,  6, 0.6), rnorm(20,  7, 0.6)),
+    altezza    = c(rnorm(20,  3, 0.4), rnorm(20,  4, 0.4), rnorm(20,  5, 0.4))
+  )
+}
+
+head(dati)
+str(dati)
+```
+
+---
+
+## 3) Seleziono solo le colonne numeriche (PCA = numeri)
+**Cosa faccio:** prendo **solo** le colonne numeriche e gestisco eventuali NA.  
+**Risultato atteso:** `X` contiene solo numeri (nessun carattere/fattore).
+
+```{r prepara_numerici}
+is_num <- sapply(dati, is.numeric)
+X <- dati[, is_num, drop = FALSE]
+
+# Se ci sono NA: approccio didattico semplice -> tolgo righe incomplete
+# (in alternativa: imputazione, ma per 1° anno meglio così)
+X <- X[complete.cases(X), , drop = FALSE]
+
+dim(X)
+head(X)
+```
+
+---
+
+## 4) (Opzionale) Identifico una variabile di gruppo per colorare i punti
+**Cosa faccio:** cerco la prima colonna NON numerica come gruppo (se esiste).  
+**Risultato atteso:** `gruppo` è un factor (oppure è NULL se non ci sono colonne di gruppo).
+
+```{r gruppo}
+non_num_names <- names(dati)[!is_num]
+gruppo <- NULL
+if (length(non_num_names) > 0) {
+  gruppo <- as.factor(dati[complete.cases(dati[, is_num, drop = FALSE]), non_num_names[1]])
+  levels(gruppo)
+} else {
+  gruppo
+}
+```
+
+---
+
+## 5) Eseguo la PCA con `prcomp()`
+**Cosa faccio:** PCA con **standardizzazione** (`scale.=TRUE`) perché spesso le variabili hanno unità diverse.  
+**Risultato atteso:** oggetto `pca` con `pca$x` (scores) e `pca$rotation` (loadings).
+
+```{r pca_prcomp}
+pca <- prcomp(X, center = TRUE, scale. = TRUE)
+summary(pca)
+```
+
+---
+
+## 6) Quanta varianza spiegano le componenti? (scree plot)
+**Cosa faccio:** guardo la percentuale di varianza spiegata da PC1, PC2, ...  
+**Risultato atteso:** un grafico “a ginocchio” e una tabella di percentuali.
+
+```{r varianza_spiegata}
+var_exp <- (pca$sdev^2) / sum(pca$sdev^2)
+perc <- round(100 * var_exp, 1)
+tab_var <- data.frame(PC = paste0("PC", seq_along(perc)), Varianza_perc = perc)
+tab_var
+
+# Scree plot in base R
+plot(perc, type = "b", pch = 16,
+     xlab = "Componente", ylab = "Varianza spiegata (%)",
+     main = "Scree plot (base R)")
+abline(h = 0)
+
+# Scree plot con factoextra (più comodo)
+factoextra::fviz_eig(pca, addlabels = TRUE)
+```
+
+---
+
+## 7) Plot dei campioni (scores) con factoextra
+**Cosa faccio:** disegno i campioni su PC1–PC2.  
+**Risultato atteso:** punti (campioni). Se `gruppo` esiste, li colora per gruppo.
+
+```{r plot_scores}
+if (!is.null(gruppo)) {
+  factoextra::fviz_pca_ind(
+    pca,
+    geom = "point",
+    habillage = gruppo,   # colora per gruppo
+    addEllipses = TRUE,
+    ellipse.level = 0.68, # ~1 sigma (didattico)
+    title = "PCA - campioni (scores) colorati per gruppo"
+  )
+} else {
+  factoextra::fviz_pca_ind(
+    pca,
+    geom = "point",
+    title = "PCA - campioni (scores)"
+  )
+}
+```
+
+---
+
+## 8) Plot **solo dei loadings** (variabili)
+Qui fai proprio quello che serve per interpretare la PCA.
+
+### 8A) Tabella dei loadings (numeri)
+**Cosa faccio:** stampo i loadings di PC1 e PC2.  
+**Risultato atteso:** numeri positivi/negativi: segno = direzione, valore assoluto = importanza.
+
+```{r loadings_tabella}
+loadings <- pca$rotation
+loadings[, 1:2, drop = FALSE]
+```
+
+### 8B) Grafico **solo variabili** con factoextra (consigliato)
+**Cosa faccio:** disegno le variabili come frecce nel piano PC1–PC2.  
+**Risultato atteso:** un “cerchio delle correlazioni” (o simile) con le frecce delle variabili.
+
+```{r loadings_plot_factoextra}
+factoextra::fviz_pca_var(
+  pca,
+  repel = TRUE,
+  title = "PCA - variabili (loadings) su PC1-PC2"
+)
+```
+
+### 8C) Grafico **solo variabili** in base R (per capire cosa succede)
+**Cosa faccio:** stesso concetto ma “a mano” con `arrows()`.  
+**Risultato atteso:** frecce dal centro (0,0) con nomi delle variabili.
+
+```{r loadings_plot_baseR}
+L <- loadings[, 1:2, drop = FALSE]
+
+# Scala per rendere le frecce visibili (solo per grafica)
+k <- 1
+plot(0, 0, type = "n",
+     xlim = range(L[,1]) * 1.2, ylim = range(L[,2]) * 1.2,
+     xlab = "Loading su PC1", ylab = "Loading su PC2",
+     main = "Loadings (solo variabili) - base R")
+abline(h = 0, v = 0, lty = 2)
+
+arrows(0, 0, L[,1] * k, L[,2] * k, length = 0.08)
+text(L[,1] * k, L[,2] * k, labels = rownames(L), pos = 3, cex = 0.9)
+```
+
+### 8D) “Chi pesa di più?” (barplot dei loadings)
+**Cosa faccio:** ordino le variabili per valore assoluto del loading.  
+**Risultato atteso:** barplot con le variabili più importanti su PC1 (e PC2).
+
+```{r loadings_barplot}
+abs_PC1 <- sort(abs(loadings[,1]), decreasing = TRUE)
+abs_PC2 <- sort(abs(loadings[,2]), decreasing = TRUE)
+
+par(mfrow = c(1,2))
+barplot(abs_PC1, las = 2, main = "Importanza (|loading|) su PC1", ylab = "|loading|")
+barplot(abs_PC2, las = 2, main = "Importanza (|loading|) su PC2", ylab = "|loading|")
+par(mfrow = c(1,1))
+```
+
+
+### 8E) Contributo delle variabili (plot pronti)
+**Cosa faccio:** mostro quali variabili contribuiscono di più a PC1 e PC2.  
+**Risultato atteso:** due grafici a barre con le variabili più influenti.
+
+```{r contrib_factoextra}
+factoextra::fviz_contrib(pca, choice = "var", axes = 1, top = min(10, ncol(X)),
+                         title = "Contributo variabili a PC1")
+factoextra::fviz_contrib(pca, choice = "var", axes = 2, top = min(10, ncol(X)),
+                         title = "Contributo variabili a PC2")
+```
+
+
+---
+
+## 9) (Facoltativo) Biplot: campioni + variabili insieme
+**Cosa faccio:** unisco scores e loadings nello stesso grafico.  
+**Risultato atteso:** punti (campioni) + frecce (variabili).
+
+```{r biplot}
+factoextra::fviz_pca_biplot(
+  pca,
+  repel = TRUE,
+  title = "PCA - biplot (campioni + variabili)"
+)
+```
+
+---
+
+## Risultato finale (cosa dovresti portarti a casa)
+- PC1 e PC2 sono “assi sintetici” che riassumono la variabilità dei tuoi dati
+- Il **scree plot** dice se bastano 2 componenti o ne servono di più
+- I **scores** mostrano come i campioni si separano (o no)
+- I **loadings** dicono *quali variabili* spiegano la separazione
+
+---
+
+## Esercizi (veloci, da 10 minuti)
+1. Se hai un gruppo (specie/facies), prova a cambiare `ellipse.level` (0.68, 0.95).
+2. Quali sono le 3 variabili più importanti su PC1? (usa `abs_PC1[1:3]`)
+3. Se togli una variabile molto dominante, la PCA cambia? (rimuovi una colonna da `X` e rifai `prcomp()`).
