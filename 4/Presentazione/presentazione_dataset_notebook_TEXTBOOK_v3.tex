@@ -119,8 +119,8 @@
 % ==============================
 % Titolo (versioni corte per la barra)
 % ==============================
-\title[Dataset geologici + R]{Analisi di dataset geologici con R:\\morfometria fossile e microsonda}
-\author[Corso di Geologia]{Corso di Geologia\\{\footnotesize Laboratorio di R (primo anno)}}
+\title[R per morfometria fossile e microsonda]{Analisi di dati geologici con R:\\morfometria fossile e microsonda}
+\author{Marzio De Corato}
 
 % ============================================================
 
@@ -137,32 +137,17 @@
 {
 \usebackgroundtemplate{\includegraphics[width=\paperwidth,height=\paperheight]{cover.png}}
 \begin{frame}[plain]
-\titlepage
+  \vspace{5.5cm}\titlepage
 \end{frame}
 }
 \usebackgroundtemplate{}
 
 
-\section{Premessa: cosa significa ``fare analisi'' in geologia con R}
+
+\section{Introduzione}
 % ==================================================
 
-\begin{frame}{Obiettivi della presentazione}
-\footnotesize
-\begin{block}{Che cosa ti deve rimanere in testa}
-Queste slide non sono un riassunto ``per punti'' dei notebook: sono una guida ragionata per capire \emph{perché} ogni blocco di codice esiste e \emph{come} si interpreta l'output.
-\end{block}
-\begin{block}{Competenze concrete che sviluppiamo}
-\begin{itemize}
-  \item passare da Excel a un data frame coerente (\textbf{importazione e tipi});
-  \item controllare qualità e coerenza fisica dei dati (\textbf{QC});
-  \item descrivere e confrontare popolazioni (\textbf{EDA, test});
-  \item costruire modelli semplici e leggerne i limiti (\textbf{regressione, logit});
-  \item usare metodi multivariati per sintetizzare e raggruppare (\textbf{PCA, clustering});
-  \item stimare l'incertezza con metodi empirici (\textbf{bootstrap});
-  \item capire quando un fit ``non ha senso'' e come diagnosticarlo (\textbf{smoothing e residui}).
-\end{itemize}
-\end{block}
-\end{frame}
+
 
 \begin{frame}{Due dataset, due ``linguaggi'' geologici}
 \footnotesize
@@ -190,20 +175,7 @@ Un'analisi è scientifica se può essere rifatta. I notebook salvano dataset pul
 \end{block}
 \end{frame}
 
-\begin{frame}{Un principio didattico: prima il grafico, poi il numero}
-\footnotesize
-\begin{block}{Perché le figure vengono ``prima''}
-Molte domande statistiche (normalità, outlier, separazione dei gruppi) non si capiscono dal p-value ma da un grafico ben fatto: istogramma, densità, boxplot, scatter.
-\end{block}
-\begin{block}{Cosa vuol dire ``interpretare'' un grafico}
-\begin{itemize}
-  \item Qual è la variabile in ascissa e in ordinata? (unità, scala)
-  \item Sto confrontando gruppi? (factor, colori, faceting)
-  \item C'è struttura: trend, cluster, discontinuità, outlier?
-  \item Quali alternative spiegano la stessa forma? (confondenti, campionamento)
-\end{itemize}
-\end{block}
-\end{frame}
+
 
 % ==================================================
 \section{Notebook 00: importazione e debug}
@@ -218,7 +190,7 @@ Molte domande statistiche (normalità, outlier, separazione dei gruppi) non si c
   \item Stabilisce convenzioni: nomi delle colonne ``puliti'', factor espliciti, colonne derivate con nomi chiari.
 \end{itemize}
 \end{block}
-\begin{alertblock}{Teoria dietro: perché è essenziale}
+\begin{alertblock}{Attenzione}
 Molti errori non sono ``statistici'' ma informatici: nascono prima dell'analisi, nell'importazione. Un'ora spesa qui salva dieci ore dopo.
 \end{alertblock}
 \end{frame}
@@ -430,7 +402,7 @@ La pendenza della curva indica quanto rapidamente cambia la probabilità con il 
 \end{block}
 \column{0.40\textwidth}
 \centering
-\Plot{morf_logit_spiky_level.pdf}
+\Plot{logistic.pdf}
 \end{columns}
 \end{frame}
 
@@ -544,25 +516,7 @@ La grafica deve portare informazione: colore = fase (ipotesi), forma = QC (affid
 \end{columns}
 \end{frame}
 
-\begin{frame}{Cr$_2$O$_3$ vs Al$_2$O$_3$: sostituzioni e domini}
-\footnotesize
-\begin{columns}[T,onlytextwidth]
-\column{0.60\textwidth}
-\begin{block}{Teoria: perché certe coppie di ossidi sono informative}
-Coppie come Cr$_2$O$_3$--Al$_2$O$_3$ possono riflettere sostituzioni isomorfe e quindi distinguere domini composizionali. Anche senza fare termobarometria, il grafico dice se:
-\begin{itemize}
-  \item esistono popolazioni distinte;
-  \item c'è un continuum (mixing o zoning).
-\end{itemize}
-\end{block}
-\begin{block}{Nota metodologica}
-Filtrare \textbf{Total OK} riduce la probabilità che l'apparente struttura sia solo rumore analitico.
-\end{block}
-\column{0.40\textwidth}
-\centering
-\Plot{micro_scatter_al_cr_phase.pdf}
-\end{columns}
-\end{frame}
+
 
 \begin{frame}{Profilo Mg\# lungo traversa: interpretazione}
 \footnotesize
@@ -602,10 +556,10 @@ SiO$_2$ può reagire in modo diverso rispetto a Mg\#: spesso è più sensibile a
 \section{Tecniche avanzate (Notebook 05--10): teoria essenziale}
 % ==================================================
 
-\begin{frame}{Notebook 05: perché funzioni e apply sono ``scienza''}
+\begin{frame}{Notebook 05: funzioni e apply}
 \footnotesize
 \begin{block}{Teoria: astrazione e controllo degli errori}
-Una funzione è un modo per definire un protocollo analitico. In geologia (e in scienza in generale) un protocollo serve a garantire che:
+Una funzione è un modo per definire un protocollo analitico. Un protocollo serve a garantire che:
 \begin{itemize}
   \item tutti i campioni sono trattati nello stesso modo;
   \item le scelte sono documentate (parametri in un punto solo);
@@ -627,7 +581,7 @@ Prima di PCA, clustering o modelli, una tabella (min, max, media, sd) serve a ri
 \end{enumerate}
 \end{block}
 \begin{alertblock}{Errore frequente}
-Saltare questo passaggio porta a PCA/clustering ``guidati'' da una sola variabile (quella con scala più grande o con outlier).
+Saltare questo passaggio porta a PCA/clustering guidati da una sola variabile (quella con scala più grande o con outlier).
 \end{alertblock}
 \end{frame}
 
@@ -660,7 +614,7 @@ Se una variabile ha scala grande, domina la varianza. Standardizzare (z-score) m
 \end{block}
 \end{frame}
 
-\begin{frame}{PCA: scree plot -- decidere quante componenti usare}
+\begin{frame}{PCA:decidere quante componenti usare}
 \footnotesize
 \begin{columns}[T,onlytextwidth]
 \column{0.60\textwidth}
@@ -668,7 +622,7 @@ Se una variabile ha scala grande, domina la varianza. Standardizzare (z-score) m
 Ogni PC spiega una frazione della varianza totale. Se PC1+PC2 spiegano molto, allora una rappresentazione 2D è informativa.
 \end{block}
 \begin{block}{Come si interpreta}
-Un ``gomito'' nello scree plot suggerisce che oltre un certo numero di PC i guadagni sono piccoli.
+Un gomito suggerisce che oltre un certo numero di PC i guadagni sono piccoli.
 \end{block}
 \column{0.40\textwidth}
 \centering
@@ -679,7 +633,7 @@ Un ``gomito'' nello scree plot suggerisce che oltre un certo numero di PC i guad
 \begin{frame}{PCA: scores e loadings -- teoria per interpretare}
 \footnotesize
 \begin{block}{Scores (campioni)}
-Gli \emph{scores} sono le coordinate dei campioni nel nuovo sistema di assi (PC). Campioni vicini hanno profili simili nelle variabili originali (dopo standardizzazione).
+Gli score sono le coordinate dei campioni nel nuovo sistema di assi (PC). Campioni vicini hanno profili simili nelle variabili originali (dopo standardizzazione).
 \end{block}
 \begin{block}{Loadings (variabili)}
 I \emph{loadings} descrivono quanto ciascuna variabile contribuisce a PC1, PC2, ecc. In termini geometrici: indicano la direzione in cui una variabile ``spinge'' i punti.
@@ -712,11 +666,11 @@ Se i gruppi non si separano, non è ``un fallimento'': è un risultato che va in
 
 \begin{frame}{PCA: variabili e biplot (lettura completa)}
 \footnotesize
-\begin{columns}[T,onlytextwidth]
-\column{0.50\textwidth}
+\begin{columns}
+\column{0.25\textwidth}
 \centering
 \Plot{pca_var.pdf}\\[-1mm]{\scriptsize Loadings (variabili)}
-\column{0.50\textwidth}
+\column{0.25\textwidth}
 \centering
 \Plot{pca_biplot.pdf}\\[-1mm]{\scriptsize Biplot (scores + variabili)}
 \end{columns}
@@ -724,6 +678,8 @@ Se i gruppi non si separano, non è ``un fallimento'': è un risultato che va in
 Se un morfotipo si separa lungo una direzione associata a una variabile, allora quella variabile contribuisce alla differenza. Se i gruppi sono sovrapposti, la PCA suggerisce che le variabili scelte non discriminano bene i morfotipi.
 \end{block}
 \end{frame}
+
+
 
 \begin{frame}{Notebook 07: clustering -- idea e funzione obiettivo}
 \footnotesize
@@ -924,23 +880,10 @@ Pattern nei residui può indicare che il processo non è lineare o che ci sono d
 \end{frame}
 
 % ==================================================
-\section{Chiusura}
+\section{Conclusioni}
 % ==================================================
 
-\begin{frame}{Come studiare dai notebook: una strategia efficace}
-\footnotesize
-\begin{block}{Metodo in 4 domande per ogni chunk}
-\begin{enumerate}
-  \item Qual è l'input? (colonne, unità, tipi)
-  \item Qual è l'output? (nuove colonne, tabella, figura)
-  \item Quale ipotesi o controllo risponde? (QC, confronto, trend, cluster)
-  \item Quali limiti ha? (campionamento, NA, fasi miste, assunzioni)
-\end{enumerate}
-\end{block}
-\begin{alertblock}{Regola d'oro}
-Se un risultato non sopravvive a un controllo grafico o a un QC, non va interpretato geologicamente.
-\end{alertblock}
-\end{frame}
+
 
 \begin{frame}{Messaggio finale}
 \footnotesize
@@ -952,7 +895,7 @@ R è uno strumento per rendere esplicite le scelte e controllare le ipotesi. Il 
   \item confronto tra più evidenze (grafici + numeri + contesto).
 \end{itemize}
 \end{block}
-\begin{exampleblock}{Cosa ci aspettiamo in una discussione orale}
+\begin{exampleblock}{Cosa mi aspetto in una discussione orale}
 Che tu sappia dire \emph{cosa} hai fatto, \emph{perché} lo hai fatto, e \emph{cosa} puoi concludere (e cosa no).
 \end{exampleblock}
 \end{frame}
