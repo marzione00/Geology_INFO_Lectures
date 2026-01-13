@@ -1,0 +1,59 @@
+---
+title: '02. Strutture dati: vettori, data frame e factor (litologie)'
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Impostazioni generali del notebook
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Obiettivi
+- Capire differenza tra **vettore** e **data frame**
+- Leggere un dataset geologico semplice (campioni di roccia)
+- Introdurre i **factor** (categorie: litologia, formazione)
+
+## Teoria: cos'è un data frame?
+Un **data frame** è una tabella: righe = osservazioni (campioni), colonne = variabili (densità, porosità, ecc.).
+
+In geologia è comunissimo: ogni riga è un campione / un affioramento / una misura.
+
+```{r 02_dataframe_factor}
+# Leggiamo il dataset dei campioni (percorso relativo al notebook)
+campioni <- read.csv("../data/campioni_roccia.csv", stringsAsFactors = FALSE)
+
+# Guardiamo le prime righe
+head(campioni)
+
+# Struttura: tipi di colonne
+str(campioni)
+
+# Quante righe e colonne?
+nrow(campioni)
+ncol(campioni)
+
+# Selezione di una colonna: litologia (è un vettore di stringhe)
+campioni$litologia[1:10]
+
+# In base R possiamo trasformare una colonna in "factor" (categoria)
+campioni$litologia <- factor(campioni$litologia)
+
+# Ora controlliamo: livelli del factor
+levels(campioni$litologia)
+
+# Tabella di frequenza delle litologie
+table(campioni$litologia)
+
+```
+
+## Cosa hai fatto, passo per passo
+- `read.csv()` ha letto il file CSV nella memoria di R.
+- `stringsAsFactors = FALSE` evita che le stringhe diventino automaticamente factor (dipende dalla versione di R).
+- Con `$` abbiamo preso una colonna.
+- `factor()` crea una variabile categoriale: utile per contare, raggruppare e fare grafici.
+
+## Esercizi
+1. Trasforma anche `formazione` in factor e stampa `table(campioni$formazione)`.
+2. Quanti campioni hanno porosità mancante (`NA`)?

@@ -1,6 +1,8 @@
 ---
 title: "16 - PCA con factoextra + clustering (morfometria fossili)"
-output: html_notebook
+output:
+  html_document:
+    df_print: paged
 ---
 
 # Scopo del notebook
