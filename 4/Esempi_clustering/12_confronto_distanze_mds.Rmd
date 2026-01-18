@@ -1,0 +1,248 @@
+---
+title: "MDS e scelta della distanza: Euclidea, Manhattan e Bray–Curtis a confronto"
+subtitle: "Clustering applicato alla Geologia (laboratorio R)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+La **Scaling Multidimensionale (MDS)** è una famiglia di metodi che rappresenta campioni in uno spazio a bassa dimensione (tipicamente 2D) cercando di **preservare le distanze** (o l’ordine delle distanze) tra campioni.
+
+- **MDS metrico (classico)**: cerca una configurazione di punti che approssimi le distanze (es. euclidee) e restituisce anche **autovalori** utili a capire quanta informazione entra in 2D.
+- **MDS non‑metrico (NMDS)**: preserva soprattutto l’**ordine** delle distanze; misura la bontà dell’adattamento con lo **stress** (più basso è meglio).
+
+In geologia, MDS è utile per:
+- esplorare **struttura** nei dati prima del clustering
+- valutare l’effetto di una **distanza** (euclidea vs Bray–Curtis vs Gower)
+- identificare campioni **di confine** o outlier in modo visivo.
+
+
+## Cosa faremo in questo notebook
+
+In questo notebook confrontiamo come la scelta della distanza cambia la struttura percepita dai metodi di MDS.
+La teoria: MDS lavora sulle distanze, quindi se cambi la distanza stai cambiando la “geometria” del problema.
+Partiamo da un dataset sedimentologico (frazioni granulometriche e carbonati) per avere un contesto interpretabile.
+Calcoliamo distanze Euclidea e Manhattan su dati scalati e misuriamo quanto sono simili con una correlazione.
+Poi eseguiamo MDS classico su entrambe e confrontiamo i plot in pannelli affiancati per una lettura immediata.
+Introduciamo una Bray–Curtis semplice sulle percentuali granulometriche, perché spesso è più sensata sulle abbondanze.
+Eseguiamo MDS anche su Bray–Curtis e osserviamo se emergono separazioni diverse o più coerenti con la sedimentologia.
+Quantifichiamo la differenza confrontando le distanze con correlazioni (Euclidea vs Bray–Curtis, Manhattan vs Bray–Curtis).
+Obiettivo didattico: capire che non esiste un’unica metrica “giusta”, ma esiste una scelta più coerente col dato.
+Chiudiamo con regole pratiche: euclidea per misure comparabili, Bray–Curtis per abbondanze, Gower per dati misti.
+Se sai argomentare questa scelta, i tuoi risultati di clustering saranno molto più difendibili.
+Questo è uno dei passaggi che distingue un’analisi “automatica” da un’analisi scientifica.
+
+## Funzioni e output (riferimento rapido)
+
+In questo notebook compaiono le funzioni sotto: per ognuna trovi **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=...)`
+- Cosa fa: Associa variabili ad assi/colore/riempimento/trasparenza.
+- Restituisce: Mappatura estetiche.
+
+**`as.dist`**
+
+- Sintassi minima: `as.dist(mat)`
+- Cosa fa: Converte una matrice quadrata simmetrica in oggetto dist.
+- Restituisce: Oggetto 'dist'.
+
+**`as.matrix`**
+
+- Sintassi minima: `as.matrix(x)`
+- Cosa fa: Converte un oggetto in matrice.
+- Restituisce: Matrice (matrix).
+
+**`as.vector`**
+
+- Sintassi minima: `as.vector(x)`
+- Cosa fa: Converte un oggetto in vettore; utile per “srotolare” una matrice.
+- Restituisce: Vettore.
+
+**`cmdscale`**
+
+- Sintassi minima: `cmdscale(D, k=2, eig=TRUE)`
+- Cosa fa: MDS classico (metrico): trova una rappresentazione in k dimensioni che approssima le distanze D.
+- Restituisce: Coordinate MDS (e autovalori se eig=TRUE).
+
+**`cor`**
+
+- Sintassi minima: `cor(x, y)`
+- Cosa fa: Correlazione: misura relazione lineare tra due variabili (es. distanze originali vs MDS).
+- Restituisce: Numero tra -1 e 1.
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(col1=..., col2=...)`
+- Cosa fa: Crea una tabella: struttura base per dati in R.
+- Restituisce: Tabella (data.frame) con colonne.
+
+**`dist`**
+
+- Sintassi minima: `dist(X, method='euclidean')`
+- Cosa fa: Calcola le distanze tra osservazioni (righe di X).
+- Restituisce: Oggetto 'dist' (distanze tra righe).
+
+**`facet_wrap`**
+
+- Sintassi minima: `facet_wrap(~variabile)`
+- Cosa fa: Crea piccoli multipli per confrontare grafici.
+- Restituisce: Pannelli multipli.
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point(size=..., alpha=...)`
+- Cosa fa: Disegna scatter plot.
+- Restituisce: Layer di punti.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(data, aes(...)) + ...`
+- Cosa fa: Crea un grafico definendo dati e mappature; aggiungi layer con geom_*.
+- Restituisce: Oggetto ggplot (grafico).
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=...)`
+- Cosa fa: Imposta titolo, assi e sottotitolo.
+- Restituisce: Etichette.
+
+**`pmax`**
+
+- Sintassi minima: `pmax(x, 0)`
+- Cosa fa: Impone un minimo (utile per evitare valori negativi non fisici).
+- Restituisce: Vettore numerico.
+
+**`pmin`**
+
+- Sintassi minima: `pmin(x, y)`
+- Cosa fa: Minimo elemento per elemento (utile in Bray–Curtis con min tra abbondanze).
+- Restituisce: Vettore numerico.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera numeri casuali da una distribuzione normale.
+- Restituisce: Vettore numerico di lunghezza n.
+
+**`scale`**
+
+- Sintassi minima: `scale(X)`
+- Cosa fa: Standardizza le variabili: fondamentale quando le scale sono diverse.
+- Restituisce: Matrice standardizzata (media≈0, sd≈1 per colonna).
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili risultati che dipendono da numeri casuali.
+- Restituisce: Nessun output visibile; imposta lo stato del generatore casuale.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Tema pulito e leggibile.
+- Restituisce: Tema grafico.
+
+
+## Obiettivi didattici
+- Vedere come la scelta della distanza cambia la “geometria” dei dati
+- Confrontare MDS classico su più distanze
+- Usare grafici comparativi e misure semplici (correlazione tra distanze)
+
+## Dataset: granulometria + carbonati (simulato)
+```{r}
+library(ggplot2)
+
+n <- 90
+d <- data.frame(
+  sabbia = c(rnorm(n/3, 75, 8), rnorm(n/3, 30, 10), rnorm(n/3, 85, 6)),
+  limo   = c(rnorm(n/3, 18, 5), rnorm(n/3, 45, 7), rnorm(n/3, 10, 4))
+)
+d$argilla <- 100 - d$sabbia - d$limo
+d$CaCO3 <- c(rnorm(n/3, 5, 2), rnorm(n/3, 18, 6), rnorm(n/3, 2, 1))
+
+# vincoli
+d[sapply(d, is.numeric)] <- lapply(d[sapply(d, is.numeric)], function(x) pmax(x, 0))
+X <- scale(as.matrix(d))
+```
+
+## 1) Distanze: Euclidea vs Manhattan
+```{r}
+D_euc <- dist(X, method = "euclidean")
+D_man <- dist(X, method = "manhattan")
+
+cor(as.vector(D_euc), as.vector(D_man))
+```
+
+## 2) MDS per ciascuna distanza
+```{r}
+mds_euc <- cmdscale(D_euc, k = 2)
+mds_man <- cmdscale(D_man, k = 2)
+
+df1 <- data.frame(Dim1 = mds_euc[,1], Dim2 = mds_euc[,2], metrica = "Euclidea")
+df2 <- data.frame(Dim1 = mds_man[,1], Dim2 = mds_man[,2], metrica = "Manhattan")
+df <- rbind(df1, df2)
+```
+
+```{r}
+ggplot(df, aes(x = Dim1, y = Dim2)) +
+  geom_point(alpha = 0.85, size = 2.1) +
+  facet_wrap(~metrica, scales = "free") +
+  theme_minimal(base_size = 12) +
+  labs(title = "MDS classico su distanze diverse",
+       x = "Dim1", y = "Dim2")
+```
+
+## 3) Una Bray–Curtis semplice su percentuali (didattica)
+Bray–Curtis viene spesso usata su abbondanze/percentuali. Qui la applichiamo alle frazioni granulometriche.
+```{r}
+bray <- function(mat) {
+  mat <- as.matrix(mat)
+  n <- nrow(mat)
+  out <- matrix(0, n, n)
+  for (i in 1:n) {
+    for (j in 1:n) {
+      num <- 2 * sum(pmin(mat[i,], mat[j,]))
+      den <- sum(mat[i,]) + sum(mat[j,])
+      out[i,j] <- 1 - num/den
+    }
+  }
+  as.dist(out)
+}
+
+Xfrac <- d[, c("sabbia","limo","argilla")]
+D_bray <- bray(Xfrac)
+
+mds_bray <- cmdscale(D_bray, k = 2)
+df_b <- data.frame(Dim1 = mds_bray[,1], Dim2 = mds_bray[,2], metrica = "Bray–Curtis")
+```
+
+```{r}
+ggplot(df_b, aes(x = Dim1, y = Dim2)) +
+  geom_point(alpha = 0.85, size = 2.1) +
+  theme_minimal(base_size = 12) +
+  labs(title = "MDS classico su Bray–Curtis (frazioni granulometriche)",
+       x = "Dim1", y = "Dim2")
+```
+
+## 4) Confronto tra distanze: quanto sono “diverse”?
+```{r}
+cor_euc_bray <- cor(as.vector(D_euc), as.vector(D_bray))
+cor_man_bray <- cor(as.vector(D_man), as.vector(D_bray))
+c(cor_euc_bray = cor_euc_bray, cor_man_bray = cor_man_bray)
+```
+
+## Esercizi
+1. Perché Bray–Curtis potrebbe essere più sensata di Euclidea su percentuali?
+2. Prova a fare MDS su X scalato vs non scalato: cosa cambia?
+3. Scrivi una regola pratica: come scegli la distanza in base al tipo di dato (3–6 righe).

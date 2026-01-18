@@ -1,0 +1,227 @@
+---
+title: "Clustering per dati geologici: concetti, obiettivi e primo workflow"
+subtitle: "Clustering applicato alla Geologia (laboratorio R)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+**Clustering** significa raggruppare osservazioni (campioni) in base alla **somiglianza** delle loro caratteristiche, senza etichette note a priori (apprendimento non supervisionato).
+In geologia, i cluster possono rappresentare:
+- **facies** o ambienti deposizionali (granulometria, geochimica, strutture)
+- **unità litologiche** o domini petrografici (ossidi, elementi in traccia)
+- **zone** con proprietà fisiche simili (densità, porosità, velocità sismiche)
+- **associazioni** paleoecologiche (abbondanze tassonomiche)
+
+Concetti chiave:
+- La nozione di “vicinanza” dipende dalla **distanza** scelta (euclidea, Manhattan, Bray–Curtis, Gower…).
+- Quasi tutti i metodi sono sensibili a **scaling** e outlier.
+- Il clustering produce ipotesi: serve **validazione** (indici, stabilità, interpretazione geologica).
+
+
+## Cosa faremo in questo notebook
+
+In questo notebook inquadriamo il clustering come strumento esplorativo per riconoscere gruppi nei dati geologici.
+Partiamo da un dataset simulato (granulometria e un proxy di energia) perché i concetti siano chiari prima dei casi reali.
+Prima regola: non si “fa clustering” senza sapere cosa rappresentano le variabili e quale domanda geologica vuoi testare.
+Rivediamo come leggere distribuzioni, relazioni tra variabili e possibili sovrapposizioni tra gruppi.
+Vedrai perché grafici semplici (istogrammi, scatter, boxplot) sono spesso più informativi di un algoritmo lanciato subito.
+Colleghiamo l’idea di somiglianza ai processi: facies, domini petrografici, unità geochimiche o zone fisiche omogenee.
+Introduciamo il concetto di distanza in modo qualitativo: cambiare distanza significa cambiare la definizione di “simile”.
+Mettiamo in evidenza i rischi tipici: scale diverse, percentuali (dati composizionali), outlier e campionamento non rappresentativo.
+Chiudiamo con una checklist operativa: cosa controllare prima di passare agli algoritmi di clustering veri e propri.
+L’obiettivo non è ottenere “cluster belli”, ma formulare un’ipotesi ragionevole e verificabile con dati e contesto.
+Se lavori su dati reali, annota sempre provenienza, unità di misura, incertezze e criteri di selezione dei campioni.
+Questa mentalità (domanda → dati → controllo → interpretazione) sarà la struttura implicita di tutti i notebook successivi.
+
+## Funzioni e output (riferimento rapido)
+
+In questa esercitazione compaiono le funzioni sotto: per ognuna trovi **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=..., alpha=...)`
+- Cosa fa: Specifica come variabili → estetiche (assi, colore, riempimento, trasparenza).
+- Restituisce: Mappatura estetiche.
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(col1=..., col2=...)`
+- Cosa fa: Crea una tabella: struttura base per dati in R.
+- Restituisce: Tabella (data.frame) con colonne.
+
+**`facet_wrap`**
+
+- Sintassi minima: `facet_wrap(~variabile)`
+- Cosa fa: Crea piccoli multipli per confrontare distribuzioni/relazioni tra categorie.
+- Restituisce: Suddivide il grafico in pannelli.
+
+**`geom_boxplot`**
+
+- Sintassi minima: `geom_boxplot()`
+- Cosa fa: Mostra mediana, quartili e outlier: utile per outlier e confronto gruppi.
+- Restituisce: Layer boxplot.
+
+**`geom_histogram`**
+
+- Sintassi minima: `geom_histogram(bins=...)`
+- Cosa fa: Distribuzione di una variabile: conta osservazioni per intervalli.
+- Restituisce: Layer istogramma.
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point(size=..., alpha=...)`
+- Cosa fa: Disegna scatter plot: ogni riga = un punto.
+- Restituisce: Layer di punti.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(data, aes(x=..., y=...)) + ...`
+- Cosa fa: Crea un grafico: definisci dati e mappature estetiche, poi aggiungi 'geom_*'.
+- Restituisce: Oggetto ggplot (grafico).
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=..., subtitle=...)`
+- Cosa fa: Aggiunge titolo, assi e testo esplicativo: fondamentale in un report.
+- Restituisce: Etichette.
+
+**`pmax`**
+
+- Sintassi minima: `pmax(x, 0)`
+- Cosa fa: Sostituisce valori sotto una soglia (es. evita valori negativi fisicamente impossibili).
+- Restituisce: Vettore numerico.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera numeri casuali da una distribuzione normale (media=mean, deviazione=sd).
+- Restituisce: Vettore numerico di lunghezza n.
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili risultati che dipendono da numeri casuali (simulazioni, k-means, ecc.).
+- Restituisce: Nessun output visibile; imposta lo stato del generatore casuale.
+
+**`str`**
+
+- Sintassi minima: `str(x)`
+- Cosa fa: Mostra la struttura di un oggetto (utile per controllare dati e output).
+- Restituisce: Stampa struttura (tipo, dimensioni, prime info).
+
+**`summary`**
+
+- Sintassi minima: `summary(x)`
+- Cosa fa: Restituisce un riassunto (min, max, quartili, media) o info strutturali a seconda dell’oggetto.
+- Restituisce: Riassunto statistico.
+
+**`theme`**
+
+- Sintassi minima: `theme(...)`
+- Cosa fa: Personalizza elementi (rotazione etichette, legenda, dimensioni).
+- Restituisce: Modifica fine del tema.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Imposta uno stile pulito (sfondo chiaro, griglia leggera).
+- Restituisce: Tema grafico.
+
+
+## Obiettivi didattici
+- Comprendere il ruolo del clustering in un workflow di analisi dati geologici
+- Distinguere tra variabili misurate e interpretazione (processi/facies/unità)
+- Preparare un dataset di esempio e fare una prima esplorazione grafica
+
+## Dataset di esempio: granulometria e un indicatore di energia
+Simuliamo tre ambienti deposizionali con firme diverse su:
+- **sabbia/limo/argilla** (%)
+- un indicatore semplice legato alla granulometria (**D50**, mm)
+
+```{r}
+library(ggplot2)
+
+n <- 90
+ambiente <- rep(c("canale", "piana_inondazione", "spiaggia"), each = n/3)
+
+sabbia_raw  <- c(rnorm(n/3, 70, 8), rnorm(n/3, 25, 7), rnorm(n/3, 85, 6))
+limo_raw    <- c(rnorm(n/3, 20, 6), rnorm(n/3, 45, 7), rnorm(n/3, 10, 4))
+argilla_raw <- c(rnorm(n/3, 10, 4), rnorm(n/3, 30, 6), rnorm(n/3,  5, 3))
+
+# vincoli fisici: niente valori negativi
+sabbia_raw  <- pmax(sabbia_raw, 0)
+limo_raw    <- pmax(limo_raw, 0)
+argilla_raw <- pmax(argilla_raw, 0)
+
+tot <- sabbia_raw + limo_raw + argilla_raw
+
+dati <- data.frame(
+  ambiente = ambiente,
+  sabbia   = 100*sabbia_raw/tot,
+  limo     = 100*limo_raw/tot,
+  argilla  = 100*argilla_raw/tot
+)
+
+# D50 “giocattolo” (solo per avere una variabile correlata all'energia)
+dati$D50 <- 10^((dati$sabbia - 50)/50) / 10
+
+str(dati)
+summary(dati)
+```
+
+## Esplorazione: distribuzioni e relazioni
+### Istogrammi per frazione (faceting)
+```{r}
+long <- data.frame(
+  ambiente = rep(dati$ambiente, times = 3),
+  frazione = rep(c("sabbia","limo","argilla"), each = nrow(dati)),
+  percento = c(dati$sabbia, dati$limo, dati$argilla)
+)
+
+ggplot(long, aes(x = percento, fill = ambiente)) +
+  geom_histogram(bins = 25, alpha = 0.65, position = "identity") +
+  facet_wrap(~frazione, scales = "free") +
+  theme_minimal(base_size = 12) +
+  labs(title = "Distribuzioni granulometriche per ambiente (dati simulati)",
+       x = "Percentuale (%)", y = "Conteggio")
+```
+
+### Scatter: sabbia vs argilla
+```{r}
+ggplot(dati, aes(x = sabbia, y = argilla, color = ambiente)) +
+  geom_point(size = 2.2, alpha = 0.85) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Relazione tra % sabbia e % argilla",
+       x = "% sabbia", y = "% argilla")
+```
+
+### Boxplot: D50 per ambiente
+```{r}
+ggplot(dati, aes(x = ambiente, y = D50, fill = ambiente)) +
+  geom_boxplot(alpha = 0.75, outlier_alpha = 0.5) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Distribuzione di D50 per ambiente (proxy energia)",
+       x = "", y = "D50 (mm)") +
+  theme(legend.position = "none")
+```
+
+## Checklist di buona pratica (prima di clusterizzare)
+- Le variabili hanno **unità** comparabili? (se no: scaling/trasformazioni)
+- Ci sono **outlier** plausibili o errori?
+- Le percentuali sommano a 100 → dati composizionali (attenzione a distanze/trasformazioni)
+- Qual è l’interpretazione attesa? (es. facies, sorgenti, unità)
+
+## Esercizi (con consegna breve)
+1. Modifica le deviazioni standard: quando i gruppi diventano indistinguibili?
+2. Aggiungi una variabile **CaCO3** che separi un ambiente carbonatico e ripeti i grafici.
+3. Scrivi 3 frasi: cosa rappresenterebbero i cluster in un caso reale?

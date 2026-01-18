@@ -1,0 +1,206 @@
+---
+title: "Dati misti e facies: distanza di Gower e PAM"
+subtitle: "Clustering applicato alla Geologia (laboratorio R)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+Quando hai variabili miste (numeriche + categoriali), l’euclidea non è definita.
+La distanza di **Gower**:
+- normalizza automaticamente le variabili numeriche
+- gestisce fattori/ordinali
+- produce una distanza 0–1
+
+Tipico per dataset di facies: litologia, bioturbazione (categoriche) + porosità/permeabilità (numeriche).
+
+
+## Cosa faremo in questo notebook
+
+Questo notebook affronta un caso molto comune in geologia: dataset con variabili numeriche e categoriali insieme.
+La teoria: con variabili miste, la distanza euclidea non è adatta perché non gestisce fattori o ordinali.
+Introduciamo la distanza di Gower, che normalizza numeriche e tratta correttamente categorie e ordinali.
+Costruiamo un dataset facies semplificato con litologia e bioturbazione (categoriche) più porosità e permeabilità (numeriche).
+Calcoliamo Gower con `daisy` e poi applichiamo PAM direttamente sulla matrice di distanza.
+Visualizziamo la composizione litologica per cluster per capire cosa significa “cluster” in termini sedimentologici.
+Usiamo boxplot per confrontare porosità tra cluster e collegare risultati a possibili proprietà di reservoir.
+Obiettivo didattico: capire che la scelta della distanza è una scelta di modellazione, non un passaggio tecnico.
+Discutiamo cosa fare se una variabile categoriale domina: pesi, selezione delle feature o riformulazione della domanda.
+Concludiamo con esercizi di silhouette su Gower per scegliere k in modo motivato.
+Questo notebook è un ponte naturale verso dataset reali di descrizione facies in stratigrafia e sedimentologia.
+Se impari Gower + PAM, puoi gestire molte situazioni realistiche già al primo anno.
+
+## Funzioni e output (riferimento rapido)
+
+In questa esercitazione compaiono le funzioni sotto: per ognuna trovi **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=..., alpha=...)`
+- Cosa fa: Specifica come variabili → estetiche (assi, colore, riempimento, trasparenza).
+- Restituisce: Mappatura estetiche.
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(col1=..., col2=...)`
+- Cosa fa: Crea una tabella: struttura base per dati in R.
+- Restituisce: Tabella (data.frame) con colonne.
+
+**`factor`**
+
+- Sintassi minima: `factor(x)`
+- Cosa fa: Converte un vettore in categoria (utile per colorare in ggplot o fare tabelle).
+- Restituisce: Fattore (categorical).
+
+**`geom_boxplot`**
+
+- Sintassi minima: `geom_boxplot()`
+- Cosa fa: Mostra mediana, quartili e outlier: utile per outlier e confronto gruppi.
+- Restituisce: Layer boxplot.
+
+**`geom_col`**
+
+- Sintassi minima: `geom_col()`
+- Cosa fa: Disegna barre dove y è già una quantità (non fa conteggi come geom_bar).
+- Restituisce: Barplot con altezze già fornite.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(data, aes(x=..., y=...)) + ...`
+- Cosa fa: Crea un grafico: definisci dati e mappature estetiche, poi aggiungi 'geom_*'.
+- Restituisce: Oggetto ggplot (grafico).
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=..., subtitle=...)`
+- Cosa fa: Aggiunge titolo, assi e testo esplicativo: fondamentale in un report.
+- Restituisce: Etichette.
+
+**`pam`**
+
+- Sintassi minima: `cluster::pam(X, k=3)  oppure pam(dist, k=...)`
+- Cosa fa: k-medoids: versione robusta di k-means; può usare direttamente distanze.
+- Restituisce: Oggetto pam con clustering e medoidi.
+
+**`pmax`**
+
+- Sintassi minima: `pmax(x, 0)`
+- Cosa fa: Sostituisce valori sotto una soglia (es. evita valori negativi fisicamente impossibili).
+- Restituisce: Vettore numerico.
+
+**`rlnorm`**
+
+- Sintassi minima: `rlnorm(n, meanlog, sdlog)`
+- Cosa fa: Genera numeri casuali da una lognormale (utile per grandezze sempre positive, es. permeabilità).
+- Restituisce: Vettore numerico positivo di lunghezza n.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera numeri casuali da una distribuzione normale (media=mean, deviazione=sd).
+- Restituisce: Vettore numerico di lunghezza n.
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili risultati che dipendono da numeri casuali (simulazioni, k-means, ecc.).
+- Restituisce: Nessun output visibile; imposta lo stato del generatore casuale.
+
+**`str`**
+
+- Sintassi minima: `str(x)`
+- Cosa fa: Mostra la struttura di un oggetto (utile per controllare dati e output).
+- Restituisce: Stampa struttura (tipo, dimensioni, prime info).
+
+**`summary`**
+
+- Sintassi minima: `summary(x)`
+- Cosa fa: Restituisce un riassunto (min, max, quartili, media) o info strutturali a seconda dell’oggetto.
+- Restituisce: Riassunto statistico.
+
+**`table`**
+
+- Sintassi minima: `table(x)`
+- Cosa fa: Conta quante osservazioni cadono in ciascuna categoria/cluster.
+- Restituisce: Tabella di frequenze.
+
+**`theme`**
+
+- Sintassi minima: `theme(...)`
+- Cosa fa: Personalizza elementi (rotazione etichette, legenda, dimensioni).
+- Restituisce: Modifica fine del tema.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Imposta uno stile pulito (sfondo chiaro, griglia leggera).
+- Restituisce: Tema grafico.
+
+
+## Obiettivi didattici
+- Calcolare distanza di Gower per variabili miste
+- Clustering con PAM direttamente sulla matrice di distanza
+- Interpretare cluster in termini di facies (litologia + attributi)
+
+```{r}
+library(ggplot2)
+library(cluster)
+
+n <- 90
+facies <- data.frame(
+  litologia = factor(sample(c("arenaria","siltite","argillite"), n, replace=TRUE, prob=c(0.4,0.35,0.25))),
+  porosita = pmax(rnorm(n, 0.12, 0.06), 0.01),
+  permeabilita_md = rlnorm(n, log(50), 0.8),
+  bioturbazione = factor(sample(c("bassa","media","alta"), n, replace=TRUE, prob=c(0.4,0.4,0.2)),
+                        levels = c("bassa","media","alta"), ordered = TRUE)
+)
+str(facies)
+```
+
+## Distanza di Gower
+```{r}
+gower <- daisy(facies, metric = "gower")
+summary(gower)
+```
+
+## PAM su Gower
+```{r}
+set.seed(42)
+pam3 <- pam(gower, k=3)
+facies$cluster <- factor(pam3$clustering)
+table(facies$cluster)
+```
+
+## Interpretazione: composizione litologica per cluster
+```{r}
+tab <- as.data.frame(table(facies$cluster, facies$litologia))
+names(tab) <- c("cluster","litologia","n")
+
+ggplot(tab, aes(x = litologia, y = n, fill = cluster)) +
+  geom_col(position = "dodge", alpha = 0.85) +
+  theme_minimal(base_size = 12) +
+  labs(title="Litologia per cluster (PAM su Gower)", x="", y="Conteggio")
+```
+
+## Boxplot porosità per cluster (ggplot)
+```{r}
+ggplot(facies, aes(x = cluster, y = porosita, fill = cluster)) +
+  geom_boxplot(alpha = 0.75, outlier_alpha = 0.4) +
+  theme_minimal(base_size = 12) +
+  labs(title="Porosità per cluster", x="Cluster", y="Porosità") +
+  theme(legend.position = "none")
+```
+
+## Esercizi
+1. Calcola silhouette su distanza Gower per k=2..6 (scegli k “ragionevole”).
+2. Se litologia domina troppo, quali strategie potresti usare? (pesi/feature selection)
+3. In un caso reale, quali variabili categoriali includeresti oltre alla litologia?

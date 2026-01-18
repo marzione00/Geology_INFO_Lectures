@@ -1,6 +1,8 @@
 ---
-title: "02 – Pozzo: relazione densità–porosità e regressione lineare"
-output: html_notebook
+title: '02 – Pozzo: relazione densità–porosità e regressione lineare'
+output:
+  html_document:
+    df_print: paged
 ---
 
 

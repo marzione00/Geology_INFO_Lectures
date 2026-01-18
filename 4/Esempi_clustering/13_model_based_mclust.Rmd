@@ -1,0 +1,203 @@
+---
+title: "Clustering model-based: miscele gaussiane e selezione tramite BIC (mclust)"
+subtitle: "Clustering applicato alla Geologia (laboratorio R)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+Il clustering **model-based** (es. `mclust`) assume che i dati provengano da una **miscela di distribuzioni** (tipicamente gaussiane).
+Il modello stima:
+- numero di componenti (cluster)
+- forma/orientazione delle covarianze
+- probabilità di appartenenza
+
+La selezione di *G* (numero cluster) avviene spesso via **BIC**: più alto → modello preferito, bilanciando fit e complessità.
+
+
+## Cosa faremo in questo notebook
+
+Questo notebook introduce il clustering model-based, un approccio probabilistico molto usato in statistica applicata.
+La teoria: i dati sono modellati come una miscela di distribuzioni (spesso gaussiane), una per ciascun cluster.
+A differenza di k-means, qui non imponi cluster “sferici” per forza: la forma è stimata dal modello di covarianza.
+Usiamo `mclust` per stimare automaticamente sia il numero di cluster (G) sia il tipo di modello.
+Introduciamo il BIC come criterio di selezione: bilancia qualità di adattamento e complessità del modello.
+Visualizziamo il BIC come heatmap per capire come cambiano le preferenze al variare di G e del modello.
+Poi interpretiamo le appartenenze come probabilità: alcuni campioni saranno “incerti” perché stanno tra due domini.
+Visualizziamo cluster e incertezza su uno scatter per rendere la lettura immediata e scientificamente onesta.
+Obiettivo didattico: imparare a descrivere cluster con incertezza esplicita, utile in contesti geologici reali.
+Discutiamo quando conviene questo approccio: dataset con forme ellissoidali o sovrapposizioni ragionevoli.
+Concludiamo con esercizi che aumentano la sovrapposizione per vedere come cambia G e come cresce l’incertezza.
+Se ti interessa la classificazione probabilistica, questo notebook è un ottimo ponte verso metodi più avanzati.
+
+## Funzioni e output (riferimento rapido)
+
+In questa esercitazione compaiono le funzioni sotto: per ognuna trovi **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=..., alpha=...)`
+- Cosa fa: Specifica come variabili → estetiche (assi, colore, riempimento, trasparenza).
+- Restituisce: Mappatura estetiche.
+
+**`as.matrix`**
+
+- Sintassi minima: `as.matrix(x)`
+- Cosa fa: Converte un data.frame/vettore in matrice, spesso richiesta da funzioni di distanza/clustering.
+- Restituisce: Matrice (matrix).
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(col1=..., col2=...)`
+- Cosa fa: Crea una tabella: struttura base per dati in R.
+- Restituisce: Tabella (data.frame) con colonne.
+
+**`expand.grid`**
+
+- Sintassi minima: `expand.grid(a=..., b=...)`
+- Cosa fa: Crea tutte le combinazioni di livelli: utile per preparare heatmap (tutte coppie i–j).
+- Restituisce: data.frame con tutte le combinazioni.
+
+**`factor`**
+
+- Sintassi minima: `factor(x)`
+- Cosa fa: Converte un vettore in categoria (utile per colorare in ggplot o fare tabelle).
+- Restituisce: Fattore (categorical).
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point(size=..., alpha=...)`
+- Cosa fa: Disegna scatter plot: ogni riga = un punto.
+- Restituisce: Layer di punti.
+
+**`geom_tile`**
+
+- Sintassi minima: `geom_tile()`
+- Cosa fa: Disegna riquadri (tile) colorati: tipico per heatmap distanza o z-score.
+- Restituisce: Layer per heatmap (matrice).
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(data, aes(x=..., y=...)) + ...`
+- Cosa fa: Crea un grafico: definisci dati e mappature estetiche, poi aggiungi 'geom_*'.
+- Restituisce: Oggetto ggplot (grafico).
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=..., subtitle=...)`
+- Cosa fa: Aggiunge titolo, assi e testo esplicativo: fondamentale in un report.
+- Restituisce: Etichette.
+
+**`mclust::Mclust`**
+
+- Sintassi minima: `mclust::Mclust(X)`
+- Cosa fa: Clustering model-based: stima una miscela di gaussiane e seleziona G via BIC.
+- Restituisce: Oggetto mclust con G, modello, classificazione, BIC.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera numeri casuali da una distribuzione normale (media=mean, deviazione=sd).
+- Restituisce: Vettore numerico di lunghezza n.
+
+**`scale`**
+
+- Sintassi minima: `scale(X)`
+- Cosa fa: Standardizza le variabili: fondamentale quando le scale sono diverse.
+- Restituisce: Matrice con media≈0 e sd≈1 per colonna (se X è matrice).
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili risultati che dipendono da numeri casuali (simulazioni, k-means, ecc.).
+- Restituisce: Nessun output visibile; imposta lo stato del generatore casuale.
+
+**`summary`**
+
+- Sintassi minima: `summary(x)`
+- Cosa fa: Restituisce un riassunto (min, max, quartili, media) o info strutturali a seconda dell’oggetto.
+- Restituisce: Riassunto statistico.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Imposta uno stile pulito (sfondo chiaro, griglia leggera).
+- Restituisce: Tema grafico.
+
+
+## Obiettivi didattici
+- Stimare automaticamente numero di cluster e modello di covarianza
+- Visualizzare BIC in ggplot
+- Interpretare appartenenze come probabilità (non solo etichette)
+
+```{r}
+library(ggplot2)
+library(mclust)
+
+n <- 180
+d <- data.frame(
+  SiO2 = c(rnorm(n/3, 52, 2), rnorm(n/3, 60, 2), rnorm(n/3, 70, 2)),
+  FeO  = c(rnorm(n/3,  9, 1), rnorm(n/3,  6, 1), rnorm(n/3,  3, 1)),
+  MgO  = c(rnorm(n/3,  7, 1), rnorm(n/3,  3, 1), rnorm(n/3,  1, 0.6)),
+  K2O  = c(rnorm(n/3,  1, 0.3), rnorm(n/3, 2.5, 0.4), rnorm(n/3,  4, 0.5))
+)
+
+X <- scale(as.matrix(d))
+```
+
+## Fit con mclust
+```{r}
+mc <- Mclust(X)
+summary(mc)
+```
+
+## BIC in ggplot (heatmap “lunga”)
+```{r}
+bic_arr <- mc$BIC
+G_vals <- as.numeric(dimnames(bic_arr)[[1]])
+mod_vals <- dimnames(bic_arr)[[2]]
+
+df_bic <- expand.grid(G = G_vals, modello = mod_vals, stringsAsFactors = FALSE)
+df_bic$BIC <- as.vector(bic_arr)
+df_bic <- df_bic[is.finite(df_bic$BIC), ]
+
+ggplot(df_bic, aes(x = factor(G), y = modello, fill = BIC)) +
+  geom_tile() +
+  theme_minimal(base_size = 12) +
+  labs(title="mclust: BIC per numero di cluster e modello",
+       x="G (numero cluster)", y="Modello")
+```
+
+## Cluster e incertezza (probabilità)
+```{r}
+d_plot <- d
+d_plot$cluster <- factor(mc$classification)
+
+# incertezza: 1 - max(probabilità)
+unc <- mc$uncertainty
+d_plot$uncertainty <- unc
+summary(unc)
+```
+
+```{r}
+ggplot(d_plot, aes(x = SiO2, y = FeO, color = cluster, alpha = 1 - pmin(uncertainty, 1))) +
+  geom_point(size=2.3) +
+  theme_minimal(base_size = 12) +
+  labs(title="mclust: cluster (colore) e confidenza (alpha)",
+       subtitle=paste("G =", mc$G, "| modello =", mc$modelName),
+       x="SiO2", y="FeO")
+```
+
+## Esercizi
+1. Aumenta la sovrapposizione tra gruppi (sd più grandi): cosa succede a G?
+2. Confronta `mc$uncertainty` tra campioni: quali sono “di confine”?
+3. In un caso reale, preferiresti probabilità (soft) o etichette (hard)? Perché?

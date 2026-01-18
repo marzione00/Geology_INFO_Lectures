@@ -1,0 +1,227 @@
+---
+title: "MDS classico: rappresentazione metrica delle distanze con cmdscale"
+subtitle: "Clustering applicato alla Geologia (laboratorio R)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+La **Scaling Multidimensionale (MDS)** è una famiglia di metodi che rappresenta campioni in uno spazio a bassa dimensione (tipicamente 2D) cercando di **preservare le distanze** (o l’ordine delle distanze) tra campioni.
+
+- **MDS metrico (classico)**: cerca una configurazione di punti che approssimi le distanze (es. euclidee) e restituisce anche **autovalori** utili a capire quanta informazione entra in 2D.
+- **MDS non‑metrico (NMDS)**: preserva soprattutto l’**ordine** delle distanze; misura la bontà dell’adattamento con lo **stress** (più basso è meglio).
+
+In geologia, MDS è utile per:
+- esplorare **struttura** nei dati prima del clustering
+- valutare l’effetto di una **distanza** (euclidea vs Bray–Curtis vs Gower)
+- identificare campioni **di confine** o outlier in modo visivo.
+
+
+## Cosa faremo in questo notebook
+
+In questo notebook introduciamo il MDS classico come strumento per “vedere” una matrice di distanza in 2D.
+La teoria: a partire dalle distanze tra campioni, MDS trova coordinate che approssimano quelle distanze.
+Questo è utile perché molte analisi (clustering gerarchico, DBSCAN, silhouette) partono proprio da distanze.
+Costruiamo distanze euclidee su dati geochimici standardizzati e applichiamo `cmdscale` con k=2.
+Useremo gli autovalori per stimare quanta informazione entra nelle prime due dimensioni del MDS.
+Creiamo uno scree plot degli autovalori per capire se una rappresentazione 2D è adeguata o troppo compressa.
+Visualizziamo i campioni nel piano MDS e discutiamo cosa significa separazione e sovrapposizione in questo spazio.
+Eseguiamo un controllo quantitativo: correlazione tra distanze originali e distanze nel piano MDS.
+Se la correlazione è bassa, la lettura in 2D può essere fuorviante e dovrai aumentare k o cambiare metrica.
+Obiettivo didattico: usare MDS come diagnostica, non come “grafico finale” senza verifica.
+Questa rappresentazione torna utile anche per spiegare risultati di clustering a chi non vuole leggere tabelle di distanza.
+Nei notebook successivi colleghiamo MDS a heatmap e NMDS per casi non euclidei.
+
+## Funzioni e output (riferimento rapido)
+
+In questo notebook compaiono le funzioni sotto: per ognuna trovi **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=...)`
+- Cosa fa: Associa variabili ad assi/colore/riempimento/trasparenza.
+- Restituisce: Mappatura estetiche.
+
+**`as.matrix`**
+
+- Sintassi minima: `as.matrix(x)`
+- Cosa fa: Converte un oggetto in matrice.
+- Restituisce: Matrice (matrix).
+
+**`as.vector`**
+
+- Sintassi minima: `as.vector(x)`
+- Cosa fa: Converte un oggetto in vettore; utile per “srotolare” una matrice.
+- Restituisce: Vettore.
+
+**`cmdscale`**
+
+- Sintassi minima: `cmdscale(D, k=2, eig=TRUE)`
+- Cosa fa: MDS classico (metrico): trova una rappresentazione in k dimensioni che approssima le distanze D.
+- Restituisce: Coordinate MDS (e autovalori se eig=TRUE).
+
+**`cor`**
+
+- Sintassi minima: `cor(x, y)`
+- Cosa fa: Correlazione: misura relazione lineare tra due variabili (es. distanze originali vs MDS).
+- Restituisce: Numero tra -1 e 1.
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(col1=..., col2=...)`
+- Cosa fa: Crea una tabella: struttura base per dati in R.
+- Restituisce: Tabella (data.frame) con colonne.
+
+**`dist`**
+
+- Sintassi minima: `dist(X, method='euclidean')`
+- Cosa fa: Calcola le distanze tra osservazioni (righe di X).
+- Restituisce: Oggetto 'dist' (distanze tra righe).
+
+**`geom_col`**
+
+- Sintassi minima: `geom_col()`
+- Cosa fa: Barplot dove le altezze sono già nel dataset.
+- Restituisce: Layer barre con y già definita.
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point(size=..., alpha=...)`
+- Cosa fa: Disegna scatter plot.
+- Restituisce: Layer di punti.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(data, aes(...)) + ...`
+- Cosa fa: Crea un grafico definendo dati e mappature; aggiungi layer con geom_*.
+- Restituisce: Oggetto ggplot (grafico).
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=...)`
+- Cosa fa: Imposta titolo, assi e sottotitolo.
+- Restituisce: Etichette.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera numeri casuali da una distribuzione normale.
+- Restituisce: Vettore numerico di lunghezza n.
+
+**`scale`**
+
+- Sintassi minima: `scale(X)`
+- Cosa fa: Standardizza le variabili: fondamentale quando le scale sono diverse.
+- Restituisce: Matrice standardizzata (media≈0, sd≈1 per colonna).
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili risultati che dipendono da numeri casuali.
+- Restituisce: Nessun output visibile; imposta lo stato del generatore casuale.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Tema pulito e leggibile.
+- Restituisce: Tema grafico.
+
+
+## Obiettivi didattici
+- Costruire una matrice di distanza (dist) e applicare MDS classico (`cmdscale`)
+- Interpretare coordinate MDS e autovalori (quanta informazione entra in 2D)
+- Visualizzare i risultati con ggplot2
+
+## Dataset: geochimica semplificata (simulata)
+```{r}
+library(ggplot2)
+
+n <- 150
+d <- data.frame(
+  SiO2 = c(rnorm(n/3, 52, 2), rnorm(n/3, 60, 2), rnorm(n/3, 70, 2)),
+  FeO  = c(rnorm(n/3,  9, 1), rnorm(n/3,  6, 1), rnorm(n/3,  3, 1)),
+  MgO  = c(rnorm(n/3,  7, 1), rnorm(n/3,  3, 1), rnorm(n/3,  1, 0.6)),
+  K2O  = c(rnorm(n/3,  1, 0.3), rnorm(n/3, 2.5, 0.4), rnorm(n/3,  4, 0.5))
+)
+X <- scale(as.matrix(d))
+```
+
+## 1) Matrice delle distanze
+```{r}
+D <- dist(X, method = "euclidean")
+D
+```
+
+## 2) MDS classico (cmdscale)
+`cmdscale` prende una matrice di distanza e restituisce coordinate in k dimensioni.
+```{r}
+mds <- cmdscale(D, k = 2, eig = TRUE)  # eig=TRUE per ottenere gli autovalori
+names(mds)
+```
+
+### Coordinate e autovalori
+```{r}
+coords <- as.data.frame(mds$points)
+names(coords) <- c("Dim1", "Dim2")
+
+eig <- mds$eig
+eig_pos <- eig[eig > 0]
+var_prop <- eig_pos / sum(eig_pos)
+
+# Quota approssimata rappresentata in 2D
+sum(var_prop[1:2])
+```
+
+## 3) Scree plot (autovalori) in ggplot
+```{r}
+df_eig <- data.frame(
+  dim = seq_along(eig_pos),
+  prop = var_prop
+)
+
+ggplot(df_eig, aes(x = dim, y = prop)) +
+  geom_col(alpha = 0.85) +
+  theme_minimal(base_size = 12) +
+  labs(title = "MDS classico: quota di informazione per dimensione",
+       x = "Dimensione", y = "Quota (autovalori positivi normalizzati)")
+```
+
+## 4) Scatter MDS (2D)
+```{r}
+ggplot(coords, aes(x = Dim1, y = Dim2)) +
+  geom_point(alpha = 0.85, size = 2.2) +
+  theme_minimal(base_size = 12) +
+  labs(title = "MDS classico (cmdscale) – rappresentazione 2D",
+       x = "Dimensione 1", y = "Dimensione 2")
+```
+
+## 5) Verifica: distanze originali vs distanze nello spazio MDS
+Se MDS rappresenta bene le distanze, allora le distanze nel piano (Dim1–Dim2) correlano con D.
+```{r}
+D_mds <- dist(as.matrix(coords))
+cor(as.vector(D), as.vector(D_mds))
+```
+
+```{r}
+df_corr <- data.frame(D_orig = as.vector(D), D_mds = as.vector(D_mds))
+
+ggplot(df_corr, aes(x = D_orig, y = D_mds)) +
+  geom_point(alpha = 0.35, size = 1.6) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Confronto distanze: originale vs spazio MDS",
+       x = "Distanza originale", y = "Distanza nel piano MDS")
+```
+
+## Esercizi
+1. Ripeti con distanza Manhattan: cambia la separazione visiva?
+2. Prova `k=3` e calcola quanta quota spiegata entra in 3D.
+3. Identifica “outlier” nello spazio MDS e cerca cosa li rende diversi nei dati originali.

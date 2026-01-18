@@ -1,0 +1,240 @@
+---
+title: "PCA a supporto del clustering: riduzione dimensionale e interpretazione"
+subtitle: "Clustering applicato alla Geologia (laboratorio R)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+La **PCA** (Analisi delle Componenti Principali) è una trasformazione lineare che:
+- combina variabili correlate in nuove variabili (PC1, PC2, …)
+- ordina le componenti per varianza spiegata
+- aiuta a ridurre rumore e dimensioni (utile prima del clustering)
+
+In geologia, le PC possono spesso essere interpretate come gradienti (es. “maficità vs felsicità”, “energia deposizionale”, “contenuto carbonatico”).
+
+
+## Cosa faremo in questo notebook
+
+In questo notebook usiamo la PCA come strumento di supporto prima del clustering.
+La teoria chiave è che la PCA costruisce nuove variabili (componenti) che catturano la varianza in modo ordinato.
+Questo può aiutare quando le variabili originali sono correlate (tipico in geochimica e proprietà fisiche).
+Mostriamo come interpretare i loadings: quali variabili spingono PC1 e PC2 e che significato geologico possono avere.
+Costruiamo uno scree plot in ggplot per capire quanta informazione resta in 2D.
+Proiettiamo i campioni in PC1–PC2 per vedere se emergono gradienti e separazioni potenzialmente clusterizzabili.
+Confrontiamo poi k-means nello spazio originale (scalato) e nello spazio PCA per capire cosa cambia davvero.
+Il punto didattico: PCA non “fa cluster”, ma può rendere il clustering più stabile e interpretabile se usata bene.
+Discutiamo anche i rischi: se butti via componenti importanti, puoi perdere struttura reale nei dati.
+Concludiamo con esercizi che introducono rumore e variabili poco informative per vedere l’effetto sul risultato.
+Questa logica (riduzione dimensionale → clustering → interpretazione) è comune anche in analisi petrologiche reali.
+Obiettivo finale: saper scegliere se usare PCA come pre‑processing e giustificarlo in modo chiaro.
+
+## Funzioni e output (riferimento rapido)
+
+In questa esercitazione compaiono le funzioni sotto: per ognuna trovi **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`GGally::ggpairs`**
+
+- Sintassi minima: `GGally::ggpairs(df, columns=..., aes(...))`
+- Cosa fa: Crea una griglia di scatter/istogrammi/correlazioni per esplorare relazioni tra molte variabili.
+- Restituisce: Matrice di grafici (oggetto ggplot/ggmatrix).
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=..., alpha=...)`
+- Cosa fa: Specifica come variabili → estetiche (assi, colore, riempimento, trasparenza).
+- Restituisce: Mappatura estetiche.
+
+**`as.matrix`**
+
+- Sintassi minima: `as.matrix(x)`
+- Cosa fa: Converte un data.frame/vettore in matrice, spesso richiesta da funzioni di distanza/clustering.
+- Restituisce: Matrice (matrix).
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(col1=..., col2=...)`
+- Cosa fa: Crea una tabella: struttura base per dati in R.
+- Restituisce: Tabella (data.frame) con colonne.
+
+**`element_text`**
+
+- Sintassi minima: `element_text(angle=..., hjust=...)`
+- Cosa fa: Controlla stile del testo (utile per etichette ruotate).
+- Restituisce: Elemento grafico.
+
+**`factor`**
+
+- Sintassi minima: `factor(x)`
+- Cosa fa: Converte un vettore in categoria (utile per colorare in ggplot o fare tabelle).
+- Restituisce: Fattore (categorical).
+
+**`geom_col`**
+
+- Sintassi minima: `geom_col()`
+- Cosa fa: Disegna barre dove y è già una quantità (non fa conteggi come geom_bar).
+- Restituisce: Barplot con altezze già fornite.
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point(size=..., alpha=...)`
+- Cosa fa: Disegna scatter plot: ogni riga = un punto.
+- Restituisce: Layer di punti.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(data, aes(x=..., y=...)) + ...`
+- Cosa fa: Crea un grafico: definisci dati e mappature estetiche, poi aggiungi 'geom_*'.
+- Restituisce: Oggetto ggplot (grafico).
+
+**`kmeans`**
+
+- Sintassi minima: `kmeans(X, centers=k, nstart=25)`
+- Cosa fa: Clustering partizionale: assegna ogni punto a uno dei k cluster minimizzando la varianza intra-cluster.
+- Restituisce: Lista con cluster, centri, tot.withinss, ecc.
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=..., subtitle=...)`
+- Cosa fa: Aggiunge titolo, assi e testo esplicativo: fondamentale in un report.
+- Restituisce: Etichette.
+
+**`prcomp`**
+
+- Sintassi minima: `prcomp(X)`
+- Cosa fa: PCA: produce componenti principali; `x` sono gli score dei campioni, `rotation` i loadings.
+- Restituisce: Lista con rotazioni, scores, varianza.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera numeri casuali da una distribuzione normale (media=mean, deviazione=sd).
+- Restituisce: Vettore numerico di lunghezza n.
+
+**`scale`**
+
+- Sintassi minima: `scale(X)`
+- Cosa fa: Standardizza le variabili: fondamentale quando le scale sono diverse.
+- Restituisce: Matrice con media≈0 e sd≈1 per colonna (se X è matrice).
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili risultati che dipendono da numeri casuali (simulazioni, k-means, ecc.).
+- Restituisce: Nessun output visibile; imposta lo stato del generatore casuale.
+
+**`summary`**
+
+- Sintassi minima: `summary(x)`
+- Cosa fa: Restituisce un riassunto (min, max, quartili, media) o info strutturali a seconda dell’oggetto.
+- Restituisce: Riassunto statistico.
+
+**`theme`**
+
+- Sintassi minima: `theme(...)`
+- Cosa fa: Personalizza elementi (rotazione etichette, legenda, dimensioni).
+- Restituisce: Modifica fine del tema.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Imposta uno stile pulito (sfondo chiaro, griglia leggera).
+- Restituisce: Tema grafico.
+
+
+## Obiettivi didattici
+- Eseguire PCA su dati (scalati) e interpretare loadings
+- Visualizzare campioni nello spazio PC1–PC2
+- Confrontare clustering su spazio originale vs spazio PCA
+
+## Dataset: ossidi (simulati)
+```{r}
+library(ggplot2)
+library(GGally)
+
+n <- 150
+d <- data.frame(
+  SiO2 = c(rnorm(n/3, 52, 2), rnorm(n/3, 60, 2), rnorm(n/3, 70, 2)),
+  FeO  = c(rnorm(n/3,  9, 1), rnorm(n/3,  6, 1), rnorm(n/3,  3, 1)),
+  MgO  = c(rnorm(n/3,  7, 1), rnorm(n/3,  3, 1), rnorm(n/3,  1, 0.6)),
+  K2O  = c(rnorm(n/3,  1, 0.3), rnorm(n/3, 2.5, 0.4), rnorm(n/3,  4, 0.5))
+)
+X <- scale(as.matrix(d))
+```
+
+## Esplorazione rapida (ggpairs)
+```{r}
+GGally::ggpairs(d, columns = 1:4, aes(alpha = 0.6)) +
+  theme_minimal(base_size = 11)
+```
+
+## PCA
+```{r}
+pca <- prcomp(X, center = TRUE, scale. = FALSE)
+summary(pca)
+pca$rotation
+```
+
+### Varianza spiegata: scree plot in ggplot
+```{r}
+var_exp <- pca$sdev^2 / sum(pca$sdev^2)
+dfv <- data.frame(PC = paste0("PC", seq_along(var_exp)), var = var_exp)
+
+ggplot(dfv, aes(x = PC, y = var)) +
+  geom_col(alpha = 0.85) +
+  theme_minimal(base_size = 12) +
+  labs(title="Scree plot – varianza spiegata", x="", y="Quota di varianza") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+## Scatter PC1–PC2
+```{r}
+scores <- as.data.frame(pca$x)
+ggplot(scores, aes(x = PC1, y = PC2)) +
+  geom_point(alpha = 0.75, size = 2.0) +
+  theme_minimal(base_size = 12) +
+  labs(title="PCA – campioni nello spazio PC1–PC2")
+```
+
+## Clustering su spazio PCA vs originale
+```{r}
+set.seed(42)
+km_orig <- kmeans(X, centers = 3, nstart = 30)
+km_pca  <- kmeans(scores[, c("PC1","PC2")], centers = 3, nstart = 30)
+
+d_plot <- d
+d_plot$cl_orig <- factor(km_orig$cluster)
+d_plot$cl_pca  <- factor(km_pca$cluster)
+
+# Confronto su SiO2 vs FeO
+p1 <- ggplot(d_plot, aes(x = SiO2, y = FeO, color = cl_orig)) +
+  geom_point(alpha = 0.85, size = 2.1) +
+  theme_minimal(base_size = 12) +
+  labs(title="k-means su spazio originale (scalato)", x="SiO2", y="FeO")
+
+p2 <- ggplot(d_plot, aes(x = SiO2, y = FeO, color = cl_pca)) +
+  geom_point(alpha = 0.85, size = 2.1) +
+  theme_minimal(base_size = 12) +
+  labs(title="k-means su PC1–PC2", x="SiO2", y="FeO")
+
+p1
+p2
+```
+
+## Interpretazione (spunto)
+- PC1 spesso cattura il gradiente principale (es. felsico↔mafìco).
+- Se i cluster “migliorano” in PCA può significare che hai rimosso rumore/collinearità.
+
+## Esercizi
+1. Esegui clustering usando PC1–PC3 (3D): migliora la separazione?
+2. Aggiungi una variabile rumore (H2O) e osserva l’effetto su PCA e clustering.
+3. Spiega PC1 usando i loadings: quali ossidi pesano di più?

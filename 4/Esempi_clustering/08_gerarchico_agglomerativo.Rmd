@@ -1,0 +1,229 @@
+---
+title: "Clustering gerarchico: linkage, dendrogramma e criteri di taglio"
+subtitle: "Clustering applicato alla Geologia (laboratorio R)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+Nel clustering **gerarchico agglomerativo**:
+1. ogni osservazione parte come cluster singolo
+2. si fondono progressivamente i cluster più simili
+3. il risultato è un **dendrogramma**, che puoi “tagliare” a diverse altezze (diversi *k*)
+
+Il comportamento dipende dalla scelta del **linkage**:
+- single, complete, average, Ward (Ward tende a cluster compatti).
+
+
+## Cosa faremo in questo notebook
+
+Questo notebook introduce il clustering gerarchico, che produce un dendrogramma invece di una sola partizione.
+La teoria centrale è il concetto di linkage: come misuri la distanza tra cluster quando fondi gruppi progressivamente.
+Vedrai che `single`, `complete`, `average` e `Ward` possono generare strutture molto diverse a parità di dati.
+Costruiamo un dataset sedimentologico con carbonati per avere variabili interpretabili e non solo numeri astratti.
+Calcoliamo distanze su dati scalati e costruiamo il dendrogramma con Ward.D2 come caso tipico per cluster compatti.
+Poi confrontiamo i dendrogrammi con altri linkage per riconoscere effetti come chaining e cluster troppo “allungati”.
+Impari a “tagliare” il dendrogramma a k diversi e a confrontare visivamente cosa cambia nei gruppi risultanti.
+La parte didattica è capire che il dendrogramma è una mappa di somiglianze a più livelli, non un oggetto decorativo.
+Discutiamo come scegliere un taglio: criteri numerici aiutano, ma l’interpretazione geologica rimane decisiva.
+Chiudiamo con esercizi che cambiano metrica e linkage per vedere quali scelte sono stabili e quali no.
+Questo approccio è molto usato quando vuoi una visione “multi‑scala” (facies → sottofacies → varianti).
+Se sai leggere un dendrogramma, hai già metà del lavoro fatto nell’interpretazione del clustering.
+
+## Funzioni e output (riferimento rapido)
+
+In questa esercitazione compaiono le funzioni sotto: per ognuna trovi **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=..., alpha=...)`
+- Cosa fa: Specifica come variabili → estetiche (assi, colore, riempimento, trasparenza).
+- Restituisce: Mappatura estetiche.
+
+**`as.matrix`**
+
+- Sintassi minima: `as.matrix(x)`
+- Cosa fa: Converte un data.frame/vettore in matrice, spesso richiesta da funzioni di distanza/clustering.
+- Restituisce: Matrice (matrix).
+
+**`cutree`**
+
+- Sintassi minima: `cutree(hc, k=3)`
+- Cosa fa: Taglia il dendrogramma in k gruppi e assegna un cluster a ogni osservazione.
+- Restituisce: Vettore di etichette cluster.
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(col1=..., col2=...)`
+- Cosa fa: Crea una tabella: struttura base per dati in R.
+- Restituisce: Tabella (data.frame) con colonne.
+
+**`dist`**
+
+- Sintassi minima: `dist(X, method='euclidean')`
+- Cosa fa: Calcola la matrice delle distanze tra osservazioni (righe di X).
+- Restituisce: Oggetto 'dist' (distanze tra righe).
+
+**`factor`**
+
+- Sintassi minima: `factor(x)`
+- Cosa fa: Converte un vettore in categoria (utile per colorare in ggplot o fare tabelle).
+- Restituisce: Fattore (categorical).
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point(size=..., alpha=...)`
+- Cosa fa: Disegna scatter plot: ogni riga = un punto.
+- Restituisce: Layer di punti.
+
+**`ggdendro::dendro_data`**
+
+- Sintassi minima: `ggdendro::dendro_data(hclust_obj)`
+- Cosa fa: Converte un oggetto hclust in dati plottabili con ggplot (segmenti del dendrogramma).
+- Restituisce: Liste di segmenti/etichette per ggplot.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(data, aes(x=..., y=...)) + ...`
+- Cosa fa: Crea un grafico: definisci dati e mappature estetiche, poi aggiungi 'geom_*'.
+- Restituisce: Oggetto ggplot (grafico).
+
+**`hclust`**
+
+- Sintassi minima: `hclust(dist(X), method='ward.D2')`
+- Cosa fa: Clustering gerarchico agglomerativo: costruisce un dendrogramma a partire da distanze.
+- Restituisce: Oggetto hclust (dendrogramma).
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=..., subtitle=...)`
+- Cosa fa: Aggiunge titolo, assi e testo esplicativo: fondamentale in un report.
+- Restituisce: Etichette.
+
+**`pmax`**
+
+- Sintassi minima: `pmax(x, 0)`
+- Cosa fa: Sostituisce valori sotto una soglia (es. evita valori negativi fisicamente impossibili).
+- Restituisce: Vettore numerico.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera numeri casuali da una distribuzione normale (media=mean, deviazione=sd).
+- Restituisce: Vettore numerico di lunghezza n.
+
+**`sapply`**
+
+- Sintassi minima: `sapply(X, FUN)`
+- Cosa fa: Applica una funzione a ogni elemento di una lista/colonne; prova a semplificare l’output.
+- Restituisce: Vettore o matrice semplificata.
+
+**`scale`**
+
+- Sintassi minima: `scale(X)`
+- Cosa fa: Standardizza le variabili: fondamentale quando le scale sono diverse.
+- Restituisce: Matrice con media≈0 e sd≈1 per colonna (se X è matrice).
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili risultati che dipendono da numeri casuali (simulazioni, k-means, ecc.).
+- Restituisce: Nessun output visibile; imposta lo stato del generatore casuale.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Imposta uno stile pulito (sfondo chiaro, griglia leggera).
+- Restituisce: Tema grafico.
+
+
+## Obiettivi didattici
+- Costruire dendrogrammi e capire cosa rappresenta l’“altezza”
+- Confrontare linkages e vedere come cambiano i raggruppamenti
+- Tagliare il dendrogramma a diversi k e confrontare risultati
+
+```{r}
+library(ggplot2)
+library(ggdendro)
+
+n <- 60
+d <- data.frame(
+  sabbia = c(rnorm(n/3, 75, 8), rnorm(n/3, 30, 10), rnorm(n/3, 85, 6)),
+  argilla = c(rnorm(n/3, 10, 4), rnorm(n/3, 35, 8), rnorm(n/3,  5, 3)),
+  CaCO3 = c(rnorm(n/3, 5, 2), rnorm(n/3, 20, 6), rnorm(n/3, 2, 1))
+)
+d[sapply(d, is.numeric)] <- lapply(d[sapply(d, is.numeric)], function(x) pmax(x, 0))
+
+X <- scale(as.matrix(d))
+D <- dist(X)
+```
+
+## Dendrogramma Ward.D2 in ggplot
+```{r}
+hc_ward <- hclust(D, method = "ward.D2")
+dd <- ggdendro::dendro_data(hc_ward)
+
+ggplot() +
+  geom_segment(data = dd$segments,
+               aes(x = x, y = y, xend = xend, yend = yend)) +
+  theme_minimal(base_size = 12) +
+  labs(title="Dendrogramma (Ward.D2)", x="", y="Altezza")
+```
+
+## Confronto linkages: complete vs average vs Ward
+```{r}
+hc_complete <- hclust(D, method = "complete")
+hc_average  <- hclust(D, method = "average")
+
+make_dendro_plot <- function(hc, titolo) {
+  dd <- ggdendro::dendro_data(hc)
+  ggplot() +
+    geom_segment(data = dd$segments,
+                 aes(x=x, y=y, xend=xend, yend=yend)) +
+    theme_minimal(base_size = 12) +
+    labs(title=titolo, x="", y="Altezza")
+}
+
+make_dendro_plot(hc_complete, "Linkage: complete")
+make_dendro_plot(hc_average,  "Linkage: average")
+make_dendro_plot(hc_ward,     "Linkage: Ward.D2")
+```
+
+## Taglio a k diversi e confronto su scatter
+```{r}
+d_plot <- d
+
+d_plot$k2 <- factor(cutree(hc_ward, k=2))
+d_plot$k3 <- factor(cutree(hc_ward, k=3))
+d_plot$k4 <- factor(cutree(hc_ward, k=4))
+
+p2 <- ggplot(d_plot, aes(x = sabbia, y = CaCO3, color = k2)) +
+  geom_point(alpha=0.85, size=2.2) + theme_minimal(base_size=12) +
+  labs(title="Ward tagliato a k=2", x="% sabbia", y="CaCO3 (%)")
+
+p3 <- ggplot(d_plot, aes(x = sabbia, y = CaCO3, color = k3)) +
+  geom_point(alpha=0.85, size=2.2) + theme_minimal(base_size=12) +
+  labs(title="Ward tagliato a k=3", x="% sabbia", y="CaCO3 (%)")
+
+p4 <- ggplot(d_plot, aes(x = sabbia, y = CaCO3, color = k4)) +
+  geom_point(alpha=0.85, size=2.2) + theme_minimal(base_size=12) +
+  labs(title="Ward tagliato a k=4", x="% sabbia", y="CaCO3 (%)")
+
+p2
+p3
+p4
+```
+
+## Esercizi
+1. Quale linkage produce gruppi più coerenti con l’idea di facies?
+2. Ripeti usando distanza Manhattan (su X scalato): cambia il dendrogramma?
+3. In un caso reale, come sceglieresti l’altezza di taglio? (scrivi 5 righe)

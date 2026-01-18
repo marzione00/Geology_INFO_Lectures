@@ -1,6 +1,10 @@
 ---
 title: "Indice – 30 mini‑progetti in R (Base R) per Geologia (testo esteso)"
-output: html_notebook
+output:
+  html_document:
+    df_print: paged
+  html_notebook: default
+  pdf_document: default
 ---
 
 ## Cos'è questa raccolta

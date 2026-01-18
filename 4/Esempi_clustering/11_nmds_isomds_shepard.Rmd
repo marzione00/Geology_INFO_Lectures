@@ -1,0 +1,228 @@
+---
+title: "NMDS con isoMDS: stress, Shepard plot e lettura dei risultati"
+subtitle: "Clustering applicato alla Geologia (laboratorio R)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+La **Scaling Multidimensionale (MDS)** è una famiglia di metodi che rappresenta campioni in uno spazio a bassa dimensione (tipicamente 2D) cercando di **preservare le distanze** (o l’ordine delle distanze) tra campioni.
+
+- **MDS metrico (classico)**: cerca una configurazione di punti che approssimi le distanze (es. euclidee) e restituisce anche **autovalori** utili a capire quanta informazione entra in 2D.
+- **MDS non‑metrico (NMDS)**: preserva soprattutto l’**ordine** delle distanze; misura la bontà dell’adattamento con lo **stress** (più basso è meglio).
+
+In geologia, MDS è utile per:
+- esplorare **struttura** nei dati prima del clustering
+- valutare l’effetto di una **distanza** (euclidea vs Bray–Curtis vs Gower)
+- identificare campioni **di confine** o outlier in modo visivo.
+
+
+## Cosa faremo in questo notebook
+
+Questo notebook presenta il NMDS con `isoMDS`, pensato per distanze non euclidee o relazioni non lineari.
+La teoria: il NMDS preserva soprattutto l’ordine delle distanze (chi è più vicino a chi), non le distanze esatte.
+Introduciamo lo stress come misura di bontà della rappresentazione: più è basso, più l’ordinamento è fedele.
+Costruiamo una distanza Bray–Curtis (implementazione semplice) su dati di abbondanza, tipici in paleoecologia.
+Eseguiamo `isoMDS` e visualizziamo i punti nello spazio NMDS per individuare gruppi e possibili transizioni.
+Ma non ci fermiamo al grafico: costruiamo un Shepard plot, diagnostica fondamentale per valutare l’adattamento.
+Nel Shepard plot confrontiamo distanze originali e distanze nello spazio NMDS, cercando una relazione monotona coerente.
+Discutiamo regole empiriche per lo stress e quando conviene aumentare la dimensione (k=3) o cambiare distanza.
+Questo approccio evita un errore comune: usare NMDS “perché fa un bel grafico” senza controllare la qualità.
+Obiettivo didattico: imparare una procedura di diagnosi (stress + Shepard) prima di interpretare cluster in 2D.
+NMDS è spesso usato insieme a clustering su Bray–Curtis: qui impari a leggere entrambi in modo coerente.
+Quando lavori con dati ecologici o composizionali, NMDS è spesso più adatto del MDS classico.
+
+## Funzioni e output (riferimento rapido)
+
+In questo notebook compaiono le funzioni sotto: per ognuna trovi **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`MASS::isoMDS`**
+
+- Sintassi minima: `MASS::isoMDS(D, k=2)`
+- Cosa fa: NMDS (non-metrico): trova coordinate che preservano l’ordine delle distanze; misura bontà con stress.
+- Restituisce: Lista con $points e $stress.
+
+**`Shepard`**
+
+- Sintassi minima: `MASS::Shepard(D, points)`
+- Cosa fa: Costruisce dati per Shepard plot: confronto distanze originali vs distanze nello spazio MDS/NMDS.
+- Restituisce: Lista con x (distanze) e y (distanze fitte).
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=...)`
+- Cosa fa: Associa variabili ad assi/colore/riempimento/trasparenza.
+- Restituisce: Mappatura estetiche.
+
+**`as.dist`**
+
+- Sintassi minima: `as.dist(mat)`
+- Cosa fa: Converte una matrice quadrata simmetrica in oggetto dist.
+- Restituisce: Oggetto 'dist'.
+
+**`as.matrix`**
+
+- Sintassi minima: `as.matrix(x)`
+- Cosa fa: Converte un oggetto in matrice.
+- Restituisce: Matrice (matrix).
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(col1=..., col2=...)`
+- Cosa fa: Crea una tabella: struttura base per dati in R.
+- Restituisce: Tabella (data.frame) con colonne.
+
+**`dist`**
+
+- Sintassi minima: `dist(X, method='euclidean')`
+- Cosa fa: Calcola le distanze tra osservazioni (righe di X).
+- Restituisce: Oggetto 'dist' (distanze tra righe).
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point(size=..., alpha=...)`
+- Cosa fa: Disegna scatter plot.
+- Restituisce: Layer di punti.
+
+**`geom_smooth`**
+
+- Sintassi minima: `geom_smooth(method='loess', se=FALSE)`
+- Cosa fa: Aggiunge una curva di tendenza (es. Shepard plot) per vedere pattern medio.
+- Restituisce: Curva di smoothing.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(data, aes(...)) + ...`
+- Cosa fa: Crea un grafico definendo dati e mappature; aggiungi layer con geom_*.
+- Restituisce: Oggetto ggplot (grafico).
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=...)`
+- Cosa fa: Imposta titolo, assi e sottotitolo.
+- Restituisce: Etichette.
+
+**`pmin`**
+
+- Sintassi minima: `pmin(x, y)`
+- Cosa fa: Minimo elemento per elemento (utile in Bray–Curtis con min tra abbondanze).
+- Restituisce: Vettore numerico.
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili risultati che dipendono da numeri casuali.
+- Restituisce: Nessun output visibile; imposta lo stato del generatore casuale.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Tema pulito e leggibile.
+- Restituisce: Tema grafico.
+
+
+## Obiettivi didattici
+- Applicare NMDS con `MASS::isoMDS` su una matrice di distanza
+- Interpretare lo **stress**
+- Costruire un **Shepard plot** in ggplot (diagnostica fondamentale)
+
+> Nota: `isoMDS` lavora su una matrice di distanza e restituisce coordinate e stress.
+
+```{r}
+library(ggplot2)
+library(MASS)
+
+# Dataset: abbondanze (simulato) - tipico caso dove usare distanze non euclidee
+set.seed(42)
+n <- 45
+taxa <- paste0("Taxon", 1:6)
+
+A <- matrix(rpois((n/3)*6, lambda=c(10,8,2,1,1,0.5)), ncol=6, byrow=TRUE)
+B <- matrix(rpois((n/3)*6, lambda=c(2,1,6,8,4,3)), ncol=6, byrow=TRUE)
+C <- matrix(rpois((n/3)*6, lambda=c(4,5,3,2,6,1)), ncol=6, byrow=TRUE)
+
+X <- rbind(A,B,C)
+colnames(X) <- taxa
+X <- as.data.frame(X)
+```
+
+## 1) Distanza (Bray–Curtis “manuale” semplificata)
+Per mantenere il notebook auto‑contenuto (senza vegan), calcoliamo una Bray–Curtis semplice:
+\[
+BC(x,y) = 1 - \frac{2\sum \min(x_i, y_i)}{\sum x_i + \sum y_i}
+\]
+```{r}
+bray_curtis <- function(mat) {
+  mat <- as.matrix(mat)
+  n <- nrow(mat)
+  out <- matrix(0, n, n)
+  for (i in 1:n) {
+    for (j in 1:n) {
+      num <- 2 * sum(pmin(mat[i,], mat[j,]))
+      den <- sum(mat[i,]) + sum(mat[j,])
+      out[i,j] <- 1 - num/den
+    }
+  }
+  as.dist(out)
+}
+
+D <- bray_curtis(X)
+```
+
+## 2) NMDS con isoMDS
+```{r}
+set.seed(42)
+fit <- isoMDS(D, k = 2)
+fit$stress
+```
+
+## 3) Scatter NMDS
+```{r}
+coords <- as.data.frame(fit$points)
+names(coords) <- c("NMDS1","NMDS2")
+
+ggplot(coords, aes(x = NMDS1, y = NMDS2)) +
+  geom_point(alpha = 0.85, size = 2.2) +
+  theme_minimal(base_size = 12) +
+  labs(title = "NMDS (isoMDS) – rappresentazione 2D",
+       subtitle = paste("Stress =", round(fit$stress, 3)))
+```
+
+## 4) Shepard plot (diagnostica)
+Il Shepard plot confronta:
+- **distanze originali** (x)
+- **distanze nel piano NMDS** (y)
+
+Se la relazione è monotona e “stretta”, l’NMDS è una buona rappresentazione.
+```{r}
+shep <- Shepard(D, fit$points)
+
+df_s <- data.frame(D_orig = shep$x, D_fit = shep$y)
+
+ggplot(df_s, aes(x = D_orig, y = D_fit)) +
+  geom_point(alpha = 0.35, size = 1.6) +
+  geom_smooth(se = FALSE, method = "loess") +
+  theme_minimal(base_size = 12) +
+  labs(title = "Shepard plot (isoMDS)",
+       x = "Distanza originale", y = "Distanza nel piano NMDS")
+```
+
+## Interpretazione pratica dello stress (regola empirica)
+- ~0.05: eccellente
+- ~0.10: buono
+- ~0.20: accettabile (dipende dal contesto)
+- >0.20: rappresentazione 2D probabilmente insufficiente (prova k=3 o cambia distanza)
+
+## Esercizi
+1. Prova k=3: lo stress diminuisce? vale la pena passare a 3D?
+2. Confronta NMDS con MDS classico su una distanza euclidea: cosa cambia nel Shepard plot?
+3. Spiega perché NMDS è utile quando le distanze non sono “euclidee”.

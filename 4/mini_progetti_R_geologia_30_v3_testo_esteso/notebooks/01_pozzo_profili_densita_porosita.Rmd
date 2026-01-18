@@ -1,6 +1,8 @@
 ---
-title: "01 – Pozzo: profili di densità e porosità lungo la profondità"
-output: html_notebook
+title: '01 – Pozzo: profili di densità e porosità lungo la profondità'
+output:
+  html_document:
+    df_print: paged
 ---
 
 

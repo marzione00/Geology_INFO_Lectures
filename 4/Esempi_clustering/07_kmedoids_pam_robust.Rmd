@@ -1,0 +1,198 @@
+---
+title: "PAM (k-medoids): clustering robusto e confronto con k-means"
+subtitle: "Clustering applicato alla Geologia (laboratorio R)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+**PAM (k-medoids)** è simile a k-means ma usa **medoidi** (osservazioni reali) invece di centroidi.
+Vantaggi:
+- più robusto agli **outlier**
+- può lavorare direttamente su una matrice di distanza
+Svantaggi:
+- più costoso computazionalmente su dataset molto grandi.
+
+
+## Cosa faremo in questo notebook
+
+In questo notebook presentiamo PAM (k-medoids) come alternativa robusta a k-means.
+La teoria: invece di centroidi astratti, PAM usa medoidi, cioè campioni reali che rappresentano ogni cluster.
+Questo rende PAM meno sensibile agli outlier e più adatto quando vuoi “campioni prototipo” interpretabili.
+Costruiamo un dataset con un outlier esplicito per vedere l’effetto in modo controllato.
+Eseguiamo k-means e PAM con lo stesso k e confrontiamo assegnazioni e pattern nei grafici.
+Poi leggiamo i medoidi: quali righe del dataset sono scelte come rappresentanti e che valori hanno.
+La parte didattica è capire quando l’outlier è un rumore da isolare e quando è un dato geologicamente interessante.
+Introduciamo anche l’idea che PAM può lavorare direttamente su una matrice di distanza, non solo su coordinate.
+Questo è utile quando la distanza non è euclidea (Gower, Bray–Curtis) o quando hai dati non standard.
+Concludiamo con esercizi su stabilità e scelta di k per vedere se PAM mantiene cluster più coerenti.
+In sintesi: PAM è un ottimo “secondo metodo” per verificare se i cluster trovati da k-means sono robusti.
+Portati via una regola: se hai outlier importanti o distanze non standard, prova PAM.
+
+## Funzioni e output (riferimento rapido)
+
+In questa esercitazione compaiono le funzioni sotto: per ognuna trovi **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=..., alpha=...)`
+- Cosa fa: Specifica come variabili → estetiche (assi, colore, riempimento, trasparenza).
+- Restituisce: Mappatura estetiche.
+
+**`as.matrix`**
+
+- Sintassi minima: `as.matrix(x)`
+- Cosa fa: Converte un data.frame/vettore in matrice, spesso richiesta da funzioni di distanza/clustering.
+- Restituisce: Matrice (matrix).
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(col1=..., col2=...)`
+- Cosa fa: Crea una tabella: struttura base per dati in R.
+- Restituisce: Tabella (data.frame) con colonne.
+
+**`factor`**
+
+- Sintassi minima: `factor(x)`
+- Cosa fa: Converte un vettore in categoria (utile per colorare in ggplot o fare tabelle).
+- Restituisce: Fattore (categorical).
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point(size=..., alpha=...)`
+- Cosa fa: Disegna scatter plot: ogni riga = un punto.
+- Restituisce: Layer di punti.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(data, aes(x=..., y=...)) + ...`
+- Cosa fa: Crea un grafico: definisci dati e mappature estetiche, poi aggiungi 'geom_*'.
+- Restituisce: Oggetto ggplot (grafico).
+
+**`kmeans`**
+
+- Sintassi minima: `kmeans(X, centers=k, nstart=25)`
+- Cosa fa: Clustering partizionale: assegna ogni punto a uno dei k cluster minimizzando la varianza intra-cluster.
+- Restituisce: Lista con cluster, centri, tot.withinss, ecc.
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=..., subtitle=...)`
+- Cosa fa: Aggiunge titolo, assi e testo esplicativo: fondamentale in un report.
+- Restituisce: Etichette.
+
+**`pam`**
+
+- Sintassi minima: `cluster::pam(X, k=3)  oppure pam(dist, k=...)`
+- Cosa fa: k-medoids: versione robusta di k-means; può usare direttamente distanze.
+- Restituisce: Oggetto pam con clustering e medoidi.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera numeri casuali da una distribuzione normale (media=mean, deviazione=sd).
+- Restituisce: Vettore numerico di lunghezza n.
+
+**`scale`**
+
+- Sintassi minima: `scale(X)`
+- Cosa fa: Standardizza le variabili: fondamentale quando le scale sono diverse.
+- Restituisce: Matrice con media≈0 e sd≈1 per colonna (se X è matrice).
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili risultati che dipendono da numeri casuali (simulazioni, k-means, ecc.).
+- Restituisce: Nessun output visibile; imposta lo stato del generatore casuale.
+
+**`silhouette`**
+
+- Sintassi minima: `cluster::silhouette(cluster, dist(X))`
+- Cosa fa: Per ogni osservazione misura coesione e separazione: valori alti = buona assegnazione.
+- Restituisce: Matrice silhouette (classe 'silhouette').
+
+**`table`**
+
+- Sintassi minima: `table(x)`
+- Cosa fa: Conta quante osservazioni cadono in ciascuna categoria/cluster.
+- Restituisce: Tabella di frequenze.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Imposta uno stile pulito (sfondo chiaro, griglia leggera).
+- Restituisce: Tema grafico.
+
+
+## Obiettivi didattici
+- Capire perché k-means è sensibile agli outlier
+- Applicare PAM e confrontare assegnazioni
+- Interpretare il ruolo dei medoidi (campioni “rappresentativi”)
+
+```{r}
+library(ggplot2)
+library(cluster)
+
+n <- 120
+d <- data.frame(
+  densita = c(rnorm(n, 2.65, 0.08), 3.40),     # outlier
+  porosita = c(rnorm(n, 0.12, 0.05), 0.01),
+  vp_kms = c(rnorm(n, 5.0, 0.6), 7.2)
+)
+
+X <- scale(as.matrix(d))
+```
+
+## k-means vs PAM (k=3)
+```{r}
+set.seed(42)
+km <- kmeans(X, centers = 3, nstart = 50)
+pam3 <- pam(X, k = 3)
+
+table(kmeans = km$cluster)
+table(pam = pam3$clustering)
+```
+
+## Visualizzazione: confronto su densità vs porosità
+```{r}
+df <- d
+df$kmeans <- factor(km$cluster)
+df$pam <- factor(pam3$clustering)
+
+p1 <- ggplot(df, aes(x = densita, y = porosita, color = kmeans)) +
+  geom_point(alpha=0.85, size=2.2) +
+  theme_minimal(base_size = 12) +
+  labs(title="k-means (sensibile agli outlier)", x="Densità", y="Porosità")
+
+p2 <- ggplot(df, aes(x = densita, y = porosita, color = pam)) +
+  geom_point(alpha=0.85, size=2.2) +
+  theme_minimal(base_size = 12) +
+  labs(title="PAM / k-medoids (più robusto)", x="Densità", y="Porosità")
+
+p1
+p2
+```
+
+## Medoidi: quali campioni rappresentano i cluster?
+```{r}
+pam3$medoids
+df[pam3$medoids, ]
+```
+
+## Discussione guidata
+- Se un outlier è “vero” (es. xenolite, campione contaminato), vuoi isolarlo o assorbirlo?
+- PAM può essere utile quando vuoi cluster più robusti e interpretabili.
+
+## Esercizi
+1. Rimuovi l’outlier (ultima riga) e ripeti: i cluster cambiano molto?
+2. Prova k=2..4 e confronta silhouette (su distanze euclidee).
+3. Spiega in 3 righe la differenza concettuale tra centroide e medoide.
