@@ -1,0 +1,279 @@
+---
+title: "Granulometria e velocità di corrente: curva empirica e verifica del fit"
+subtitle: "Laboratorio R – Regressione polinomiale e controllo del fit"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+Nel trasporto sedimentario la dimensione dei granuli mobilizzati dipende dall’energia del flusso.
+Su intervalli limitati, una relazione empirica può essere descritta con una curva semplice.
+Un polinomio di grado 2 cattura una crescita con curvatura senza complicare troppo l’analisi.
+Un grado 3 può aggiungere flessibilità ma rischia oscillazioni non interpretabili.
+R² aggiustato, AIC e BIC aiutano a scegliere la complessità più ragionevole.
+Oltre ai numeri, è importante guardare la curva: deve essere coerente con l’idea di D50 crescente.
+Residui vs fitted verifica se resta una struttura sistematica (es. residui curvi) che indica modello troppo semplice.
+Il QQ plot controlla se i residui mostrano deviazioni grosse (outlier) o code molto pronunciate.
+Un polinomio è valido nel range osservato: in extrapolazione può dare valori non realistici.
+Questo notebook serve a esercitarsi su regressione + verifica, non a sostituire modelli fisici completi.
+Useremo velocità (m/s) e D50 (mm) con rumore compatibile con misure sperimentali.
+Alla fine saprai motivare la scelta del grado con una tabella e due grafici diagnostici.
+
+## Cosa faremo in questo notebook
+
+Simuliamo un dataset di velocità e D50 con trend curvo crescente.
+Plottiamo i dati e osserviamo la forma della relazione.
+Stimiamo gradi 1–3 con `lm`.
+Confrontiamo R² adj, AIC e BIC.
+Tracciamo le curve stimate e verifichiamo se il grado 3 introduce oscillazioni.
+Scegliamo il grado 2 come candidato e produciamo residui vs fitted.
+Produciamo QQ plot dei residui.
+Valutiamo se il lineare lascia residui con curvatura residua.
+Annotiamo perché un modello più semplice può essere preferibile se il miglioramento è minimo.
+Esercizi: restringere il range e vedere se il lineare basta.
+Obiettivo: applicare il workflow in un contesto sedimentologico.
+Chiudiamo con una breve nota su interpolazione vs extrapolazione.
+
+## Funzioni e output (riferimento rapido)
+
+Qui sotto trovi le funzioni usate nel notebook, con **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`AIC`**
+
+- Sintassi minima: `AIC(mod)`
+- Cosa fa: Criterio informativo (più basso=meglio).
+- Restituisce: Numero.
+
+**`BIC`**
+
+- Sintassi minima: `BIC(mod)`
+- Cosa fa: Criterio informativo più severo (più basso=meglio).
+- Restituisce: Numero.
+
+**`I`**
+
+- Sintassi minima: `I(x^2)`
+- Cosa fa: Tratta letteralmente l'espressione (x^2, x^3, ...).
+- Restituisce: Termine in formula.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=...)`
+- Cosa fa: Associa variabili ad assi/estetiche.
+- Restituisce: Mappature estetiche.
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(...)`
+- Cosa fa: Crea una tabella con righe=campioni e colonne=variabili.
+- Restituisce: Tabella (data.frame).
+
+**`fitted`**
+
+- Sintassi minima: `fitted(mod)`
+- Cosa fa: Valori stimati sulle osservazioni.
+- Restituisce: Vettore fitted.
+
+**`geom_hline`**
+
+- Sintassi minima: `geom_hline(yintercept=0)`
+- Cosa fa: Riferimento (residui=0).
+- Restituisce: Linea orizzontale.
+
+**`geom_line`**
+
+- Sintassi minima: `geom_line()`
+- Cosa fa: Linea (curve stimate).
+- Restituisce: Layer linee.
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point()`
+- Cosa fa: Scatter plot.
+- Restituisce: Layer punti.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(df, aes(...)) + ...`
+- Cosa fa: Crea grafico (dati + mappature).
+- Restituisce: Oggetto ggplot.
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=...)`
+- Cosa fa: Titolo e nomi assi.
+- Restituisce: Etichette.
+
+**`lm`**
+
+- Sintassi minima: `lm(y ~ x, data=df)`
+- Cosa fa: Stima una regressione (minimi quadrati).
+- Restituisce: Oggetto 'lm'.
+
+**`pmax`**
+
+- Sintassi minima: `pmax(x, 0)`
+- Cosa fa: Impone un minimo (evita valori negativi non fisici).
+- Restituisce: Vettore numerico.
+
+**`predict`**
+
+- Sintassi minima: `predict(mod, newdata=...)`
+- Cosa fa: Calcola y stimata su nuovi x.
+- Restituisce: Predizioni.
+
+**`residuals`**
+
+- Sintassi minima: `residuals(mod)`
+- Cosa fa: Osservato - stimato.
+- Restituisce: Vettore residui.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera rumore/errore di misura (normale).
+- Restituisce: Vettore numerico.
+
+**`runif`**
+
+- Sintassi minima: `runif(n, min, max)`
+- Cosa fa: Genera valori in un intervallo (uniforme).
+- Restituisce: Vettore numerico.
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili simulazioni/procedure casuali.
+- Restituisce: Nessun output visibile.
+
+**`sort`**
+
+- Sintassi minima: `sort(x)`
+- Cosa fa: Ordina un vettore (utile per x crescente).
+- Restituisce: Vettore ordinato.
+
+**`stat_qq`**
+
+- Sintassi minima: `stat_qq()`
+- Cosa fa: Quantili residui vs quantili normali teorici.
+- Restituisce: QQ plot.
+
+**`stat_qq_line`**
+
+- Sintassi minima: `stat_qq_line()`
+- Cosa fa: Linea di riferimento per QQ plot.
+- Restituisce: Linea QQ.
+
+**`summary`**
+
+- Sintassi minima: `summary(mod)`
+- Cosa fa: Coefficienti, R², R² adj, ecc.
+- Restituisce: Riassunto del modello.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Tema pulito e leggibile.
+- Restituisce: Tema.
+
+
+## Obiettivi didattici
+
+- Stimare regressioni polinomiali (gradi 1–3)
+- Confrontare modelli con R² aggiustato, AIC e BIC
+- Verificare il fit con residui vs fitted e QQ plot
+
+## Dataset (simulato)
+- Predittore: **vel_ms** (m/s)
+- Risposta: **D50_mm** (mm)
+- Intervallo x: 0.1–1.2 m/s
+- Struttura attesa: D50 crescente con velocità, con curvatura (relazione empirica)
+
+```{r}
+library(ggplot2)
+n <- 120
+df <- data.frame(vel_ms = sort(runif(n, 0.1, 1.2)))
+df$D50_mm <- 0.15 + 0.9*df$vel_ms + 0.8*df$vel_ms^2 + rnorm(n, 0, 0.12)
+df$D50_mm <- pmax(df$D50_mm, 0.01)
+```
+
+## Esplorazione grafica
+```{r}
+ggplot(df, aes(x = vel_ms, y = D50_mm)) +
+  geom_point(alpha = 0.85, size = 2.1) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Granulometria (D50) vs velocità (dati simulati)", x = "Velocità (m/s)", y = "D50 (mm)")
+```
+
+## Modelli (grado 1, 2, 3)
+```{r}
+m1 <- lm(D50_mm ~ vel_ms, data = df)
+m2 <- lm(D50_mm ~ vel_ms + I(vel_ms^2), data = df)
+m3 <- lm(D50_mm ~ vel_ms + I(vel_ms^2) + I(vel_ms^3), data = df)
+
+summary(m1)
+summary(m2)
+summary(m3)
+```
+
+## Confronto numerico (R² adj, AIC, BIC)
+```{r}
+data.frame(
+  modello = c("grado1","grado2","grado3"),
+  R2_adj = c(summary(m1)$adj.r.squared, summary(m2)$adj.r.squared, summary(m3)$adj.r.squared),
+  AIC = c(AIC(m1), AIC(m2), AIC(m3)),
+  BIC = c(BIC(m1), BIC(m2), BIC(m3))
+)
+```
+
+## Curve stimate sopra i dati
+```{r}
+grid <- data.frame(vel_ms = seq(min(df$vel_ms), max(df$vel_ms), length.out = 250))
+grid$fit1 <- predict(m1, newdata = grid)
+grid$fit2 <- predict(m2, newdata = grid)
+grid$fit3 <- predict(m3, newdata = grid)
+
+ggplot(df, aes(x = vel_ms, y = D50_mm)) +
+  geom_point(alpha = 0.55, size = 2.0) +
+  geom_line(data = grid, aes(y = fit1), linewidth = 1.0, alpha = 0.9) +
+  geom_line(data = grid, aes(y = fit2), linewidth = 1.0, alpha = 0.9) +
+  geom_line(data = grid, aes(y = fit3), linewidth = 1.0, alpha = 0.9) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Curve stimate: grado 1 vs 2 vs 3", x = "Velocità (m/s)", y = "D50 (mm)")
+```
+
+## Diagnostica: residui vs fitted (modello candidato)
+```{r}
+diag <- data.frame(fitted = fitted(m2), resid = residuals(m2))
+
+ggplot(diag, aes(x = fitted, y = resid)) +
+  geom_point(alpha = 0.75, size = 2.0) +
+  geom_hline(yintercept = 0, linewidth = 0.9, alpha = 0.8) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Residui vs fitted (modello candidato)", x = "Fitted", y = "Residui")
+```
+
+## Diagnostica: QQ plot dei residui (modello candidato)
+```{r}
+diag <- data.frame(resid = residuals(m2))
+
+ggplot(diag, aes(sample = resid)) +
+  stat_qq(alpha = 0.6) +
+  stat_qq_line() +
+  theme_minimal(base_size = 12) +
+  labs(title = "QQ plot dei residui (modello candidato)", x = "Quantili teorici", y = "Quantili campionari")
+```
+
+## Esercizi
+1. Limita i dati a vel_ms < 0.6: il grado 1 è adeguato?
+2. Aumenta la dispersione (sd=0.25): i criteri scelgono un grado più basso?
+3. Scrivi 8–10 righe: perché è pericoloso extrapolare D50 con un polinomio fuori dal range misurato?

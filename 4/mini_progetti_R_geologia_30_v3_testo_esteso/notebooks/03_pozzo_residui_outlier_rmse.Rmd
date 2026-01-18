@@ -1,6 +1,8 @@
 ---
-title: "03 – Pozzo: residui, outlier e qualità del modello"
-output: html_notebook
+title: '03 – Pozzo: residui, outlier e qualità del modello'
+output:
+  html_document:
+    df_print: paged
 ---
 
 

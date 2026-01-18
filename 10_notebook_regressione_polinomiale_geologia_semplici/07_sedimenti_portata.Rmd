@@ -1,0 +1,279 @@
+---
+title: "Sedimento sospeso e portata: curva empirica e verifica del fit"
+subtitle: "Laboratorio R – Regressione polinomiale e controllo del fit"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+La concentrazione di sedimento sospeso tende ad aumentare con la portata, spesso in modo non lineare.
+In letteratura si usano spesso leggi di potenza; qui usiamo polinomi per un esercizio semplice nel range osservato.
+Un polinomio può approssimare una curva convessa (aumento più rapido a portate alte).
+È importante ricordare: il polinomio è una descrizione empirica, non una legge generale.
+Confrontiamo gradi 1–3 con R² aggiustato e AIC/BIC.
+Il confronto grafico delle curve aiuta a evitare modelli che oscillano senza motivo.
+Residui vs fitted controlla se resta curvatura residua o se la varianza aumenta con fitted.
+Il QQ plot evidenzia code lunghe spesso dovute a eventi estremi (piene).
+In dati reali, pochi eventi possono dominare; qui lo vediamo come rumore grande e qualche valore alto.
+Il messaggio didattico è usare diagnostica e prudenza prima di interpretare.
+Il modello va dichiarato valido nel range osservato: extrapolare è rischioso.
+Alla fine saprai produrre una tabella e due grafici diagnostici per un report breve.
+
+## Cosa faremo in questo notebook
+
+Simuliamo portata e SSC con trend crescente convesso.
+Plottiamo i dati e osserviamo la convessità.
+Stimiamo modelli grado 1–3.
+Confrontiamo R² adj, AIC e BIC in tabella.
+Tracciamo le curve stimate e valutiamo se il grado 3 crea oscillazioni.
+Scegliamo grado 2 come candidato e facciamo residui vs fitted.
+Costruiamo QQ plot dei residui.
+Discussione: perché il modello è solo un’approssimazione nel range misurato.
+Esercizi: rimuovere estremi e vedere come cambiano criteri e residui.
+Obiettivo: applicare il workflow a un contesto fluviale/geomorfologico.
+Chiudiamo con una breve nota su come presenteresti il risultato in modo prudente.
+Ripetiamo la regola: numeri + grafici diagnostici.
+
+## Funzioni e output (riferimento rapido)
+
+Qui sotto trovi le funzioni usate nel notebook, con **sintassi minima**, **cosa fa** e **cosa restituisce**.
+
+**`AIC`**
+
+- Sintassi minima: `AIC(mod)`
+- Cosa fa: Criterio informativo (più basso=meglio).
+- Restituisce: Numero.
+
+**`BIC`**
+
+- Sintassi minima: `BIC(mod)`
+- Cosa fa: Criterio informativo più severo (più basso=meglio).
+- Restituisce: Numero.
+
+**`I`**
+
+- Sintassi minima: `I(x^2)`
+- Cosa fa: Tratta letteralmente l'espressione (x^2, x^3, ...).
+- Restituisce: Termine in formula.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=...)`
+- Cosa fa: Associa variabili ad assi/estetiche.
+- Restituisce: Mappature estetiche.
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(...)`
+- Cosa fa: Crea una tabella con righe=campioni e colonne=variabili.
+- Restituisce: Tabella (data.frame).
+
+**`fitted`**
+
+- Sintassi minima: `fitted(mod)`
+- Cosa fa: Valori stimati sulle osservazioni.
+- Restituisce: Vettore fitted.
+
+**`geom_hline`**
+
+- Sintassi minima: `geom_hline(yintercept=0)`
+- Cosa fa: Riferimento (residui=0).
+- Restituisce: Linea orizzontale.
+
+**`geom_line`**
+
+- Sintassi minima: `geom_line()`
+- Cosa fa: Linea (curve stimate).
+- Restituisce: Layer linee.
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point()`
+- Cosa fa: Scatter plot.
+- Restituisce: Layer punti.
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(df, aes(...)) + ...`
+- Cosa fa: Crea grafico (dati + mappature).
+- Restituisce: Oggetto ggplot.
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=...)`
+- Cosa fa: Titolo e nomi assi.
+- Restituisce: Etichette.
+
+**`lm`**
+
+- Sintassi minima: `lm(y ~ x, data=df)`
+- Cosa fa: Stima una regressione (minimi quadrati).
+- Restituisce: Oggetto 'lm'.
+
+**`pmax`**
+
+- Sintassi minima: `pmax(x, 0)`
+- Cosa fa: Impone un minimo (evita valori negativi non fisici).
+- Restituisce: Vettore numerico.
+
+**`predict`**
+
+- Sintassi minima: `predict(mod, newdata=...)`
+- Cosa fa: Calcola y stimata su nuovi x.
+- Restituisce: Predizioni.
+
+**`residuals`**
+
+- Sintassi minima: `residuals(mod)`
+- Cosa fa: Osservato - stimato.
+- Restituisce: Vettore residui.
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera rumore/errore di misura (normale).
+- Restituisce: Vettore numerico.
+
+**`runif`**
+
+- Sintassi minima: `runif(n, min, max)`
+- Cosa fa: Genera valori in un intervallo (uniforme).
+- Restituisce: Vettore numerico.
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Rende riproducibili simulazioni/procedure casuali.
+- Restituisce: Nessun output visibile.
+
+**`sort`**
+
+- Sintassi minima: `sort(x)`
+- Cosa fa: Ordina un vettore (utile per x crescente).
+- Restituisce: Vettore ordinato.
+
+**`stat_qq`**
+
+- Sintassi minima: `stat_qq()`
+- Cosa fa: Quantili residui vs quantili normali teorici.
+- Restituisce: QQ plot.
+
+**`stat_qq_line`**
+
+- Sintassi minima: `stat_qq_line()`
+- Cosa fa: Linea di riferimento per QQ plot.
+- Restituisce: Linea QQ.
+
+**`summary`**
+
+- Sintassi minima: `summary(mod)`
+- Cosa fa: Coefficienti, R², R² adj, ecc.
+- Restituisce: Riassunto del modello.
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Tema pulito e leggibile.
+- Restituisce: Tema.
+
+
+## Obiettivi didattici
+
+- Stimare regressioni polinomiali (gradi 1–3)
+- Confrontare modelli con R² aggiustato, AIC e BIC
+- Verificare il fit con residui vs fitted e QQ plot
+
+## Dataset (simulato)
+- Predittore: **Q_m3s** (m^3/s)
+- Risposta: **SSC_mgL** (mg/L)
+- Intervallo x: 5–220 m^3/s
+- Struttura attesa: concentrazione crescente convessa con portata (trend empirico)
+
+```{r}
+library(ggplot2)
+n <- 140
+df <- data.frame(Q_m3s = sort(runif(n, 5, 220)))
+df$SSC_mgL <- 45 + 0.9*df$Q_m3s + 0.012*df$Q_m3s^2 + rnorm(n, 0, 55)
+df$SSC_mgL <- pmax(df$SSC_mgL, 1)
+```
+
+## Esplorazione grafica
+```{r}
+ggplot(df, aes(x = Q_m3s, y = SSC_mgL)) +
+  geom_point(alpha = 0.85, size = 2.1) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Sedimento sospeso vs portata (dati simulati)", x = "Portata (m^3/s)", y = "SSC (mg/L)")
+```
+
+## Modelli (grado 1, 2, 3)
+```{r}
+m1 <- lm(SSC_mgL ~ Q_m3s, data = df)
+m2 <- lm(SSC_mgL ~ Q_m3s + I(Q_m3s^2), data = df)
+m3 <- lm(SSC_mgL ~ Q_m3s + I(Q_m3s^2) + I(Q_m3s^3), data = df)
+
+summary(m1)
+summary(m2)
+summary(m3)
+```
+
+## Confronto numerico (R² adj, AIC, BIC)
+```{r}
+data.frame(
+  modello = c("grado1","grado2","grado3"),
+  R2_adj = c(summary(m1)$adj.r.squared, summary(m2)$adj.r.squared, summary(m3)$adj.r.squared),
+  AIC = c(AIC(m1), AIC(m2), AIC(m3)),
+  BIC = c(BIC(m1), BIC(m2), BIC(m3))
+)
+```
+
+## Curve stimate sopra i dati
+```{r}
+grid <- data.frame(Q_m3s = seq(min(df$Q_m3s), max(df$Q_m3s), length.out = 250))
+grid$fit1 <- predict(m1, newdata = grid)
+grid$fit2 <- predict(m2, newdata = grid)
+grid$fit3 <- predict(m3, newdata = grid)
+
+ggplot(df, aes(x = Q_m3s, y = SSC_mgL)) +
+  geom_point(alpha = 0.55, size = 2.0) +
+  geom_line(data = grid, aes(y = fit1), linewidth = 1.0, alpha = 0.9) +
+  geom_line(data = grid, aes(y = fit2), linewidth = 1.0, alpha = 0.9) +
+  geom_line(data = grid, aes(y = fit3), linewidth = 1.0, alpha = 0.9) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Curve stimate: grado 1 vs 2 vs 3", x = "Portata (m^3/s)", y = "SSC (mg/L)")
+```
+
+## Diagnostica: residui vs fitted (modello candidato)
+```{r}
+diag <- data.frame(fitted = fitted(m2), resid = residuals(m2))
+
+ggplot(diag, aes(x = fitted, y = resid)) +
+  geom_point(alpha = 0.75, size = 2.0) +
+  geom_hline(yintercept = 0, linewidth = 0.9, alpha = 0.8) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Residui vs fitted (modello candidato)", x = "Fitted", y = "Residui")
+```
+
+## Diagnostica: QQ plot dei residui (modello candidato)
+```{r}
+diag <- data.frame(resid = residuals(m2))
+
+ggplot(diag, aes(sample = resid)) +
+  stat_qq(alpha = 0.6) +
+  stat_qq_line() +
+  theme_minimal(base_size = 12) +
+  labs(title = "QQ plot dei residui (modello candidato)", x = "Quantili teorici", y = "Quantili campionari")
+```
+
+## Esercizi
+1. Rimuovi i 5 valori più alti di Q_m3s e ripeti: il grado scelto cambia?
+2. Aumenta n a 250: i criteri diventano più stabili?
+3. Scrivi 8–10 righe: perché devi dichiarare il range di validità di un fit empirico?
