@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.2)  7 JAN 2026 12:24
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.2)  19 JAN 2026 11:32
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1095,8 +1095,12 @@ Package pdftex.def Info: micro_profile_sio2_line.pdf  used on input line 553.
 File: morf_summary_table.pdf Graphic file (type pdf)
 <use morf_summary_table.pdf>
 Package pdftex.def Info: morf_summary_table.pdf  used on input line 600.
-(pdftex.def)             Requested size: 138.748pt x 83.2488pt.
- [31
+(pdftex.def)             Requested size: 330.05171pt x 198.03183pt.
+
+Overfull \vbox (45.26445pt too high) detected at line 600
+ []
+
+[31
 
  <./morf_summary_table.pdf>] [32
 
@@ -1122,15 +1126,14 @@ Package pdftex.def Info: pca_ind.pdf  used on input line 665.
 <pca_var.pdf, id=462, 722.7pt x 433.62pt>
 File: pca_var.pdf Graphic file (type pdf)
 <use pca_var.pdf>
-Package pdftex.def Info: pca_var.pdf  used on input line 680.
-(pdftex.def)             Requested size: 82.50775pt x 49.50464pt.
+Package pdftex.def Info: pca_var.pdf  used on input line 681.
+(pdftex.def)             Requested size: 165.02585pt x 99.01591pt.
 <pca_biplot.pdf, id=463, 722.7pt x 433.62pt>
 File: pca_biplot.pdf Graphic file (type pdf)
 <use pca_biplot.pdf>
-Package pdftex.def Info: pca_biplot.pdf  used on input line 680.
-(pdftex.def)             Requested size: 82.50775pt x 49.50464pt.
-
-[36
+Package pdftex.def Info: pca_biplot.pdf  used on input line 681.
+(pdftex.def)             Requested size: 165.02585pt x 99.01591pt.
+ [36
 
  <./pca_var.pdf> <./pca_biplot.pdf>] [37
 
@@ -1138,7 +1141,7 @@ Package pdftex.def Info: pca_biplot.pdf  used on input line 680.
 <clust_wss.pdf, id=489, 722.7pt x 433.62pt>
 File: clust_wss.pdf Graphic file (type pdf)
 <use clust_wss.pdf>
-Package pdftex.def Info: clust_wss.pdf  used on input line 711.
+Package pdftex.def Info: clust_wss.pdf  used on input line 712.
 (pdftex.def)             Requested size: 132.0102pt x 79.20612pt.
  [38
 
@@ -1146,15 +1149,16 @@ Package pdftex.def Info: clust_wss.pdf  used on input line 711.
 <clust_kmeans.pdf, id=502, 722.7pt x 433.62pt>
 File: clust_kmeans.pdf Graphic file (type pdf)
 <use clust_kmeans.pdf>
-Package pdftex.def Info: clust_kmeans.pdf  used on input line 731.
+Package pdftex.def Info: clust_kmeans.pdf  used on input line 732.
 (pdftex.def)             Requested size: 132.0102pt x 79.20612pt.
- [39
+
+[39
 
  <./clust_kmeans.pdf>]
 <clust_dend.pdf, id=518, 722.7pt x 433.62pt>
 File: clust_dend.pdf Graphic file (type pdf)
 <use clust_dend.pdf>
-Package pdftex.def Info: clust_dend.pdf  used on input line 747.
+Package pdftex.def Info: clust_dend.pdf  used on input line 748.
 (pdftex.def)             Requested size: 132.0102pt x 79.20612pt.
  [40
 
@@ -1164,7 +1168,7 @@ Package pdftex.def Info: clust_dend.pdf  used on input line 747.
 <micro_cluster.pdf, id=538, 722.7pt x 433.62pt>
 File: micro_cluster.pdf Graphic file (type pdf)
 <use micro_cluster.pdf>
-Package pdftex.def Info: micro_cluster.pdf  used on input line 771.
+Package pdftex.def Info: micro_cluster.pdf  used on input line 772.
 (pdftex.def)             Requested size: 138.748pt x 83.2488pt.
  [42
 
@@ -1174,15 +1178,14 @@ Package pdftex.def Info: micro_cluster.pdf  used on input line 771.
 <boot_diff.pdf, id=562, 722.7pt x 433.62pt>
 File: boot_diff.pdf Graphic file (type pdf)
 <use boot_diff.pdf>
-Package pdftex.def Info: boot_diff.pdf  used on input line 802.
+Package pdftex.def Info: boot_diff.pdf  used on input line 803.
 (pdftex.def)             Requested size: 138.748pt x 83.2488pt.
 <boot_mg_mean.pdf, id=563, 722.7pt x 433.62pt>
 File: boot_mg_mean.pdf Graphic file (type pdf)
 <use boot_mg_mean.pdf>
-Package pdftex.def Info: boot_mg_mean.pdf  used on input line 802.
+Package pdftex.def Info: boot_mg_mean.pdf  used on input line 803.
 (pdftex.def)             Requested size: 138.748pt x 83.2488pt.
-
-[44
+ [44
 
  <./boot_diff.pdf> <./boot_mg_mean.pdf>] [45
 
@@ -1190,18 +1193,17 @@ Package pdftex.def Info: boot_mg_mean.pdf  used on input line 802.
 <pred_prob_hist.pdf, id=590, 722.7pt x 433.62pt>
 File: pred_prob_hist.pdf Graphic file (type pdf)
 <use pred_prob_hist.pdf>
-Package pdftex.def Info: pred_prob_hist.pdf  used on input line 835.
+Package pdftex.def Info: pred_prob_hist.pdf  used on input line 836.
 (pdftex.def)             Requested size: 112.7231pt x 67.63385pt.
  [46
 
- <./pred_prob_hist.pdf>]
-[47
+ <./pred_prob_hist.pdf>] [47
 
 ]
 <trend_models.pdf, id=614, 722.7pt x 433.62pt>
 File: trend_models.pdf Graphic file (type pdf)
 <use trend_models.pdf>
-Package pdftex.def Info: trend_models.pdf  used on input line 864.
+Package pdftex.def Info: trend_models.pdf  used on input line 865.
 (pdftex.def)             Requested size: 121.39072pt x 72.83443pt.
  [48
 
@@ -1209,7 +1211,7 @@ Package pdftex.def Info: trend_models.pdf  used on input line 864.
 <trend_residuals.pdf, id=632, 722.7pt x 433.62pt>
 File: trend_residuals.pdf Graphic file (type pdf)
 <use trend_residuals.pdf>
-Package pdftex.def Info: trend_residuals.pdf  used on input line 880.
+Package pdftex.def Info: trend_residuals.pdf  used on input line 881.
 (pdftex.def)             Requested size: 132.0102pt x 79.20612pt.
  [49
 
@@ -1255,7 +1257,7 @@ m Files/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb><C:/Program Files/MiKTeX/font
 s/type1/urw/times/utmb8a.pfb><C:/Program Files/MiKTeX/fonts/type1/urw/times/utm
 r8a.pfb><C:/Program Files/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
 Output written on presentazione_dataset_notebook_TEXTBOOK_v3.pdf (51 pages, 389
-8105 bytes).
+8090 bytes).
 PDF statistics:
  739 PDF objects out of 1000 (max. 8388607)
  109 named destinations out of 1000 (max. 500000)

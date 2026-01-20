@@ -1,0 +1,202 @@
+[
+  {
+    "name": "Idrologia di bacino (mensile)",
+    "slug": "idro_bacino_mensile",
+    "task": "Regressione: prevedere sediment_load_kt; Destagionalizzazione: temp/precip/discharge; PCA: variabili idro-climatiche",
+    "time_frequency": "monthly",
+    "notes": "Serie 2006-2025 con stagionalità annuale, trend lieve e rumore; alcuni valori mancanti.",
+    "filename": "dataset_01_idro_bacino_mensile.csv",
+    "rows": 240,
+    "cols": 7
+  },
+  {
+    "name": "Sorgente carsica (giornaliero)",
+    "slug": "sorgente_carsica_giornaliero",
+    "task": "Regressione: prevedere spring_discharge_m3s; Destagionalizzazione: air_temp_C/evapotransp_mm; PCA: variabili meteo-idro",
+    "time_frequency": "daily",
+    "notes": "Stagionalità annuale e risposta non lineare della portata all'antecedente di pioggia.",
+    "filename": "dataset_02_sorgente_carsica_giornaliero.csv",
+    "rows": 2191,
+    "cols": 8
+  },
+  {
+    "name": "Monitoraggio falda (settimanale)",
+    "slug": "monitoraggio_falda_settimanale",
+    "task": "Regressione: prevedere gw_level_m; Destagionalizzazione: pumping/recharge; PCA: idro-forzanti",
+    "time_frequency": "weekly",
+    "notes": "Trend crescente del pompaggio, stagionalità annuale, rumore e valori mancanti.",
+    "filename": "dataset_03_monitoraggio_falda_settimanale.csv",
+    "rows": 731,
+    "cols": 5
+  },
+  {
+    "name": "Morfodinamica costiera (giornaliero)",
+    "slug": "morfodinamica_costiera_giornaliero",
+    "task": "Regressione: prevedere shoreline_change_m; Destagionalizzazione: wave_height_m/wind; PCA: condizioni marine-met",
+    "time_frequency": "daily",
+    "notes": "Include eventi di tempesta (storm_flag) con impatto impulsivo e deriva lenta.",
+    "filename": "dataset_04_morfodinamica_costiera_giornaliero.csv",
+    "rows": 2192,
+    "cols": 8
+  },
+  {
+    "name": "Frana: spostamento e fattori scatenanti (giornaliero)",
+    "slug": "frana_spostamento_giornaliero",
+    "task": "Regressione: prevedere displacement_rate_mmday; Destagionalizzazione: temp/vegetation; PCA: meteo+stato suolo",
+    "time_frequency": "daily",
+    "notes": "Presenza di soglia su umidità del suolo; include variabile cumulativa.",
+    "filename": "dataset_05_frana_spostamento_giornaliero.csv",
+    "rows": 2191,
+    "cols": 9
+  },
+  {
+    "name": "Bilancio di massa glaciale (mensile)",
+    "slug": "bilancio_massa_glaciale_mensile",
+    "task": "Regressione: prevedere mass_balance_mmWE; Destagionalizzazione: temperature/precip; PCA: variabili energetiche",
+    "time_frequency": "monthly",
+    "notes": "Trend di riscaldamento e riduzione albedo; stagionalità forte.",
+    "filename": "dataset_06_bilancio_massa_glaciale_mensile.csv",
+    "rows": 336,
+    "cols": 7
+  },
+  {
+    "name": "Vulcano: gas + sismicità + deformazione (settimanale)",
+    "slug": "monitoraggio_vulcanico_settimanale",
+    "task": "Regressione: prevedere plume_height_km; Destagionalizzazione: rain/gas; PCA: variabili di monitoraggio",
+    "time_frequency": "weekly",
+    "notes": "Include pulsazioni rare (pulses) implicite nella dinamica; stagionalità meteoclimatica.",
+    "filename": "dataset_07_monitoraggio_vulcanico_settimanale.csv",
+    "rows": 835,
+    "cols": 7
+  },
+  {
+    "name": "Lago: stratificazione e ossigeno (settimanale)",
+    "slug": "lago_ossigeno_settimanale",
+    "task": "Regressione: prevedere hypolimnion_DO_mgL; Destagionalizzazione: temperature/chl; PCA: variabili fisico-biogeochimiche",
+    "time_frequency": "weekly",
+    "notes": "Stagionalità annuale; dinamica DO influenzata da temperatura e produttività (clorofilla).",
+    "filename": "dataset_08_lago_ossigeno_settimanale.csv",
+    "rows": 574,
+    "cols": 7
+  },
+  {
+    "name": "Delta: subsidenza e forzanti (mensile)",
+    "slug": "delta_subsidenza_mensile",
+    "task": "Regressione: prevedere subsidence_rate_mmmo; Destagionalizzazione: estrazione/Q; PCA: forzanti idro-sedimentarie",
+    "time_frequency": "monthly",
+    "notes": "Trend di estrazione e livello mare; subsidenza legata a estrazione e apporto sedimentario.",
+    "filename": "dataset_09_delta_subsidenza_mensile.csv",
+    "rows": 264,
+    "cols": 7
+  },
+  {
+    "name": "Pozzo geotermico (giornaliero)",
+    "slug": "pozzo_geotermico_giornaliero",
+    "task": "Regressione: prevedere enthalpy_kJkg; Destagionalizzazione: ambient_temp_C/reinjection; PCA: parametri operativi",
+    "time_frequency": "daily",
+    "notes": "Stagionalità ambientale + dinamica operativa (reiniezione).",
+    "filename": "dataset_10_pozzo_geotermico_giornaliero.csv",
+    "rows": 3653,
+    "cols": 7
+  },
+  {
+    "name": "Permafrost: spessore strato attivo (mensile)",
+    "slug": "permafrost_strato_attivo_mensile",
+    "task": "Regressione: prevedere active_layer_thickness_cm; Destagionalizzazione: temperature/snow; PCA: variabili termo-idrologiche",
+    "time_frequency": "monthly",
+    "notes": "Trend di riscaldamento e aumento dello strato attivo; stagionalità forte.",
+    "filename": "dataset_11_permafrost_strato_attivo_mensile.csv",
+    "rows": 312,
+    "cols": 7
+  },
+  {
+    "name": "Isola di calore urbana (orario)",
+    "slug": "isola_calore_urbana_orario",
+    "task": "Regressione: prevedere UHI_intensity_C; Destagionalizzazione: rimuovere ciclo giornaliero e annuale; PCA: meteo + temperature",
+    "time_frequency": "hourly",
+    "notes": "Doppia stagionalità (diurna+annuale); utile per STL con periodi 24 e 24*365.",
+    "filename": "dataset_12_isola_calore_urbana_orario.csv",
+    "rows": 17520,
+    "cols": 8
+  },
+  {
+    "name": "Geochimica del suolo multi-sito (mensile)",
+    "slug": "geochimica_suolo_multisito_mensile",
+    "task": "Regressione: prevedere contamination_index; Destagionalizzazione: variabili influenzate dall'umidità; PCA: metalli+proprietà suolo",
+    "time_frequency": "monthly",
+    "notes": "40 siti con lat/lon e differenze di background; stagionalità mediata da umidità del suolo.",
+    "filename": "dataset_13_geochimica_suolo_multisito_mensile.csv",
+    "rows": 2880,
+    "cols": 14
+  },
+  {
+    "name": "Polveri atmosferiche e siccità (mensile)",
+    "slug": "polveri_siccita_mensile",
+    "task": "Regressione: prevedere PM10_ugm3; Destagionalizzazione: vento/precip/veg; PCA: clima-siccità-polveri",
+    "time_frequency": "monthly",
+    "notes": "Trend lento verso condizioni più secche; stagionalità annuale.",
+    "filename": "dataset_14_polveri_siccita_mensile.csv",
+    "rows": 300,
+    "cols": 7
+  },
+  {
+    "name": "Sismicità indotta e fluidi (giornaliero)",
+    "slug": "sismicita_indotta_giornaliero",
+    "task": "Regressione: prevedere max_magnitude; Destagionalizzazione: injection_rate_norm; PCA: metriche sismiche",
+    "time_frequency": "daily",
+    "notes": "Conteggi Poisson (discreti), variabilità multi-annuale e lieve stagionalità.",
+    "filename": "dataset_15_sismicita_indotta_giornaliero.csv",
+    "rows": 5844,
+    "cols": 8
+  },
+  {
+    "name": "Invasi: sedimentazione e perdita capacità (mensile)",
+    "slug": "invasi_sedimentazione_mensile",
+    "task": "Regressione: prevedere sediment_influx_Mt; Destagionalizzazione: inflow; PCA: forzanti bacino-uso suolo",
+    "time_frequency": "monthly",
+    "notes": "Include componente impulsiva (storm_index) e cumulativa (capacity_loss).",
+    "filename": "dataset_16_invasi_sedimentazione_mensile.csv",
+    "rows": 372,
+    "cols": 7
+  },
+  {
+    "name": "Grotta carbonatica: dripwater e crescita speleotema (mensile)",
+    "slug": "grotta_dripwater_mensile",
+    "task": "Regressione: prevedere stalagmite_growth_mmmo; Destagionalizzazione: rain/temp/CO2; PCA: geochimica+idrologia",
+    "time_frequency": "monthly",
+    "notes": "Stagionalità annuale e legami fisico-chimici semplificati.",
+    "filename": "dataset_17_grotta_dripwater_mensile.csv",
+    "rows": 216,
+    "cols": 8
+  },
+  {
+    "name": "Intrusione salina in falda costiera (settimanale)",
+    "slug": "intrusione_salina_settimanale",
+    "task": "Regressione: prevedere salinity_gL; Destagionalizzazione: sea_level/pumping; PCA: variabili idro-costiere",
+    "time_frequency": "weekly",
+    "notes": "Trend del livello mare e risposta non lineare alla diminuzione del carico idraulico.",
+    "filename": "dataset_18_intrusione_salina_settimanale.csv",
+    "rows": 783,
+    "cols": 6
+  },
+  {
+    "name": "Versante: runoff ed erosione (mensile)",
+    "slug": "erosione_versante_mensile",
+    "task": "Regressione: prevedere erosion_tha_mo; Destagionalizzazione: pioggia/vegetazione; PCA: controlli idro-vegetazionali",
+    "time_frequency": "monthly",
+    "notes": "Stagionalità legata a pioggia e copertura vegetale.",
+    "filename": "dataset_19_erosione_versante_mensile.csv",
+    "rows": 252,
+    "cols": 7
+  },
+  {
+    "name": "Chimica carbonatica marina (mensile)",
+    "slug": "chimica_carbonatica_marina_mensile",
+    "task": "Regressione: prevedere carbonate_calcification_rate; Destagionalizzazione: SST/pCO2; PCA: variabili oceanografiche",
+    "time_frequency": "monthly",
+    "notes": "Trend di aumento pCO2 (acidificazione) e doppia influenza stagionale su pH e saturazione.",
+    "filename": "dataset_20_chimica_carbonatica_marina_mensile.csv",
+    "rows": 432,
+    "cols": 8
+  }
+]

@@ -1,0 +1,460 @@
+---
+title: "Carbonati e distanza dalla costa: polinomi ortogonali vs raw"
+subtitle: "Laboratorio R – regressione polinomiale e verifica del fit"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+Quando il grado aumenta, le potenze raw (x, x^2, x^3, …) diventano molto correlate tra loro.
+Questo può rendere i coefficienti instabili e difficili da stimare con precisione (collinearità).
+La funzione `poly(x, degree)` (default raw=FALSE) costruisce polinomi ortogonali: i regressori sono meno correlati.
+I polinomi ortogonali spesso migliorano la stabilità numerica, soprattutto per gradi medio‑alti.
+Il rovescio della medaglia è che i coefficienti non sono direttamente interpretabili come ‘peso di x^2’ ecc.
+In molti report introduttivi, l’obiettivo non è interpretare i coefficienti, ma stimare una curva credibile.
+Qui useremo un esempio sedimentologico: %CaCO3 che varia con distanza dalla costa, con leggera curvatura.
+Mostreremo due fit paralleli: raw (poly raw=TRUE) e ortogonale (poly default).
+Confronteremo prestazioni con RMSE/MAE e AIC/BIC e poi guarderemo le curve.
+Se i risultati sono simili, conviene preferire l’approccio più stabile e pulito.
+Come sempre, la scelta finale passa per diagnostica dei residui.
+Questo notebook ti fa vedere ‘lo stesso polinomio’ scritto in due modi diversi.
+
+## Cosa faremo in questo notebook
+
+Simuliamo distanza dalla costa e CaCO3% con un trend curvo e rumore.
+Creiamo una classe di ambiente (interno/medio/esterno) per colorare i punti.
+Plottiamo i dati e discutiamo la plausibilità del trend (percentuale tra 0 e 100).
+Stimiamo gradi 1–6 con due approcci: poly raw e poly ortogonale.
+Costruiamo due tabelle di confronto e scegliamo un grado ‘candidato’ (BIC).
+Disegniamo le curve stimate in modo colorato e confrontiamo forma e stabilità.
+Scegliamo un modello finale e facciamo diagnostica residui vs fitted e QQ plot.
+Discutiamo: in che senso gli ortogonali aiutano quando i gradi crescono?
+Esercizi: aumentare il grado massimo e osservare se il raw diventa ‘nervoso’.
+Obiettivo: scegliere tra raw e ortogonale in modo consapevole.
+Concludiamo con una mini‑linea guida: quando raw è ok e quando ortogonale è meglio.
+Scriviamo un paragrafo finale in stile relazione di laboratorio.
+
+## Funzioni e output (riferimento rapido)
+
+Qui trovi le funzioni usate nel notebook con **sintassi minima**, **cosa fa** e **cosa produce**.
+
+**`abs`**
+
+- Sintassi minima: `abs(x)`
+- Cosa fa: Valore assoluto (MAE, errori senza segno).
+- Cosa produce: number/vector
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=...)`
+- Cosa fa: Associa variabili ad assi/colore/riempimento.
+- Cosa produce: aesthetic mapping
+
+**`AIC`**
+
+- Sintassi minima: `AIC(mod)`
+- Cosa fa: Criterio informativo (più basso = meglio; bilancia fit e complessità).
+- Cosa produce: number
+
+**`as.character`**
+
+- Sintassi minima: `as.character(x)`
+- Cosa fa: Converte un oggetto in stringa (utile come chiave per liste).
+- Cosa produce: character
+
+**`as.formula`**
+
+- Sintassi minima: `as.formula('y ~ x')`
+- Cosa fa: Converte una stringa in formula R, evitando che `d` resti simbolico nel modello.
+- Cosa produce: formula
+
+**`BIC`**
+
+- Sintassi minima: `BIC(mod)`
+- Cosa fa: Criterio informativo più conservativo (più basso = meglio).
+- Cosa produce: number
+
+**`c`**
+
+- Sintassi minima: `c(a,b,...)`
+- Cosa fa: Concatena valori in un vettore.
+- Cosa produce: vector
+
+**`cut`**
+
+- Sintassi minima: `cut(x, breaks=..., labels=...)`
+- Cosa fa: Divide una variabile continua in classi (bin).
+- Cosa produce: factor
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(...)`
+- Cosa fa: Crea una tabella con righe=campioni e colonne=variabili.
+- Cosa produce: data.frame
+
+**`fitted`**
+
+- Sintassi minima: `fitted(mod)`
+- Cosa fa: Valori stimati sulle osservazioni.
+- Cosa produce: numeric vector
+
+**`geom_hline`**
+
+- Sintassi minima: `geom_hline(yintercept=0)`
+- Cosa fa: Linea orizzontale di riferimento (residui).
+- Cosa produce: layer
+
+**`geom_line`**
+
+- Sintassi minima: `geom_line()`
+- Cosa fa: Aggiunge linee (curve stimate).
+- Cosa produce: layer
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point()`
+- Cosa fa: Aggiunge punti (scatter plot).
+- Cosa produce: layer
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(df, aes(...)) + ...`
+- Cosa fa: Crea un grafico (dati + mappature) a cui si aggiungono layer.
+- Cosa produce: ggplot object
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=..., color=...)`
+- Cosa fa: Aggiunge titolo ed etichette assi/legenda.
+- Cosa produce: labels
+
+**`library`**
+
+- Sintassi minima: `library(pkg)`
+- Cosa fa: Carica un pacchetto rendendo disponibili le sue funzioni (es. ggplot2, MASS, boot).
+- Cosa produce: none (carica pacchetto)
+
+**`list`**
+
+- Sintassi minima: `list(...)`
+- Cosa fa: Crea una lista (contenitore per modelli o risultati).
+- Cosa produce: list
+
+**`lm`**
+
+- Sintassi minima: `lm(y ~ x, data=df)`
+- Cosa fa: Stima una regressione ai minimi quadrati (lineare nei parametri).
+- Cosa produce: lm object
+
+**`mae`**
+
+- Sintassi minima: `mae(mod)`
+- Cosa fa: Calcola MAE = mean(|residui|) (stessa unità della risposta).
+- Cosa produce: number
+
+**`max`**
+
+- Sintassi minima: `max(x)`
+- Cosa fa: Restituisce il massimo di un vettore.
+- Cosa produce: number
+
+**`mean`**
+
+- Sintassi minima: `mean(x)`
+- Cosa fa: Media aritmetica (qui: media di residui/assoluti per RMSE/MAE).
+- Cosa produce: number
+
+**`min`**
+
+- Sintassi minima: `min(x)`
+- Cosa fa: Restituisce il minimo di un vettore.
+- Cosa produce: number
+
+**`order`**
+
+- Sintassi minima: `order(x)`
+- Cosa fa: Indici che ordinano un vettore (utile per ordinare tabelle).
+- Cosa produce: index vector
+
+**`paste`**
+
+- Sintassi minima: `paste(..., sep=' ')`
+- Cosa fa: Concatena stringhe (qui per costruire formule).
+- Cosa produce: character
+
+**`paste0`**
+
+- Sintassi minima: `paste0(...)`
+- Cosa fa: Concatena stringhe senza separatore (molto usato per costruire formule con d).
+- Cosa produce: character
+
+**`pmax`**
+
+- Sintassi minima: `pmax(x, 0)`
+- Cosa fa: Impone un minimo (evita valori non fisici, es. negativi).
+- Cosa produce: vector
+
+**`pmin`**
+
+- Sintassi minima: `pmin(x, 100)`
+- Cosa fa: Impone un massimo (utile per percentuali/limiti).
+- Cosa produce: vector
+
+**`predict`**
+
+- Sintassi minima: `predict(mod, newdata=grid, ...)`
+- Cosa fa: Calcola predizioni su nuovi dati; per logistica con type='response' restituisce probabilità.
+- Cosa produce: predictions
+
+**`rbind`**
+
+- Sintassi minima: `rbind(a,b,...)`
+- Cosa fa: Combina righe.
+- Cosa produce: matrix/data.frame
+
+**`residuals`**
+
+- Sintassi minima: `residuals(mod)`
+- Cosa fa: Residui: osservato - stimato.
+- Cosa produce: numeric vector
+
+**`rmse`**
+
+- Sintassi minima: `rmse(mod)`
+- Cosa fa: Calcola RMSE = sqrt(mean(residui^2)) (stessa unità della risposta).
+- Cosa produce: number
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera rumore casuale con distribuzione normale.
+- Cosa produce: numeric vector
+
+**`runif`**
+
+- Sintassi minima: `runif(n, min, max)`
+- Cosa fa: Genera valori casuali uniformi in un intervallo.
+- Cosa produce: numeric vector
+
+**`sapply`**
+
+- Sintassi minima: `sapply(X, FUN)`
+- Cosa fa: Applica FUN a ogni elemento e semplifica (utile per tabella metriche).
+- Cosa produce: vector/matrix
+
+**`scale_color_brewer`**
+
+- Sintassi minima: `scale_color_brewer(palette='Dark2')`
+- Cosa fa: Applica una palette discreta (colori ben distinguibili).
+- Cosa produce: scale
+
+**`scale_color_gradient`**
+
+- Sintassi minima: `scale_color_gradient(low=..., high=...)`
+- Cosa fa: Scala colore continua (utile per profondità/temperatura).
+- Cosa produce: scale
+
+**`seq`**
+
+- Sintassi minima: `seq(from, to, length.out=...)`
+- Cosa fa: Crea una sequenza; tipico per costruire una griglia di predizione.
+- Cosa produce: numeric vector
+
+**`set`**
+
+- Sintassi minima: `knitr::opts_chunk$set(...)`
+- Cosa fa: Imposta opzioni globali dei chunk in R Markdown (echo, warning, ecc.).
+- Cosa produce: knitr options
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Imposta il seme del generatore casuale per rendere riproducibili i risultati.
+- Cosa produce: nessun output visibile
+
+**`sort`**
+
+- Sintassi minima: `sort(x)`
+- Cosa fa: Ordina un vettore (utile per x crescente).
+- Cosa produce: vector
+
+**`sqrt`**
+
+- Sintassi minima: `sqrt(x)`
+- Cosa fa: Radice quadrata (RMSE).
+- Cosa produce: number/vector
+
+**`stat_qq`**
+
+- Sintassi minima: `stat_qq()`
+- Cosa fa: QQ-plot dei residui contro quantili normali teorici.
+- Cosa produce: layer
+
+**`stat_qq_line`**
+
+- Sintassi minima: `stat_qq_line()`
+- Cosa fa: Linea di riferimento nel QQ-plot.
+- Cosa produce: layer
+
+**`theme`**
+
+- Sintassi minima: `theme(...)`
+- Cosa fa: Personalizza elementi del tema (posizione legenda, testi, ecc.).
+- Cosa produce: theme tweaks
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Tema pulito e leggibile.
+- Cosa produce: theme
+
+**`which.min`**
+
+- Sintassi minima: `which.min(x)`
+- Cosa fa: Restituisce la posizione del minimo (utile per scegliere il grado migliore).
+- Cosa produce: index
+
+## Obiettivi didattici
+
+- Stimare regressioni polinomiali in modi diversi (raw, `poly`, robusta, pesata, ecc.)
+- Selezionare il grado con criteri semplici (RMSE/MAE + AIC/BIC e, quando indicato, CV)
+- Verificare il fit con residui vs fitted e QQ plot
+
+
+## Dataset (simulato): CaCO3% vs distanza dalla costa
+
+```{r}
+library(ggplot2)
+library(RColorBrewer)
+
+n <- 170
+df <- data.frame(dist_km = sort(runif(n, 0, 140)))
+df$ambiente <- cut(df$dist_km, breaks = c(-Inf, 35, 85, Inf),
+                   labels = c("interno", "medio", "esterno"))
+
+# trend curvo (leggera saturazione) + rumore
+df$CaCO3 <- 12 + 0.55*df$dist_km - 0.0026*df$dist_km^2 + rnorm(n, 0, 5.0)
+df$CaCO3 <- pmax(pmin(df$CaCO3, 98), 0.1)
+```
+
+## Esplorazione
+```{r}
+ggplot(df, aes(dist_km, CaCO3, color = ambiente)) +
+  geom_point(alpha = 0.85, size = 2.3) +
+  theme_minimal(base_size = 12) +
+  scale_color_brewer(palette = "Dark2") +
+  labs(title = "CaCO3 (%) vs distanza dalla costa", x = "Distanza (km)", y = "CaCO3 (%)", color = "Ambiente") +
+  theme(legend.position = "top")
+```
+
+## Confronto 1: poly(raw=TRUE)
+```{r}
+rmse <- function(mod) sqrt(mean(residuals(mod)^2))
+mae  <- function(mod) mean(abs(residuals(mod)))
+
+grid <- data.frame(dist_km = seq(min(df$dist_km), max(df$dist_km), length.out = 320))
+
+degs <- 1:6
+mods_raw <- list()
+y <- df$CaCO3
+
+for (d in degs) {
+  f <- as.formula(paste0("y ~ poly(dist_km, degree = ", d, ", raw = TRUE)"))
+  mods_raw[[as.character(d)]]<- lm(f, data = df)
+}
+
+tab_raw <- data.frame(
+  grado = degs,
+  RMSE = sapply(degs, function(d) rmse(mods_raw[[as.character(d)]])),
+  MAE  = sapply(degs, function(d) mae(mods_raw[[as.character(d)]])),
+  AIC  = sapply(degs, function(d) AIC(mods_raw[[as.character(d)]])),
+  BIC  = sapply(degs, function(d) BIC(mods_raw[[as.character(d)]]))
+)
+tab_raw[order(tab_raw$BIC), ]
+best_deg_raw <- tab_raw$grado[which.min(tab_raw$BIC)]
+best_mod_raw <- mods_raw[[as.character(best_deg_raw)]]
+best_deg_raw
+```
+
+## Confronto 2: poly() ortogonali (raw=FALSE)
+```{r}
+mods_ortho <- list()
+for (d in degs) {
+  f <- as.formula(paste0("y ~ poly(dist_km, degree = ", d, ")"))
+  mods_ortho[[as.character(d)]]<- lm(f, data = df)
+}
+
+tab_ortho <- data.frame(
+  grado = degs,
+  RMSE = sapply(degs, function(d) rmse(mods_ortho[[as.character(d)]])),
+  MAE  = sapply(degs, function(d) mae(mods_ortho[[as.character(d)]])),
+  AIC  = sapply(degs, function(d) AIC(mods_ortho[[as.character(d)]])),
+  BIC  = sapply(degs, function(d) BIC(mods_ortho[[as.character(d)]]))
+)
+tab_ortho[order(tab_ortho$BIC), ]
+best_deg_ortho <- tab_ortho$grado[which.min(tab_ortho$BIC)]
+best_mod_ortho <- mods_ortho[[as.character(best_deg_ortho)]]
+best_deg_ortho
+```
+
+## Curve stimate: raw vs ortogonale (stesso grado scelto da BIC)
+Per confronto visivo usiamo lo **stesso grado** (quello scelto dal BIC nella versione ortogonale).
+
+```{r}
+d <- best_deg_ortho
+
+pr_raw  <- predict(mods_raw[[as.character(d)]],   newdata = grid)
+pr_orth <- predict(mods_ortho[[as.character(d)]], newdata = grid)
+
+pred <- rbind(
+  data.frame(dist_km = grid$dist_km, fit = pr_raw,  tipo = "raw (poly raw=TRUE)"),
+  data.frame(dist_km = grid$dist_km, fit = pr_orth, tipo = "ortogonale (poly default)")
+)
+
+ggplot(df, aes(dist_km, CaCO3)) +
+  geom_point(aes(color = ambiente), alpha = 0.75, size = 2.3) +
+  geom_line(data = pred, aes(y = fit, color = tipo), linewidth = 1.2) +
+  theme_minimal(base_size = 12) +
+  scale_color_brewer(palette = "Dark2") +
+  labs(title = paste("Confronto basi (grado", d, ")"),
+       x = "Distanza (km)", y = "CaCO3 (%)", color = "Ambiente / base") +
+  theme(legend.position = "top")
+```
+
+## Diagnostica (sulla versione ortogonale scelta)
+## Diagnostica: residui vs fitted
+```{r}
+diag <- data.frame(fitted = fitted(best_mod_ortho), resid = residuals(best_mod_ortho))
+
+ggplot(diag, aes(x = fitted, y = resid)) +
+  geom_point(aes(color = resid), alpha = 0.8, size = 2.2) +
+  scale_color_gradient(low = "steelblue", high = "tomato") +
+  geom_hline(yintercept = 0, linewidth = 0.9, alpha = 0.7) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Residui vs fitted", x = "Fitted", y = "Residui", color = "Residuo") +
+  theme(legend.position = "top")
+```
+
+## Diagnostica: QQ plot dei residui
+```{r}
+ggplot(data.frame(resid = residuals(best_mod_ortho)), aes(sample = resid)) +
+  stat_qq(alpha = 0.55) +
+  stat_qq_line() +
+  theme_minimal(base_size = 12) +
+  labs(title = "QQ plot residui", x = "Quantili teorici", y = "Quantili campionari")
+```
+
+
+## Esercizi
+1. Porta `degs <- 1:10` e ripeti: vedi differenze tra raw e ortogonale?
+2. Scrivi 10 righe: perché i coefficienti dei polinomi ortogonali sono meno ‘leggibili’?
+3. In quali casi useresti comunque `raw=TRUE`?

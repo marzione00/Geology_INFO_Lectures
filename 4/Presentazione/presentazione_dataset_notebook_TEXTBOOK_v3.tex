@@ -595,7 +595,7 @@ Saltare questo passaggio porta a PCA/clustering guidati da una sola variabile (q
 \end{itemize}
 \end{block}
 \begin{center}
-\Plot{morf_summary_table.pdf}
+  \includegraphics[width=\linewidth]{morf_summary_table.pdf}
 \end{center}
 \end{frame}
 
@@ -667,12 +667,13 @@ Se i gruppi non si separano, non è ``un fallimento'': è un risultato che va in
 \begin{frame}{PCA: variabili e biplot (lettura completa)}
 \footnotesize
 \begin{columns}
-\column{0.25\textwidth}
-\centering
-\Plot{pca_var.pdf}\\[-1mm]{\scriptsize Loadings (variabili)}
-\column{0.25\textwidth}
-\centering
-\Plot{pca_biplot.pdf}\\[-1mm]{\scriptsize Biplot (scores + variabili)}
+  \column{0.5\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{pca_var.pdf}\\[-1mm]{\scriptsize Loadings (variabili)}
+
+  \column{0.5\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{pca_biplot.pdf}\\[-1mm]{\scriptsize Biplot (scores + variabili)}
 \end{columns}
 \begin{block}{Che cosa si conclude}
 Se un morfotipo si separa lungo una direzione associata a una variabile, allora quella variabile contribuisce alla differenza. Se i gruppi sono sovrapposti, la PCA suggerisce che le variabili scelte non discriminano bene i morfotipi.

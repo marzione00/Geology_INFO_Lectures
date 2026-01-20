@@ -1,0 +1,354 @@
+---
+title: "Mineralizzazione e arsenico: classificazione logistica su scala log"
+subtitle: "Laboratorio R – classificazione binaria con curva logistica (glm binomiale)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+Molte variabili geochimiche sono asimmetriche: pochi valori molto alti e molti valori bassi.
+In questi casi lavorare in scala log10 spesso rende la relazione più regolare e interpretabile.
+Se l’obiettivo è classificare presenza/assenza di mineralizzazione (1/0), la regressione logistica è naturale.
+Il modello stima P(mineralizzazione=1) in funzione del predittore (qui As) attraverso un logit.
+Una curva logistica in funzione di log10(As) è spesso più ‘lineare’ nel logit e più stabile.
+Possiamo comunque testare una curvatura aggiungendo un termine quadratico (polinomio di grado 2).
+Confrontiamo i modelli con AIC/BIC: se il quadratico non migliora davvero, restiamo sul lineare.
+La valutazione base include confusion matrix e metriche; ricordiamo che soglia e prevalenza influenzano accuracy.
+Nel grafico è utile mostrare la curva stimata e una banda 95% per comunicare l’incertezza.
+Obiettivo didattico: usare trasformazioni semplici e una logistica pulita per un problema geochimico.
+Nota: questo è un esempio didattico; su dati reali serve anche validazione e controllo di campionamento.
+Alla fine devi saper scrivere una conclusione senza ‘overclaim’.
+
+## Cosa faremo in questo notebook
+
+Simuliamo As (ppm) su più ordini di grandezza e una variabile 0/1 di mineralizzazione.
+Trasformiamo As in log10(As) per rendere il predittore più gestibile.
+Visualizziamo i dati con jitter su y e colori per classe.
+Stimiamo due modelli: logit lineare in log10(As) e logit quadratico in log10(As).
+Confrontiamo AIC/BIC e scegliamo il modello.
+Disegniamo la curva logistica con banda 95% (sul link, poi plogis).
+Calcoliamo confusion matrix e metriche base.
+Esploriamo l’effetto della soglia (accuracy vs soglia).
+Esercizi: cambiare la scala (usare As senza log) e osservare differenze.
+Esercizi: ridurre il numero di campioni ad alta As e vedere cosa succede.
+Obiettivo: capire quando una trasformazione è più utile di alzare il grado del polinomio.
+Concludiamo con 10 righe su come useresti questo modello in esplorazione.
+
+## Funzioni e output (riferimento rapido)
+
+Qui trovi le funzioni usate nel notebook con **sintassi minima**, **cosa fa** e **cosa produce**.
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=...)`
+- Cosa fa: Associa variabili ad assi/colore/riempimento.
+- Cosa produce: aesthetic mapping
+
+**`c`**
+
+- Sintassi minima: `c(a,b,...)`
+- Cosa fa: Concatena valori in un vettore.
+- Cosa produce: vector
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(...)`
+- Cosa fa: Crea una tabella con righe=campioni e colonne=variabili.
+- Cosa produce: data.frame
+
+**`factor`**
+
+- Sintassi minima: `factor(x)`
+- Cosa fa: Converte una variabile categorica in fattore (utile per legende/contrasti).
+- Cosa produce: factor
+
+**`geom_jitter`**
+
+- Sintassi minima: `geom_jitter(width=..., height=...)`
+- Cosa fa: Punti con jitter (utile quando y è 0/1 e molti punti si sovrappongono).
+- Cosa produce: layer
+
+**`geom_line`**
+
+- Sintassi minima: `geom_line()`
+- Cosa fa: Aggiunge linee (curve stimate).
+- Cosa produce: layer
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point()`
+- Cosa fa: Aggiunge punti (scatter plot).
+- Cosa produce: layer
+
+**`geom_ribbon`**
+
+- Sintassi minima: `geom_ribbon(aes(ymin=..., ymax=...), ...)`
+- Cosa fa: Aggiunge una banda (es. intervallo di confidenza).
+- Cosa produce: layer
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(df, aes(...)) + ...`
+- Cosa fa: Crea un grafico (dati + mappature) a cui si aggiungono layer.
+- Cosa produce: ggplot object
+
+**`ifelse`**
+
+- Sintassi minima: `ifelse(test, yes, no)`
+- Cosa fa: Selezione elemento per elemento; qui per trasformare p in 0/1 con soglia.
+- Cosa produce: vector
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=..., color=...)`
+- Cosa fa: Aggiunge titolo ed etichette assi/legenda.
+- Cosa produce: labels
+
+**`length`**
+
+- Sintassi minima: `length(x)`
+- Cosa fa: Numero di elementi di un vettore/lista.
+- Cosa produce: integer
+
+**`library`**
+
+- Sintassi minima: `library(pkg)`
+- Cosa fa: Carica un pacchetto rendendo disponibili le sue funzioni (es. ggplot2, MASS, boot).
+- Cosa produce: none (carica pacchetto)
+
+**`log10`**
+
+- Sintassi minima: `log10(x)`
+- Cosa fa: Trasformazione log10 (utile per grandezze su molti ordini di grandezza).
+- Cosa produce: numeric
+
+**`mean`**
+
+- Sintassi minima: `mean(x)`
+- Cosa fa: Media aritmetica (qui: media di residui/assoluti per RMSE/MAE).
+- Cosa produce: number
+
+**`plogis`**
+
+- Sintassi minima: `plogis(eta)`
+- Cosa fa: Trasforma un logit eta in probabilità: p = 1/(1+exp(-eta)).
+- Cosa produce: probabilities (0–1)
+
+**`predict`**
+
+- Sintassi minima: `predict(mod, newdata=grid, ...)`
+- Cosa fa: Calcola predizioni su nuovi dati; per logistica con type='response' restituisce probabilità.
+- Cosa produce: predictions
+
+**`rep`**
+
+- Sintassi minima: `rep(x, times=...)`
+- Cosa fa: Ripete valori; utile per costruire colonne o etichette.
+- Cosa produce: vector
+
+**`runif`**
+
+- Sintassi minima: `runif(n, min, max)`
+- Cosa fa: Genera valori casuali uniformi in un intervallo.
+- Cosa produce: numeric vector
+
+**`safe_div`**
+
+- Sintassi minima: `safe_div(a, b)`
+- Cosa fa: Divisione sicura: restituisce NA se il denominatore è 0 (evita crash nelle metriche).
+- Cosa produce: number/NA
+
+**`scale_color_brewer`**
+
+- Sintassi minima: `scale_color_brewer(palette='Dark2')`
+- Cosa fa: Applica una palette discreta (colori ben distinguibili).
+- Cosa produce: scale
+
+**`seq`**
+
+- Sintassi minima: `seq(from, to, length.out=...)`
+- Cosa fa: Crea una sequenza; tipico per costruire una griglia di predizione.
+- Cosa produce: numeric vector
+
+**`set`**
+
+- Sintassi minima: `knitr::opts_chunk$set(...)`
+- Cosa fa: Imposta opzioni globali dei chunk in R Markdown (echo, warning, ecc.).
+- Cosa produce: knitr options
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Imposta il seme del generatore casuale per rendere riproducibili i risultati.
+- Cosa produce: nessun output visibile
+
+**`sum`**
+
+- Sintassi minima: `sum(x)`
+- Cosa fa: Somma degli elementi (utile per conteggi e metriche).
+- Cosa produce: number
+
+**`table`**
+
+- Sintassi minima: `table(veri, predetti)`
+- Cosa fa: Crea una tabella di conteggi (confusion matrix).
+- Cosa produce: contingency table
+
+**`theme`**
+
+- Sintassi minima: `theme(...)`
+- Cosa fa: Personalizza elementi del tema (posizione legenda, testi, ecc.).
+- Cosa produce: theme tweaks
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Tema pulito e leggibile.
+- Cosa produce: theme
+
+## Obiettivi didattici
+
+- Usare trasformazioni semplici (log10) in un problema geochimico
+- Stimare e confrontare modelli logistici (lineare vs quadratico)
+- Disegnare curva e banda di confidenza
+- Valutare con confusion matrix e soglia
+
+
+## Dataset (simulato): mineralizzazione (0/1) vs As (ppm)
+
+```{r}
+library(ggplot2)
+library(RColorBrewer)
+
+n <- 260
+# As su più ordini di grandezza (log-uniforme)
+logAs <- runif(n, 0.3, 3.2)   # ~2 ppm a ~1600 ppm
+df <- data.frame(As_ppm = 10^logAs)
+df$logAs <- log10(df$As_ppm)
+
+# probabilita' vera dipende da logAs
+eta <- -5.2 + 2.1*df$logAs
+p <- plogis(eta)
+
+df$mineral <- rbinom(n, size = 1, prob = p)
+```
+
+## Esplorazione
+```{r}
+ggplot(df, aes(logAs, mineral)) +
+  geom_jitter(aes(color = factor(mineral)), width = 0, height = 0.08, alpha = 0.75, size = 2.1) +
+  theme_minimal(base_size = 12) +
+  scale_color_brewer(palette = "Dark2") +
+  labs(title = "Mineralizzazione (0/1) vs log10(As)", x = "log10(As ppm)", y = "Mineralizzazione (0/1)", color = "Classe") +
+  theme(legend.position = "top")
+```
+
+## Fit logistico: lineare vs quadratico
+```{r}
+m1 <- glm(mineral ~ logAs, data = df, family = binomial())
+m2 <- glm(mineral ~ poly(logAs, degree = 2, raw = TRUE), data = df, family = binomial())
+
+data.frame(
+  modello = c("lineare", "quadratico"),
+  AIC = c(AIC(m1), AIC(m2)),
+  BIC = c(BIC(m1), BIC(m2))
+)
+best_mod <- if (BIC(m2) < BIC(m1)) m2 else m1
+best_mod
+```
+
+## Curva logistica stimata + banda 95%
+```{r}
+grid <- data.frame(logAs = seq(min(df$logAs), max(df$logAs), length.out = 320))
+
+# Intervallo di confidenza (95%) nel modello logistico
+# 1) predico sul link (logit) con se.fit=TRUE
+# 2) costruisco CI sul link: fit ± 1.96*se
+# 3) trasformo a probabilita' con plogis
+
+pr <- predict(best_mod, newdata = grid, type = "link", se.fit = TRUE)
+grid_fit <- data.frame(
+  x = grid[[1]],
+  fit = plogis(pr$fit),
+  lwr = plogis(pr$fit - 1.96*pr$se.fit),
+  upr = plogis(pr$fit + 1.96*pr$se.fit)
+)
+
+
+ggplot(df, aes(logAs, mineral)) +
+  geom_jitter(aes(color = factor(mineral)), width = 0, height = 0.08, alpha = 0.55, size = 2.0) +
+  geom_ribbon(data = grid_fit, aes(x = x, ymin = lwr, ymax = upr),
+              inherit.aes = FALSE, alpha = 0.22, fill = "grey35") +
+  geom_line(data = grid_fit, aes(x = x, y = fit),
+            inherit.aes = FALSE, linewidth = 1.35, color = "dodgerblue4") +
+  theme_minimal(base_size = 12) +
+  scale_color_brewer(palette = "Dark2") +
+  labs(title = "Curva logistica stimata (su log10(As))",
+       x = "log10(As ppm)", y = "Probabilita' di mineralizzazione", color = "Classe") +
+  theme(legend.position = "top")
+```
+
+## Valutazione semplice: confusion matrix e metriche
+Qui facciamo una verifica **base** (senza pacchetti strani): trasformiamo le probabilità in classi con una soglia e calcoliamo alcune metriche.
+
+```{r}
+# Probabilita' previste
+p_hat <- predict(best_mod, type = "response")
+
+# Classi previste (soglia)
+y_pred <- ifelse(p_hat >= 0.5, 1, 0)
+
+df$Y_TRUE <- df$mineral
+
+# Confusion matrix (forziamo i livelli 0/1 per evitare 'subscript fuori limite')
+cm <- table(
+  veri = factor(df$Y_TRUE, levels = c(0, 1)),
+  predetti = factor(y_pred, levels = c(0, 1))
+)
+cm
+
+# Metriche semplici (con gestione divisioni per zero)
+TP <- cm["1","1"]; TN <- cm["0","0"]; FP <- cm["0","1"]; FN <- cm["1","0"]
+safe_div <- function(a, b) ifelse(b == 0, NA, a / b)
+
+accuracy <- (TP + TN) / sum(cm)
+sensitivity <- safe_div(TP, (TP + FN))      # recall dei "1"
+specificity <- safe_div(TN, (TN + FP))      # vero negativo
+precision  <- safe_div(TP, (TP + FP))
+
+c(accuracy = accuracy, sensitivity = sensitivity, specificity = specificity, precision = precision)
+```
+
+## Accuracy al variare della soglia (per capire cosa succede)
+```{r}
+ths <- seq(0.05, 0.95, by = 0.05)
+acc <- rep(NA, length(ths))
+
+for (i in 1:length(ths)) {
+  y_pred_i <- ifelse(p_hat >= ths[i], 1, 0)
+  acc[i] <- mean(y_pred_i == df$mineral)
+}
+
+df_thr <- data.frame(soglia = ths, accuracy = acc)
+
+ggplot(df_thr, aes(soglia, accuracy)) +
+  geom_line(linewidth = 1.1, color = "dodgerblue4") +
+  geom_point(size = 2.2, color = "tomato3") +
+  theme_minimal(base_size = 12) +
+  labs(title = "Accuracy in funzione della soglia", x = "Soglia", y = "Accuracy")
+```
+
+
+## Esercizi
+1. Rifai il fit usando As_ppm (senza log). Ti sembra più instabile?
+2. Aumenta l’intercetta (eta = -6 + 2.1*logAs): cosa succede alla prevalenza e alle metriche?
+3. Scrivi 10 righe: come useresti P(mineral=1) in una mappa di priorità campionamento?

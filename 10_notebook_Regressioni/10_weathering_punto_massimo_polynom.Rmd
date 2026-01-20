@@ -1,0 +1,468 @@
+---
+title: "Alterazione e quota: stimare il massimo con derivate (polynom)"
+subtitle: "Laboratorio R – regressione polinomiale e verifica del fit"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+set.seed(42)
+```
+## Teoria essenziale
+
+Un polinomio di grado 2 può descrivere un massimo/minimo (curva a campana o a U).
+In geologia ambientale/climatica, alcune variabili possono avere un massimo a quota intermedia.
+Stimare il polinomio è un primo passo; spesso però vogliamo anche ‘dove sta il massimo’.
+Matematicamente, il massimo/minimo di una curva si trova risolvendo derivata = 0.
+Il pacchetto `polynom` rappresenta un polinomio come oggetto e permette derivata e radici.
+Qui useremo un fit quadratico o cubico e poi ricostruiremo il polinomio stimato come oggetto `polynomial`.
+Calcoleremo la derivata e troveremo i punti critici (radici della derivata).
+Poi confronteremo i punti critici con il range dei dati: se sono fuori range, non hanno senso interpretativo.
+Useremo un grafico colorato e annoteremo (con una linea verticale) la quota del massimo stimato.
+Questo aggiunge ‘informazione utile’ senza complicare il fit: è solo post‑processing del modello.
+Come sempre, prima controlliamo residui e QQ plot: un massimo stimato con residui pessimi è poco credibile.
+Obiettivo: legare un fit polinomiale a una domanda geologica concreta (quota del massimo).
+
+## Cosa faremo in questo notebook
+
+Simuliamo quota e indice di alterazione con massimo intermedio e rumore.
+Coloriamo i punti con un gradiente di quota per enfatizzare la variabile x.
+Stimiamo gradi 1–5 (poly raw=TRUE) e scegliamo il grado con BIC.
+Se il grado scelto è ≥2, estraiamo i coefficienti del polinomio in forma ‘raw’.
+Costruiamo un oggetto `polynomial` con quei coefficienti e calcoliamo la derivata.
+Troviamo le radici della derivata e scegliamo quelle che cadono nel range di quota.
+Aggiungiamo al grafico una linea verticale sulla quota del punto critico selezionato.
+Controlliamo diagnostica residui sul modello scelto.
+Esercizi: cambiare rumore e vedere se la quota del massimo è stabile.
+Obiettivo: passare da ‘una curva’ a ‘una stima di un punto chiave’ con metodo trasparente.
+Nota: se il grado è alto, ci possono essere più punti critici—quindi serve buon senso.
+Chiudiamo con una mini‑conclusione in stile laboratorio.
+
+## Funzioni e output (riferimento rapido)
+
+Qui trovi le funzioni usate nel notebook con **sintassi minima**, **cosa fa** e **cosa produce**.
+
+**`abs`**
+
+- Sintassi minima: `abs(x)`
+- Cosa fa: Valore assoluto (MAE, errori senza segno).
+- Cosa produce: number/vector
+
+**`aes`**
+
+- Sintassi minima: `aes(x=..., y=..., color=..., fill=...)`
+- Cosa fa: Associa variabili ad assi/colore/riempimento.
+- Cosa produce: aesthetic mapping
+
+**`as.character`**
+
+- Sintassi minima: `as.character(x)`
+- Cosa fa: Converte un oggetto in stringa (utile come chiave per liste).
+- Cosa produce: character
+
+**`as.formula`**
+
+- Sintassi minima: `as.formula('y ~ x')`
+- Cosa fa: Converte una stringa in formula R, evitando che `d` resti simbolico nel modello.
+- Cosa produce: formula
+
+**`BIC`**
+
+- Sintassi minima: `BIC(mod)`
+- Cosa fa: Criterio informativo più conservativo (più basso = meglio).
+- Cosa produce: number
+
+**`coef`**
+
+- Sintassi minima: `coef(mod)`
+- Cosa fa: Estrae i coefficienti stimati.
+- Cosa produce: numeric vector
+
+**`data.frame`**
+
+- Sintassi minima: `data.frame(...)`
+- Cosa fa: Crea una tabella con righe=campioni e colonne=variabili.
+- Cosa produce: data.frame
+
+**`deriv`**
+
+- Sintassi minima: `deriv(p)`
+- Cosa fa: Calcola la derivata (per trovare massimi/minimi).
+- Cosa produce: derivative
+
+**`fitted`**
+
+- Sintassi minima: `fitted(mod)`
+- Cosa fa: Valori stimati sulle osservazioni.
+- Cosa produce: numeric vector
+
+**`geom_hline`**
+
+- Sintassi minima: `geom_hline(yintercept=0)`
+- Cosa fa: Linea orizzontale di riferimento (residui).
+- Cosa produce: layer
+
+**`geom_line`**
+
+- Sintassi minima: `geom_line()`
+- Cosa fa: Aggiunge linee (curve stimate).
+- Cosa produce: layer
+
+**`geom_point`**
+
+- Sintassi minima: `geom_point()`
+- Cosa fa: Aggiunge punti (scatter plot).
+- Cosa produce: layer
+
+**`geom_vline`**
+
+- Sintassi minima: `geom_vline(xintercept=...)`
+- Cosa fa: Linea verticale di riferimento.
+- Cosa produce: layer
+
+**`ggplot`**
+
+- Sintassi minima: `ggplot(df, aes(...)) + ...`
+- Cosa fa: Crea un grafico (dati + mappature) a cui si aggiungono layer.
+- Cosa produce: ggplot object
+
+**`labs`**
+
+- Sintassi minima: `labs(title=..., x=..., y=..., color=...)`
+- Cosa fa: Aggiunge titolo ed etichette assi/legenda.
+- Cosa produce: labels
+
+**`length`**
+
+- Sintassi minima: `length(x)`
+- Cosa fa: Numero di elementi di un vettore/lista.
+- Cosa produce: integer
+
+**`library`**
+
+- Sintassi minima: `library(pkg)`
+- Cosa fa: Carica un pacchetto rendendo disponibili le sue funzioni (es. ggplot2, MASS, boot).
+- Cosa produce: none (carica pacchetto)
+
+**`list`**
+
+- Sintassi minima: `list(...)`
+- Cosa fa: Crea una lista (contenitore per modelli o risultati).
+- Cosa produce: list
+
+**`lm`**
+
+- Sintassi minima: `lm(y ~ x, data=df)`
+- Cosa fa: Stima una regressione ai minimi quadrati (lineare nei parametri).
+- Cosa produce: lm object
+
+**`mae`**
+
+- Sintassi minima: `mae(mod)`
+- Cosa fa: Calcola MAE = mean(|residui|) (stessa unità della risposta).
+- Cosa produce: number
+
+**`max`**
+
+- Sintassi minima: `max(x)`
+- Cosa fa: Restituisce il massimo di un vettore.
+- Cosa produce: number
+
+**`mean`**
+
+- Sintassi minima: `mean(x)`
+- Cosa fa: Media aritmetica (qui: media di residui/assoluti per RMSE/MAE).
+- Cosa produce: number
+
+**`min`**
+
+- Sintassi minima: `min(x)`
+- Cosa fa: Restituisce il minimo di un vettore.
+- Cosa produce: number
+
+**`order`**
+
+- Sintassi minima: `order(x)`
+- Cosa fa: Indici che ordinano un vettore (utile per ordinare tabelle).
+- Cosa produce: index vector
+
+**`paste`**
+
+- Sintassi minima: `paste(..., sep=' ')`
+- Cosa fa: Concatena stringhe (qui per costruire formule).
+- Cosa produce: character
+
+**`paste0`**
+
+- Sintassi minima: `paste0(...)`
+- Cosa fa: Concatena stringhe senza separatore (molto usato per costruire formule con d).
+- Cosa produce: character
+
+**`pmax`**
+
+- Sintassi minima: `pmax(x, 0)`
+- Cosa fa: Impone un minimo (evita valori non fisici, es. negativi).
+- Cosa produce: vector
+
+**`pmin`**
+
+- Sintassi minima: `pmin(x, 100)`
+- Cosa fa: Impone un massimo (utile per percentuali/limiti).
+- Cosa produce: vector
+
+**`polynomial`**
+
+- Sintassi minima: `polynom::polynomial(coefs)`
+- Cosa fa: Crea un polinomio come oggetto manipolabile (valutazione/derivata).
+- Cosa produce: polynomial object
+
+**`predict`**
+
+- Sintassi minima: `predict(mod, newdata=grid, ...)`
+- Cosa fa: Calcola predizioni su nuovi dati; per logistica con type='response' restituisce probabilità.
+- Cosa produce: predictions
+
+**`residuals`**
+
+- Sintassi minima: `residuals(mod)`
+- Cosa fa: Residui: osservato - stimato.
+- Cosa produce: numeric vector
+
+**`rmse`**
+
+- Sintassi minima: `rmse(mod)`
+- Cosa fa: Calcola RMSE = sqrt(mean(residui^2)) (stessa unità della risposta).
+- Cosa produce: number
+
+**`rnorm`**
+
+- Sintassi minima: `rnorm(n, mean, sd)`
+- Cosa fa: Genera rumore casuale con distribuzione normale.
+- Cosa produce: numeric vector
+
+**`runif`**
+
+- Sintassi minima: `runif(n, min, max)`
+- Cosa fa: Genera valori casuali uniformi in un intervallo.
+- Cosa produce: numeric vector
+
+**`sapply`**
+
+- Sintassi minima: `sapply(X, FUN)`
+- Cosa fa: Applica FUN a ogni elemento e semplifica (utile per tabella metriche).
+- Cosa produce: vector/matrix
+
+**`scale_color_gradient`**
+
+- Sintassi minima: `scale_color_gradient(low=..., high=...)`
+- Cosa fa: Scala colore continua (utile per profondità/temperatura).
+- Cosa produce: scale
+
+**`seq`**
+
+- Sintassi minima: `seq(from, to, length.out=...)`
+- Cosa fa: Crea una sequenza; tipico per costruire una griglia di predizione.
+- Cosa produce: numeric vector
+
+**`set`**
+
+- Sintassi minima: `knitr::opts_chunk$set(...)`
+- Cosa fa: Imposta opzioni globali dei chunk in R Markdown (echo, warning, ecc.).
+- Cosa produce: knitr options
+
+**`set.seed`**
+
+- Sintassi minima: `set.seed(42)`
+- Cosa fa: Imposta il seme del generatore casuale per rendere riproducibili i risultati.
+- Cosa produce: nessun output visibile
+
+**`solve`**
+
+- Sintassi minima: `solve(p)`
+- Cosa fa: Trova radici/soluzioni (qui per derivata=0).
+- Cosa produce: roots
+
+**`sort`**
+
+- Sintassi minima: `sort(x)`
+- Cosa fa: Ordina un vettore (utile per x crescente).
+- Cosa produce: vector
+
+**`sqrt`**
+
+- Sintassi minima: `sqrt(x)`
+- Cosa fa: Radice quadrata (RMSE).
+- Cosa produce: number/vector
+
+**`stat_qq`**
+
+- Sintassi minima: `stat_qq()`
+- Cosa fa: QQ-plot dei residui contro quantili normali teorici.
+- Cosa produce: layer
+
+**`stat_qq_line`**
+
+- Sintassi minima: `stat_qq_line()`
+- Cosa fa: Linea di riferimento nel QQ-plot.
+- Cosa produce: layer
+
+**`theme`**
+
+- Sintassi minima: `theme(...)`
+- Cosa fa: Personalizza elementi del tema (posizione legenda, testi, ecc.).
+- Cosa produce: theme tweaks
+
+**`theme_minimal`**
+
+- Sintassi minima: `theme_minimal(base_size=12)`
+- Cosa fa: Tema pulito e leggibile.
+- Cosa produce: theme
+
+**`unname`**
+
+- Sintassi minima: `unname(x)`
+- Cosa fa: Rimuove i nomi dagli elementi di un vettore.
+- Cosa produce: vector
+
+**`which.min`**
+
+- Sintassi minima: `which.min(x)`
+- Cosa fa: Restituisce la posizione del minimo (utile per scegliere il grado migliore).
+- Cosa produce: index
+
+## Obiettivi didattici
+
+- Stimare regressioni polinomiali in modi diversi (raw, `poly`, robusta, pesata, ecc.)
+- Selezionare il grado con criteri semplici (RMSE/MAE + AIC/BIC e, quando indicato, CV)
+- Verificare il fit con residui vs fitted e QQ plot
+
+
+## Dataset (simulato): indice di alterazione vs quota
+
+```{r}
+library(ggplot2)
+library(RColorBrewer)
+library(polynom)
+
+n <- 180
+df <- data.frame(quota_m = sort(runif(n, 0, 2600)))
+
+# massimo intermedio (quadratico) + rumore
+q <- df$quota_m
+df$W <- 32 + 0.030*q - 0.0000105*q^2 + rnorm(n, 0, 6.0)
+df$W <- pmax(pmin(df$W, 100), 0)
+```
+
+## Esplorazione
+```{r}
+ggplot(df, aes(quota_m, W)) +
+  geom_point(aes(color = quota_m), alpha = 0.85, size = 2.2) +
+  scale_color_gradient(low = "springgreen3", high = "firebrick3") +
+  theme_minimal(base_size = 12) +
+  labs(title = "Indice di alterazione vs quota", x = "Quota (m)", y = "Indice (0–100)", color = "Quota") +
+  theme(legend.position = "top")
+```
+
+## Scelta del grado (1–5) con BIC e poly(raw=TRUE)
+```{r}
+rmse <- function(mod) sqrt(mean(residuals(mod)^2))
+mae  <- function(mod) mean(abs(residuals(mod)))
+
+degs <- 1:5
+mods <- list()
+
+for (d in degs) {
+  f <- as.formula(paste0("W ~ poly(quota_m, degree = ", d, ", raw = TRUE)"))
+  mods[[as.character(d)]]<- lm(f, data = df)
+}
+
+tab <- data.frame(
+  grado = degs,
+  RMSE = sapply(degs, function(d) rmse(mods[[as.character(d)]])),
+  MAE  = sapply(degs, function(d) mae(mods[[as.character(d)]])),
+  BIC  = sapply(degs, function(d) BIC(mods[[as.character(d)]]))
+)
+tab[order(tab$BIC), ]
+best_deg <- tab$grado[which.min(tab$BIC)]
+best_mod <- mods[[as.character(best_deg)]]
+best_deg
+```
+
+## Punto critico (massimo/minimo) con polynom
+Qui usiamo i coefficienti del modello **raw** (quindi interpretabili come potenze di quota).
+
+```{r}
+# estrai coefficienti (intercetta + termini)
+b <- coef(best_mod)
+
+# Se il modello è grado 1 non esiste massimo/minimo interno
+b
+
+# costruiamo un polinomio "in quota": p(q) = b0 + b1*q + b2*q^2 + ...
+# Nota: con poly(raw=TRUE) i coefficienti corrispondono alle potenze, quindi possiamo farlo.
+coefs <- unname(b)
+p <- polynomial(coefs)
+
+dp <- deriv(p)     # derivata
+crit <- solve(dp)  # radici della derivata (punti critici)
+
+crit
+```
+
+## Seleziona punti critici nel range e disegna grafico con annotazione
+```{r}
+crit_in <- crit[crit >= min(df$quota_m) & crit <= max(df$quota_m)]
+crit_in
+
+grid <- data.frame(quota_m = seq(min(df$quota_m), max(df$quota_m), length.out = 320))
+fit <- predict(best_mod, newdata = grid)
+
+g <- ggplot(df, aes(quota_m, W)) +
+  geom_point(aes(color = quota_m), alpha = 0.75, size = 2.2) +
+  scale_color_gradient(low = "springgreen3", high = "firebrick3") +
+  geom_line(data = data.frame(quota_m = grid$quota_m, fit = fit), aes(y = fit), linewidth = 1.35, color = "black") +
+  theme_minimal(base_size = 12) +
+  labs(title = paste("Curva stimata (grado", best_deg, ") e punti critici"),
+       x = "Quota (m)", y = "Indice", color = "Quota") +
+  theme(legend.position = "top")
+
+# se c'è almeno un punto critico nel range, disegna una linea verticale sul primo
+if (length(crit_in) > 0) {
+  g <- g + geom_hline(yintercept = NA) + geom_vline(xintercept = crit_in[1], linewidth = 1.1, alpha = 0.8, color = "dodgerblue4")
+}
+
+g
+```
+
+## Diagnostica: residui vs fitted
+```{r}
+diag <- data.frame(fitted = fitted(best_mod), resid = residuals(best_mod))
+
+ggplot(diag, aes(x = fitted, y = resid)) +
+  geom_point(aes(color = resid), alpha = 0.8, size = 2.2) +
+  scale_color_gradient(low = "steelblue", high = "tomato") +
+  geom_hline(yintercept = 0, linewidth = 0.9, alpha = 0.7) +
+  theme_minimal(base_size = 12) +
+  labs(title = "Residui vs fitted", x = "Fitted", y = "Residui", color = "Residuo") +
+  theme(legend.position = "top")
+```
+
+## Diagnostica: QQ plot dei residui
+```{r}
+ggplot(data.frame(resid = residuals(best_mod)), aes(sample = resid)) +
+  stat_qq(alpha = 0.55) +
+  stat_qq_line() +
+  theme_minimal(base_size = 12) +
+  labs(title = "QQ plot residui", x = "Quantili teorici", y = "Quantili campionari")
+```
+
+
+## Esercizi
+1. Aumenta rumore (sd=10): il punto critico resta nel range?
+2. Prova gradi fino a 7: quanti punti critici compaiono? Sono plausibili?
+3. Scrivi 10 righe: perché devi controllare che il punto critico stia nel range dei dati?

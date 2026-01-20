@@ -1,0 +1,437 @@
+---
+title: "Frana: spostamento e fattori scatenanti (giornaliero)"
+output:
+  html_notebook:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+# Pacchetti (installa se manca qualcosa)
+# install.packages(c("ggplot2","forecast","FactoMineR","factoextra"))
+
+library(ggplot2)
+library(forecast)      # stl/mstl/msts + autoplot (basato su ggplot)
+library(FactoMineR)    # PCA
+library(factoextra)    # grafici PCA (ggplot)
+
+DATA_FILE <- "dataset_05_frana_spostamento_giornaliero.csv"
+TIME_COL  <- "date"
+TARGET_COL <- "displacement_rate_mmday"
+SEASONAL_PERIODS <- c(12)
+
+PANEL_COL <- NA
+PANEL_VALUE <- NA
+
+theme_set(theme_minimal())
+```
+
+# Obiettivo didattico
+
+In questo notebook fai, **passo per passo**:
+
+1. Caricamento dati e controllo qualita' (missing).
+2. Esplorazione grafica (serie nel tempo, distribuzioni) con **ggplot2**.
+3. **Destagionalizzazione** (STL o MSTL) della target.
+4. **PCA** con **FactoMineR** e grafici con **factoextra**.
+5. **Regressione** lineare per prevedere la target + diagnostica.
+6. Variante: regressione sulle componenti principali (PCR).
+
+
+# Descrizione del dataset
+
+**File:** `dataset_05_frana_spostamento_giornaliero.csv`  
+**Frequenza:** daily  
+**Copertura temporale:** 2017-01-01 → 2022-12-31  
+**Colonna tempo:** `date`  
+
+**Contesto:** Presenza di soglia su umidità del suolo; include variabile cumulativa.
+
+**Uso didattico (suggerito):** Regressione: prevedere displacement_rate_mmday; Destagionalizzazione: temp/vegetation; PCA: meteo+stato suolo
+
+## Features e target
+
+| Colonna | Descrizione |
+|---|---|
+| `date` | Data. |
+| `air_temp_C` | Temperatura dell'aria (°C). |
+| `rain_24h_mm` | Pioggia nelle 24h (mm). |
+| `rain_72h_mm` | Pioggia cumulata 72h (mm). |
+| `soil_moisture_frac` | Umidità del suolo (frazione 0–1). |
+| `freeze_thaw_event` | Evento gelo-disgelo (0/1). |
+| `vegetation_index` | Indice di vegetazione (0–1). |
+| `displacement_rate_mmday` | Velocità di spostamento (mm/giorno) — **target**. |
+| `cumulative_displacement_mm` | Spostamento cumulativo (mm). |
+
+
+# 1) Caricamento dati
+
+```{r load}
+path <- file.path("..","data", DATA_FILE)
+df_raw <- read.csv(path, stringsAsFactors = FALSE)
+str(df_raw)
+```
+
+## Parsing della colonna temporale
+
+```{r time-parse}
+df <- df_raw
+
+if (TIME_COL == "timestamp") {
+  # Timestamp: prova formato ISO "YYYY-mm-dd HH:MM:SS"
+  df$time <- as.POSIXct(df[[TIME_COL]], tz = "UTC")
+} else {
+  # Date: formato ISO "YYYY-mm-dd"
+  df$time <- as.Date(df[[TIME_COL]])
+}
+
+# (Opzionale) se multi-sito, filtriamo un sito per analisi time-series
+if (!is.na(PANEL_COL)) {
+  df <- df[df[[PANEL_COL]] == PANEL_VALUE, , drop = FALSE]
+}
+
+# Ordiniamo per tempo
+ord <- order(df$time)
+df <- df[ord, , drop = FALSE]
+
+head(df)
+```
+
+# 2) Qualita' del dato: missing e panoramica
+
+```{r missingness}
+miss_frac <- colMeans(is.na(df))
+miss_tbl <- data.frame(
+  col = names(miss_frac),
+  missing_frac = as.numeric(miss_frac),
+  stringsAsFactors = FALSE
+)
+miss_tbl <- miss_tbl[order(-miss_tbl$missing_frac), ]
+miss_tbl
+```
+
+```{r missing-plot}
+ggplot(miss_tbl, aes(x = reorder(col, missing_frac), y = missing_frac)) +
+  geom_col() +
+  coord_flip() +
+  scale_y_continuous(labels = function(x) paste0(round(100*x,1), "%")) +
+  labs(x = NULL, y = "% missing", title = "Quota di valori mancanti per colonna")
+```
+
+## Imputazione semplice (didattica)
+
+Useremo un approccio semplice per evitare NA in PCA/regressione:
+
+- per ogni colonna numerica: **interpolazione lineare** nel tempo (`approx`) + fallback mediana.
+
+```{r impute}
+# colonne numeriche (escludiamo la colonna tempo e la colonna temporale originale)
+exclude <- c("time", TIME_COL)
+num_cols <- names(df)[sapply(df, is.numeric)]
+num_cols <- setdiff(num_cols, exclude)
+
+# copia
+imp <- df
+
+# indice temporale per approx
+x_time <- as.numeric(imp$time)
+
+for (cc in num_cols) {
+  x <- imp[[cc]]
+  ok <- which(!is.na(x))
+  if (length(ok) >= 2) {
+    imp[[cc]] <- approx(x = x_time[ok], y = x[ok], xout = x_time, method = "linear", rule = 2)$y
+  }
+  # fallback mediana
+  med <- median(imp[[cc]], na.rm = TRUE)
+  imp[[cc]][is.na(imp[[cc]])] <- med
+}
+
+summary(imp[[TARGET_COL]])
+```
+
+# 3) Esplorazione: serie temporali e distribuzioni
+
+## 3.1 Serie nel tempo (facets)
+
+```{r ts-facets, fig.height=9}
+vars <- unique(c(num_cols, TARGET_COL))
+vars <- vars[vars %in% names(imp)]
+
+n <- nrow(imp)
+df_long <- data.frame(
+  time = rep(imp$time, times = length(vars)),
+  variable = rep(vars, each = n),
+  value = as.numeric(unlist(imp[vars], use.names = FALSE))
+)
+
+p <- ggplot(df_long, aes(x = time, y = value)) +
+  geom_line(linewidth = 0.4) +
+  facet_wrap(~variable, scales = "free_y", ncol = 2) +
+  labs(x = NULL, y = NULL, title = "Serie temporali (tutte le variabili)")
+print(p)
+```
+
+## 3.2 Distribuzione della target
+
+```{r target-dist}
+ggplot(imp, aes(x = imp[[TARGET_COL]])) +
+  geom_histogram(bins = 35) +
+  labs(x = TARGET_COL, y = "Conteggio", title = "Distribuzione della variabile target")
+```
+
+# 4) Destagionalizzazione (STL / MSTL)
+
+```{r build-ts}
+y <- imp[[TARGET_COL]]
+
+if (length(SEASONAL_PERIODS) == 1) {
+  y_ts <- ts(y, frequency = SEASONAL_PERIODS[1])
+  decomp <- stl(y_ts, s.window = "periodic", robust = TRUE)
+  comps <- as.data.frame(decomp$time.series)
+  comps$time <- imp$time
+} else {
+  y_msts <- msts(y, seasonal.periods = SEASONAL_PERIODS)
+  decomp <- mstl(y_msts, robust = TRUE)
+  comps <- as.data.frame(decomp)
+  comps$time <- imp$time
+}
+
+head(comps)
+```
+
+## 4.1 Grafico delle componenti
+
+```{r decomp-plot, fig.height=8}
+# Convertiamo in formato lungo (base R)
+comp_names <- setdiff(names(comps), "time")
+
+comp_long <- data.frame(
+  time = rep(comps$time, times = length(comp_names)),
+  component = rep(comp_names, each = nrow(comps)),
+  value = as.numeric(unlist(comps[comp_names], use.names = FALSE))
+)
+
+p <- ggplot(comp_long, aes(x = time, y = value)) +
+  geom_line(linewidth = 0.4) +
+  facet_wrap(~component, scales = "free_y", ncol = 1) +
+  labs(x = NULL, y = NULL, title = paste("Decomposizione di", TARGET_COL))
+print(p)
+```
+
+## 4.2 Serie destagionalizzata e anomalie
+
+```{r deseason}
+# Identifichiamo colonne stagionali
+season_cols <- grep("season|seasonal", names(comps), value = TRUE)
+season_total <- rep(0, nrow(comps))
+if (length(season_cols) > 0) {
+  season_total <- rowSums(comps[, season_cols, drop = FALSE])
+}
+
+y_deseason <- y - season_total
+
+# climatologia semplice:
+# - mensile: media per mese
+# - orario: media per ora
+if (TIME_COL == "timestamp") {
+  hh <- as.integer(format(imp$time, "%H"))
+  clim <- tapply(y, hh, mean)
+  anomaly <- y - clim[as.character(hh)]
+} else {
+  mm <- as.integer(format(imp$time, "%m"))
+  clim <- tapply(y, mm, mean)
+  anomaly <- y - clim[as.character(mm)]
+}
+
+out <- data.frame(time = imp$time, y = y, y_deseason = y_deseason, anomaly = as.numeric(anomaly))
+```
+
+```{r deseason-plot}
+series_names <- setdiff(names(out), "time")
+out_long <- data.frame(
+  time = rep(out$time, times = length(series_names)),
+  series = rep(series_names, each = nrow(out)),
+  value = as.numeric(unlist(out[series_names], use.names = FALSE))
+)
+
+p <- ggplot(out_long, aes(x = time, y = value)) +
+  geom_line(linewidth = 0.4) +
+  facet_wrap(~series, scales = "free_y", ncol = 1) +
+  labs(x = NULL, y = NULL, title = "Target: originale, destagionalizzata, anomalia")
+print(p)
+```
+
+# 5) PCA con FactoMineR + factoextra
+
+Qui usiamo **FactoMineR::PCA** (con `scale.unit = TRUE`) e visualizziamo con **factoextra**.
+
+```{r pca}
+# Predictor numerici: tutte le colonne numeriche esclusa la target
+pred_cols <- names(imp)[sapply(imp, is.numeric)]
+pred_cols <- setdiff(pred_cols, c(TARGET_COL))
+
+X <- imp[, pred_cols, drop = FALSE]
+
+# rimuoviamo colonne costanti (varianza ~ 0) per evitare errori
+keep <- sapply(X, function(v) sd(v, na.rm = TRUE) > 0)
+X <- X[, keep, drop = FALSE]
+
+# PCA (complete.obs: nessun NA dopo imputazione)
+# Gruppi: anno come variabile qualitativa supplementare (factor)
+if (TIME_COL == "timestamp") {
+  year <- factor(format(imp$time, "%Y"))
+} else {
+  year <- factor(format(as.Date(imp$time), "%Y"))
+}
+
+X_pca <- data.frame(X)
+X_pca$year <- year
+
+# PCA: includiamo 'year' come variabile qualitativa supplementare (non entra nel calcolo delle componenti)
+pca_res <- PCA(X_pca, scale.unit = TRUE, quali.sup = ncol(X_pca), graph = FALSE)
+# Scree plot (varianza spiegata)
+fviz_eig(pca_res, addlabels = TRUE) + ggtitle("PCA: varianza spiegata")
+```
+
+## 5.1 Individui (PC1 vs PC2)
+
+```{r pca-ind}
+# Colore per anno: usiamo la variabile qualitativa supplementare 'year'
+fviz_pca_ind(pca_res,
+             geom.ind = "point",
+             habillage = "year",
+             addEllipses = FALSE,
+             alpha.ind = 0.7) +
+  ggtitle("PCA: individui (colorati per anno)")
+```
+
+## 5.2 Variabili (contributi / loadings)
+
+```{r pca-var}
+fviz_pca_var(pca_res,
+             col.var = "contrib") +
+  ggtitle("PCA: variabili (colorate per contributo)")
+```
+
+# 6) Regressione per prevedere la target
+
+Split temporale 80/20 (train/test).
+
+```{r split}
+# costruiamo data.frame modellistico con soli numerici
+model_df <- imp[, c("time", pred_cols, TARGET_COL), drop = FALSE]
+
+n <- nrow(model_df)
+cut <- floor(0.8 * n)
+
+train <- model_df[1:cut, , drop = FALSE]
+test  <- model_df[(cut+1):n, , drop = FALSE]
+```
+
+```{r lm-fit}
+# formula: target ~ predictor1 + predictor2 + ...
+fml <- as.formula(paste(TARGET_COL, "~", paste(pred_cols, collapse = " + ")))
+fit <- lm(fml, data = train)
+summary(fit)
+```
+
+```{r lm-eval}
+# predizioni sul test
+test$pred <- predict(fit, newdata = test)
+test$resid <- test[[TARGET_COL]] - test$pred
+
+rmse <- sqrt(mean(test$resid^2))
+r2 <- 1 - sum(test$resid^2) / sum((test[[TARGET_COL]] - mean(test[[TARGET_COL]]))^2)
+
+rmse
+r2
+```
+
+```{r pred-vs-obs}
+ggplot(test, aes(x = test[[TARGET_COL]], y = pred)) +
+  geom_point(alpha = 0.7) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  labs(x = "Osservato", y = "Predetto",
+       title = paste("Predetto vs osservato (test) - RMSE:", round(rmse, 3), "R2:", round(r2, 3)))
+```
+
+```{r resid-time}
+ggplot(test, aes(x = time, y = resid)) +
+  geom_line(linewidth = 0.4) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(x = NULL, y = "Residuo", title = "Residui nel tempo (test)")
+```
+
+# 7) PCR (regressione sulle componenti principali)
+
+```{r pcr}
+# PCA solo sui predictor del train (prcomp base R)
+Xtr <- scale(train[, pred_cols, drop = FALSE])
+pr <- prcomp(Xtr, center = TRUE, scale. = TRUE)
+
+# scegliamo k per >=90% varianza
+var_cum <- cumsum(pr$sdev^2)/sum(pr$sdev^2)
+k <- which(var_cum >= 0.90)[1]
+k
+
+Ztr <- as.data.frame(pr$x[, 1:k, drop = FALSE])
+Ztr[[TARGET_COL]] <- train[[TARGET_COL]]
+
+# proiezione test
+Xte <- scale(test[, pred_cols, drop = FALSE],
+             center = attr(Xtr, "scaled:center"),
+             scale  = attr(Xtr, "scaled:scale"))
+Zte <- as.data.frame(predict(pr, newdata = Xte)[, 1:k, drop = FALSE])
+Zte[[TARGET_COL]] <- test[[TARGET_COL]]
+Zte$time <- test$time
+
+pcr_fit <- lm(as.formula(paste(TARGET_COL, "~", paste(colnames(Ztr)[1:k], collapse = " + "))), data = Ztr)
+Zte$pred <- predict(pcr_fit, newdata = Zte)
+Zte$resid <- Zte[[TARGET_COL]] - Zte$pred
+
+rmse_pcr <- sqrt(mean(Zte$resid^2))
+r2_pcr <- 1 - sum(Zte$resid^2) / sum((Zte[[TARGET_COL]] - mean(Zte[[TARGET_COL]]))^2)
+
+rmse_pcr
+r2_pcr
+```
+
+```{r pcr-compare}
+compare <- data.frame(
+  model = c("LM (originale)", "PCR (PC)"),
+  RMSE = c(rmse, rmse_pcr),
+  R2 = c(r2, r2_pcr)
+)
+compare
+```
+
+```{r pcr-compare-plot}
+# convertiamo in lungo con base R
+metric <- rep(c("RMSE","R2"), each = 2)
+model <- rep(compare$model, times = 2)
+value <- c(compare$RMSE, compare$R2)
+comp_long <- data.frame(model = model, metric = metric, value = value)
+
+p <- ggplot(comp_long, aes(x = model, y = value)) +
+  geom_col() +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(x = NULL, y = NULL, title = "Confronto modelli: LM vs PCR")
+print(p)
+```
+
+# 8) Esercizi
+
+1. Aggiungi **lag** ai predictor (es. 1 e 12 per mensile; 1 e 7 per giornaliero).
+2. Usa la target **destagionalizzata** e confronta la regressione.
+3. Prova un modello non lineare (GAM / random forest) e confronta le metriche.
+
+---
+
+## Riferimento parametri
+
+- File: `dataset_05_frana_spostamento_giornaliero.csv`
+- Target: `displacement_rate_mmday`
+- Tempo: `date`
+- Periodi stagionali: `c(12)`
