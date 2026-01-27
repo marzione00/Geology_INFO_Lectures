@@ -1,0 +1,9 @@
+\babel@toc {italian}{}\relax 
+\babel@toc {italian}{}\relax 
+\beamer@sectionintoc {1}{Motivazione e obiettivi}{2}{0}{1}
+\beamer@sectionintoc {2}{Dati: campionamento e variabili}{9}{0}{2}
+\beamer@sectionintoc {3}{Preparazione dei dati}{18}{0}{3}
+\beamer@sectionintoc {4}{Clustering K-means}{25}{0}{4}
+\beamer@sectionintoc {5}{Scelta del numero di cluster}{30}{0}{5}
+\beamer@sectionintoc {6}{Risultati e interpretazione geologica}{38}{0}{6}
+\beamer@sectionintoc {7}{Validazione e conclusioni}{51}{0}{7}

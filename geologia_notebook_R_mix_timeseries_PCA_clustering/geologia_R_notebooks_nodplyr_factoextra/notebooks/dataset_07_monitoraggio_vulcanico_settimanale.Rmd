@@ -1,6 +1,10 @@
 ---
-title: "Vulcano: gas + sismicità + deformazione (settimanale)"
+title: 'Vulcano: gas + sismicità + deformazione (settimanale)'
 output:
+  html_document:
+    toc: true
+    toc_depth: '3'
+    df_print: paged
   html_notebook:
     toc: true
     toc_depth: 3

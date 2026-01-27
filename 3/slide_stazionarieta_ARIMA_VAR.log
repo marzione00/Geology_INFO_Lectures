@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.2)  15 DEC 2025 17:43
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.2)  27 JAN 2026 12:13
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -914,7 +914,7 @@ File: mt-ptm.cfg 2006/04/20 v1.7 microtype config. file: Times (RS)
 \c@lstlisting=\count379
 
 (slide_stazionarieta_ARIMA_VAR.nav)
-Overfull \vbox (80.18854pt too high) detected at line 119
+Overfull \vbox (81.0525pt too high) detected at line 119
  []
 
 <cover.png, id=50, 1027.84pt x 1027.84pt>
@@ -1124,7 +1124,7 @@ hanged.
  ) 
 Here is how much of TeX's memory you used:
  25992 strings out of 467871
- 490632 string characters out of 5428443
+ 490630 string characters out of 5428443
  895014 words of memory out of 5000000
  54169 multiletter control sequences out of 15000+600000
  667828 words of font info for 140 fonts, out of 8000000 for 9000
@@ -1140,7 +1140,7 @@ ram Files/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb><C:/Program Fil
 es/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Program Files/MiKTeX/fonts/type1
 /urw/times/utmr8a.pfb><C:/Program Files/MiKTeX/fonts/type1/urw/times/utmri8a.pf
 b>
-Output written on slide_stazionarieta_ARIMA_VAR.pdf (40 pages, 1817583 bytes).
+Output written on slide_stazionarieta_ARIMA_VAR.pdf (40 pages, 1817647 bytes).
 PDF statistics:
  506 PDF objects out of 1000 (max. 8388607)
  87 named destinations out of 1000 (max. 500000)
