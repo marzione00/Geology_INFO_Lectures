@@ -1,0 +1,59 @@
+# Percorsi: funziona con Rscript o source(), anche da un'altra cartella.
+local({
+  files <- unlist(lapply(sys.frames(), function(e) e$ofile), use.names = FALSE)
+  arg <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
+  arg <- vapply(arg, function(p) if (file.exists(p)) p else gsub("~+~", " ", p, fixed = TRUE), character(1))
+  starts <- unique(c(dirname(normalizePath(c(files, arg), mustWork = FALSE)), getwd()))
+  found <- NULL
+  for (start in starts) {
+    p <- normalizePath(start, winslash = "/", mustWork = FALSE)
+    repeat {
+      if (file.exists(file.path(p, "Corso_Geologia.Rproj")) && dir.exists(file.path(p, "Supporto"))) {
+        found <- p; break
+      }
+      parent <- dirname(p)
+      if (identical(parent, p)) break
+      p <- parent
+    }
+    if (!is.null(found)) break
+  }
+  if (is.null(found)) stop("Aprire Laboratori/R/Corso_Geologia.Rproj o eseguire il file con Rscript.")
+  setwd(found)
+  for (d in c("risultati", "risultati/verifiche", "risultati/Esercizi"))
+    dir.create(d, recursive = TRUE, showWarnings = FALSE)
+})
+
+# Percorso obbligatorio e approfondimento
+# Laboratorio R autonomo; eseguire dalla cartella Laboratori/R.
+
+# Questo blocco prepara soltanto percorsi, funzioni di servizio e riproducibilità.
+# Non scarica dati, non installa pacchetti, non elimina oggetti e non modifica i CSV.
+trova_radice <- function() {
+  p <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
+  repeat {
+    if (file.exists(file.path(p, "Corso_Geologia.Rproj"))) return(p)
+    genitore <- dirname(p)
+    if (identical(p, genitore)) stop("Aprire Corso_Geologia.Rproj e riprovare.")
+    p <- genitore
+  }
+}
+root <- trova_radice()
+source(file.path(root, "Supporto", "funzioni_comuni.R"), local = TRUE)
+ctx <- inizia_notebook("M10_N10")
+set.seed(1020)
+options(width = 100, digits = 5)
+if (requireNamespace("knitr", quietly = TRUE)) {
+  knitr::opts_chunk$set(echo = TRUE, error = FALSE, warning = TRUE, message = TRUE,
+                       fig.width = 8, fig.height = 5, dpi = 120, fig.align = "center")
+}
+
+
+# Analisi principale: Percorso obbligatorio e approfondimento
+f <- leggi_dati("fossili_simulati.csv")
+richiedi_colonne(f,c("id","morfotipo","diametro_tot_um","diametro_int_um"))
+audit <- data.frame(
+  controllo=c("ID unici","Diametri completi","Totale positivo","Interno entro totale"),
+  esito=c(!anyDuplicated(f$id),!anyNA(f[c("diametro_tot_um","diametro_int_um")]),
+          all(f$diametro_tot_um>0),all(f$diametro_int_um>0 & f$diametro_int_um<=f$diametro_tot_um)))
+audit
+stopifnot(all(audit$esito))
