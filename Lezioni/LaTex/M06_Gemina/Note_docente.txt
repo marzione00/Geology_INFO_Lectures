@@ -1,0 +1,172 @@
+GEMINA M06 - NOTE PER IL DOCENTE
+
+Gli undici esperimenti replicano i nuclei numerici pubblicati dal corso.
+Tutti i numeri seguenti derivano da R 4.6.0, seed 17 quando il calcolo usa estrazioni.
+Le metriche sul sito sono arrotondate; qui si riportano sei cifre significative.
+n indica le osservazioni per gruppo. ratio indica un rapporto di deviazioni standard.
+I dati dei browser sono simulati senza unita fisiche; i CSV del corso sono casi distinti.
+Modificando n il secondo gruppo non riusa necessariamente la stessa sequenza di estrazioni.
+Non richiedere monotonia del p-value o della stima in un singolo confronto casuale.
+
+
+01. Definire il contrasto B - A
+Base: delta = 1; n = 30 per gruppo; seed = 17. Variante: cambiare soltanto delta a 0.
+Con seed fisso e n invariato, cambiare delta da 1 a 0 sottrae esattamente 1 a tutti i valori B: stima ed estremi scendono di 1, mentre SE e ampiezza restano uguali. L’errore campionario non scompare sotto l’ipotesi nulla.
+Valori di riferimento:
+  base | Differenza stimata = 0.6028804
+  base | Limite inferiore = 0.063135273
+  base | Limite superiore = 1.1426255
+  variante | Differenza stimata = -0.3971196
+  variante | Limite inferiore = -0.93686473
+  variante | Limite superiore = 0.14262554
+
+02. Costruire il riferimento nullo
+Base: delta = 0,6; B = 200; seed = 17. Due gruppi da 20 osservazioni. Variante: B = 1000.
+Il campione e T osservato restano identici, così come le prime 200 permutazioni. Il p cambia per l’approssimazione Monte Carlo; non deve diminuire sistematicamente aumentando B. Le risoluzioni sono 1/201 e 1/1001. La correzione+1 include il risultato osservato e impedisce p=0.
+Valori di riferimento:
+  base | Contrasto osservato = -0.29617088
+  base | p Monte Carlo bilaterale = 0.33333333
+  base | Permutazioni = 200
+  variante | Contrasto osservato = -0.29617088
+  variante | p Monte Carlo bilaterale = 0.31968032
+  variante | Permutazioni = 1000
+
+03. Leggere le due code
+Base: t = 2; df = 20; seed = 17. Variante: cambiare soltanto df a 5.
+Con 5 gradi di libertà le code sono più pesanti e il p cresce da.05927 a.10194. Sotto H 0 e il riferimento t dichiarato, p è la probabilità di |T| almeno pari a 2. Non è P(H 0|dati), né una misura dell’importanza dell’effetto.
+Valori di riferimento:
+  base | p bilaterale = 0.059265535
+  base | Gradi di libertà = 20
+  variante | p bilaterale = 0.10193948
+  variante | Gradi di libertà = 5
+
+04. Pianificare la numerosità
+Base: n = 30 per gruppo; delta = 0,5; alpha = 0,05; seed = 17. Variante: n = 120 per gruppo.
+La potenza cresce da.47790 a.97111, per un totale di 60 e 240 unità indipendenti. È specifica per delta=.5, sd=1 e alpha=.05. Non è la probabilità che il risultato osservato sia vero. Non è una formula generale per la potenza del test di Welch con varianze diverse.
+Valori di riferimento:
+  base | Potenza alla numerosità scelta = 0.47789652
+  base | Alfa = 0.05
+  variante | Potenza alla numerosità scelta = 0.97110878
+  variante | Alfa = 0.05
+
+05. Separare le due varianze
+Base: ratio = 2; n = 30 per gruppo; seed = 17. Effetto delle popolazioni fissato a 0,5. Variante: ratio = 1.
+A ratio 2 la varianza di B è 4 volte quella di A; a ratio 1 le varianze di popolazione coincidono. SE scende in questo confronto da.47883 a.26846. Welch usa le varianze campionarie separatamente senza imporre che siano identiche.
+Valori di riferimento:
+  base | Differenza = 0.053571094
+  base | SE Welch = 0.47882838
+  base | Gradi di libertà = 34.394295
+  base | p = 0.91156932
+  variante | Differenza = 0.1028804
+  variante | SE Welch = 0.26845665
+  variante | Gradi di libertà = 48.079798
+  variante | p = 0.70323916
+
+06. Conservare le coppie
+Base: tau = 3; seed = 17;30 coppie. Variante: cambiare soltanto tau a 5.
+Fra tau 3 e 5 le differenze e il SE appaiato restano identici (entro arrotondamento), mentre SE indipendente sale da.68661 a 1.05640. Var(D)=2 nel generatore, indipendentemente da tau. Nota R: a tau 0 rnorm con sd 0 non consuma estrazioni; con lo stesso seed cambia quindi la sequenza degli errori successivi. L’invarianza numerica non va promessa per quel confronto.
+Valori di riferimento:
+  base | Media differenze = 0.39593271
+  base | SE appaiato = 0.32473089
+  base | SE indipendente = 0.68661437
+  variante | Media differenze = 0.39593271
+  variante | SE appaiato = 0.32473089
+  variante | SE indipendente = 1.0564034
+
+07. Leggere probabilità e ranghi
+Base: delta = 0,5; ratio = 1; seed = 17;35 osservazioni per gruppo. Variante: ratio = 2.
+La probabilità empirica scende da.64163 a.59184, la differenza di mediane cambia da.36391 a.41574 e p da.04215 a.18832. Non sono lo stesso estimando. La lettura come puro spostamento richiede forme comparabili. Non scegliere il test in base al p minore. Con pareggi, la probabilità di superiorità generalizzata attribuisce metà peso alle uguaglianze; il browser usa > su dati continui.
+Valori di riferimento:
+  base | P empirica B > A = 0.64163265
+  base | Differenza mediane = 0.36391204
+  base | p Wilcoxon = 0.042146171
+  variante | P empirica B > A = 0.59183673
+  variante | Differenza mediane = 0.41574216
+  variante | p Wilcoxon = 0.18832099
+
+08. Confrontare le proporzioni
+Base: count = 25; seed = 17. Gruppo A:15 e 35; gruppo B:25 e 35. Variante: count = 18 (B:18 e 42).
+Con count 18 entrambe le proporzioni sono.3; osservati e attesi coincidono, chi-quadrato è 0 e i due p sono 1. Con count 25, p asintotico=.20531 e Fisher=.23613. La differenza riflette i riferimenti diversi, non un criterio per scegliere il risultato più favorevole. I conteggi sono assegnati; seed non conta.
+Valori di riferimento:
+  base | Chi-quadrato = 1.6041667
+  base | Minimo atteso = 18.181818
+  base | p asintotico = 0.20531373
+  base | p Fisher = 0.23612674
+  variante | Chi-quadrato = 0
+  variante | Minimo atteso = 15
+  variante | p asintotico = 1
+  variante | p Fisher = 1
+
+09. Definire la famiglia di test
+Base: m = 20; alpha = 0,05; seed = 17. Tutti i p-value sono uniformi indipendenti sotto H 0. Variante: m = 100.
+FWER teorica grezza cresce da.64151 a.99408. La famiglia mostrata ha 1 e 4 rifiuti grezzi, e 1 dopo Holm in entrambi i casi. Un rifiuto dopo Holm non contraddice il controllo della FWER, che riguarda la probabilità nelle ripetizioni. Per stimarla occorrono molte famiglie e un indicatore di almeno un errore per famiglia.
+Valori di riferimento:
+  base | Rifiuti grezzi = 1
+  base | Rifiuti Holm = 1
+  base | FWER teorica grezza = 0.64151408
+  variante | Rifiuti grezzi = 4
+  variante | Rifiuti Holm = 1
+  variante | FWER teorica grezza = 0.99407947
+
+10. Confrontare quattro medie
+Base: delta = 0,5; ratio = 2; n = 30 per gruppo; seed = 17. Variante: ratio = 1.
+Con ratio 1 le quattro deviazioni standard sono 1; con ratio 2 sono 1,4/3,5/3,2. H 0 pone uguali le quattro medie. Rifiutarla indica almeno una differenza e non dimostra tutte le differenze a coppie. Pianificare i contrasti e la loro correzione prima di interpretare confronti successivi.
+Valori di riferimento:
+  base | F classica = 4.3825196
+  base | p ANOVA classica = 0.0058325476
+  base | F Welch = 3.9896388
+  base | p Welch = 0.011811422
+  variante | F classica = 8.7624439
+  variante | p ANOVA classica = 2.7580045 e-05
+  variante | F Welch = 10.462563
+  variante | p Welch = 1.1079416 e-05
+
+11. Scrivere il risultato
+Base: n = 30 per gruppo; delta = 0,3; seed = 17. Variante: n = 120 per gruppo.
+La stima passa da-.09712 a.18198, l’ampiezza da 1.07949 a.55296; i p sono.71911 e.19600. In entrambi gli scenari l’IC contiene 0. La conclusione deve mantenere l’incertezza: equivalenza richiede margini sostantivi fissati e un procedimento dedicato. Nel simulatore non sono assegnate unità fisiche né una soglia scientifica.
+Valori di riferimento:
+  base | Effetto stimato = -0.097119596
+  base | Ampiezza intervallo = 1.0794903
+  base | p Welch = 0.71910895
+  variante | Effetto stimato = 0.18198307
+  variante | Ampiezza intervallo = 0.55296191
+  variante | p Welch = 0.1959994
+
+CRITERI DI VALUTAZIONE (10 punti per esercizio)
+2: contrasto, unita e parametri dichiarati;2: previsione motivata;
+2: dati e calcoli riproducibili;2: interpretazione del riferimento;
+2: limiti e conclusione coerente. Valutare il ragionamento, non la presenza di p<0,05.
+
+APPROFONDIMENTI R
+Sorgenti originali e valori non arrotondati: Risorse/Sorgenti_originali/ e Calcoli/.
+Verifica_laboratori.R ripete 22 scenari e confronta dati e statistiche con i nuclei originali.
+Il codice grafico originale richiede ggplot 2; gli esercizi forniti usano solo R base.
+
+
+12. VERIFICA FINALE DELLA SLIDE 93
+Si pianifica una famiglia di due confronti bilaterali Spiky meno Rounded:
+diametro totale e diametro interno, 80 osservazioni per gruppo.
+I due esiti sono misurati sugli stessi fossili, dunque sono dipendenti.
+Holm ammette questa dipendenza se i p-value marginali sono validi.
+
+Risultati attesi, in micrometri:
+Totale: stima 0,5820284; SE 0,1519214; IC95% [0,2819532; 0,8821035];
+p = 0,0001841189; p_Holm = 0,0003682379.
+Interno: stima 0,3482095; SE 0,1549790; IC95% [0,0420880; 0,6543311];
+p = 0,0260510; p_Holm = 0,0260510.
+A livello di famiglia 0,05 si rifiutano entrambe le ipotesi nulle.
+I due IC sono marginali: p.adjust non ne modifica la copertura congiunta.
+Questi risultati non dimostrano cause biologiche ne riguardano dati reali.
+
+Criteri di valutazione (10 punti):
+2 - parametro, segno e unita espliciti;
+2 - disegno e dipendenza dei due esiti riconosciuti;
+2 - stime, SE e intervalli corretti;
+2 - famiglia pianificata e Holm applicato ai due p-value;
+2 - conclusione proporzionata, con limiti e natura sintetica dei dati.
+
+SLIDE 91 - DIFFERENZE A MANO
+D = (0,4; 0,1; 0,7; -0,2; 0,5). La somma e 1,5 e la media 0,3.
+Varianza campionaria = 0,125; SE = sqrt(0,125/5) = 0,158113883.
+Verificare mean(dopo-prima)=mean(dopo)-mean(prima) sulle stesse coppie complete.
+Usare all.equal per evitare un confronto numerico esatto in virgola mobile.

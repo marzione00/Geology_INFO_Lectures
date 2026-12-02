@@ -1,0 +1,100 @@
+TELLUS — NOTE PER IL DOCENTE
+18 novembre 2026
+
+I risultati seguenti sono stati verificati con R 4.6.0 / WebR 0.6.1 e seme 17.
+I valori del browser sono spesso arrotondati: confrontare le cifre coerenti
+con il pannello oppure utilizzare i risultati estesi del file CSV.
+Il simbolo NA indica un risultato non definito o una registrazione assente;
+la ragione va ricostruita dall'esito del controllo e dal testo originale.
+
+Gli indicatori nel file Risultati_attesi_laboratori.csv sono in formato lungo:
+una riga contiene scenario, nome dell'indicatore e valore numerico.
+Il contratto delle funzioni è codificato come 1 = vero, 0 = falso; non è una misura.
+Le medie e le lunghezze mantengono le unità dichiarate dall'esperimento.
+Le percentuali della composizione sono sulla scala 0–100.
+
+1. Parametri e trasformazione dei dati (m02-progetto)
+Pendenza a = 1; intercetta b = 0; seme = 17. Gli ingressi sono i dieci interi da 1 a 10.
+- La media degli ingressi è 5,5. La relazione è media(y) = a × 5,5 + b.
+- Scenario A: media 5,5. Scenario B: media 12; i primi tre risultati sono 3, 5 e 7.
+- La pendenza a moltiplica le differenze; l'intercetta b trasla tutti i valori della stessa quantità.
+- Il modello è deterministico. Il seme non modifica il vettore prefissato né i coefficienti scelti.
+Limiti: I coefficienti sono assegnati, non stimati da standard di riferimento. L'esercizio non considera l'incertezza di una calibrazione sperimentale.
+
+2. Intersezione di condizioni logiche (m02-selezioni)
+Limite inferiore lo = 3; limite superiore hi = 8; seme = 17. La griglia contiene 21 valori da 0 a 10, con passo 0,5.
+- Sono inclusi 3; 3,5; 4; 4,5; 5; 5,5; 6; 6,5; 7; 7,5; 8: undici valori. I dieci restanti sono esclusi.
+- Il codice costruisce a = min(lo, hi) e b = max(lo, hi). L'intervallo effettivo è [3,8] in entrambi gli scenari.
+- Le disuguaglianze ≥ e ≤ includono gli estremi. Un requisito esterno può invece imporre lo ≤ hi e richiedere una segnalazione quando l'ordine è violato.
+Limiti: Il laboratorio usa una griglia priva di mancanti. La convenzione di ordinare gli estremi è una scelta del programma e deve essere dichiarata.
+
+3. Separatore decimale e stato della conversione (m02-importazione)
+Separatore riconosciuto = Virgola; seme = 17. Le stringhe sono 1,2; 2,4; 3,1; 4,8; ND.
+- Con la virgola si ottengono quattro valori: 1,2; 2,4; 3,1; 4,8. La media è 11,5/4 = 2,875, visualizzata dal sito come 2,88.
+- Con il punto nessuna stringa viene convertita: zero valori disponibili e media non definita.
+- ND è un codice di indisponibilità; gli altri quattro NA derivano da una conversione fallita. Le cause devono restare distinguibili.
+- Vanno dichiarati separatore di campo, simbolo decimale, codifica dei mancanti, intestazioni, unità e tipi attesi.
+Limiti: La sostituzione della virgola riguarda cinque stringhe predisposte. Non interpreta separatori delle migliaia, unità incorporate o formati locali complessi.
+
+4. Numerosità e pesi delle medie (m02-aggregazioni)
+nA = 50; nB = 10; seme = 17. I gruppi hanno medie teoriche 3 e 8, con deviazione standard 1.
+- Con nA = 50, A pesa 50/60 = 5/6 nella media delle osservazioni e 1/2 nella media dei gruppi.
+- Scenario A: media osservazioni 3,98258382125; media gruppi 5,79590140244. Le attese sono 3,83333333333 e 5,5.
+- Scenario B, nA = 10: entrambe le statistiche valgono 5,94367163421; entrambe le attese valgono 5,5.
+- L'uguaglianza con numerosità uguali è algebrica. Il seme fissa la sequenza, ma modificare il numero di estrazioni per A cambia il punto della sequenza da cui iniziano le estrazioni per B.
+Limiti: Il modello usa due gruppi indipendenti. La scelta dei pesi richiede una domanda scientifica esplicita; il caso non fornisce pesi territoriali o probabilità di inclusione.
+
+5. Chiave duplicata e moltiplicazione delle righe (m02-join)
+Chiave B nei metadati = Univoca; seme = 17. Le misure delle stazioni A, B e C sono rispettivamente 2, 5 e 9.
+- Con chiavi univoche rimangono tre righe; la media è (2 + 5 + 9)/3 = 5,33333333333.
+- La duplicazione di B produce quattro righe con misure 2, 5, 5 e 9; la media diventa 21/4 = 5,25.
+- La stessa misura di B è replicata dal collegamento: il suo peso diventa 1/2, mentre A e C pesano 1/4 ciascuna.
+- Si verifica l'unicità della chiave nei metadati, poi il numero di righe e gli identificativi dopo il join. Il controllo deve rispettare la cardinalità dichiarata.
+Limiti: È un collegamento sinistro su tre chiavi tutte presenti. Chiavi prive di corrispondenza e relazioni molti-a-molti richiedono ulteriori controlli.
+
+6. Disponibilità casuale e selezione dei valori elevati (m02-mancanti)
+Meccanismo = Casuale; frazione indicativa = 0,3; seme = 17. Il simulatore genera 200 valori lognormali con meanlog = 1 e sdlog = 0,5.
+- La media del campione completo è 3,06796800931 in entrambi gli scenari.
+- Scenario casuale: 51 mancanti su 200, pari al 25,5%; media disponibile 3,06030690591. Il parametro 0,3 è una probabilità di esclusione per ogni riga.
+- Scenario selettivo: 60 mancanti, i valori con rango superiore a 140; media disponibile 2,15260200066.
+- La somiglianza delle medie nello scenario casuale non è garantita in ogni campione. Il confronto con il campione completo è possibile perché il simulatore conserva i valori latenti; nei dati reali servono informazioni ulteriori sul processo di raccolta.
+Limiti: Sono simulati due meccanismi specifici. La media completa è nota al simulatore; l'esperimento non propone un metodo generale di imputazione.
+
+7. Plausibilità fisica e segnalazione (m02-controlli)
+Temperatura sospetta bad = 250 °C; seme = 17. Le altre 29 temperature sono simulate da N(15, 3²); il dominio didattico è da −50 a 60 °C.
+- Con 250 °C viene segnalata una riga; la media di tutte le trenta osservazioni è 23,94791236422 °C.
+- Con 20 °C non viene segnalata alcuna riga; la media è 16,28124569756 °C.
+- Il controllo attribuisce uno stato e conserva le trenta osservazioni. La differenza fra le medie è (250 − 20)/30 = 7,66666666667 °C.
+- I limiti dell'esercizio non sono una specifica universale. Anche un valore interno può avere unità errate, provenienza non corretta o altri problemi non rilevati da questa regola.
+Limiti: L'intervallo è una convenzione didattica e non sostituisce una specifica dello strumento o una valutazione del contesto fisico.
+
+8. Chiusura della composizione e denominatore comune (m02-composizione)
+Quantità A = 40; B = 35; C = 25; seme = 17. Il controllo modifica soltanto A.
+- Scenario A: totale 100, percentuali A = 40%, B = 35%, C = 25%.
+- Scenario B: totale 140, percentuali A = 57,14285714%, B = 25%, C = 17,85714286%.
+- B e C mantengono quantità 35 e 25. Le loro percentuali diminuiscono perché cresce il denominatore comune.
+- Il rapporto B/C è sempre 35/25 = 1,4: il fattore comune di normalizzazione si cancella. Le percentuali da sole non permettono di ricostruire il totale originario.
+Limiti: Le componenti sono positive e confrontabili. La normalizzazione non corregge errori analitici, componenti omesse, zeri o valori censurati.
+
+9. Precondizione della standardizzazione (m02-funzioni)
+Ampiezza spread = 1; seme = 17. Il vettore è x = 5 + spread × (−2, −1, 0, 1, 2).
+- Con spread = 1 i valori sono 3, 4, 5, 6 e 7. La media è 5 e la deviazione standard campionaria è √2,5 ≈ 1,58113883008.
+- La media dei valori standardizzati è zero, salvo arrotondamenti; la loro deviazione standard campionaria è uno.
+- Con spread = 0 i cinque valori sono tutti 5. La deviazione standard è zero e la divisione sarebbe 0/0. Il programma non la esegue e restituisce cinque NA.
+- Una funzione generale deve specificare anche numerosità minima, tipo numerico, finitezza, trattamento dei mancanti e politica sugli ingressi non ammissibili.
+Limiti: Il laboratorio verifica s > 0 su cinque valori predisposti. Non costituisce da solo un contratto completo per qualsiasi vettore R.
+
+10. Controlli finali su chiavi e unità (m02-tabella)
+Duplica una chiave = No; unità dell'ultima misura = Coerente; seme = 17. La tabella contiene otto righe con lunghezze dichiarate in metri.
+- Scenario A: otto righe, zero duplicati aggiuntivi e zero lunghezze maggiori di 10 m.
+- Scenario B: otto righe, sette ID distinti, un duplicato aggiuntivo e una lunghezza fuori dominio. L'ID 7 compare nelle righe 7 e 8.
+- Le due modifiche sono introdotte nella riga 8. I conteggi delle segnalazioni non vanno sommati per ottenere automaticamente il numero di righe coinvolte.
+- Il superamento della soglia segnala un problema; la causa in questo caso è nota perché è stata imposta dal simulatore. Nei dati reali servono metadati o verifica della fonte.
+- La consegna comprende dati iniziali, tabella derivata, script, dizionario delle variabili, unità, criteri applicati e registro delle decisioni.
+Limiti: L'esercizio introduce due anomalie note. Unicità delle chiavi e valori entro soglia non garantiscono completezza, correttezza semantica o indipendenza delle osservazioni.
+
+NOTA PER LA DISCUSSIONE
+Evitare di valutare soltanto la coincidenza numerica. Chiedere allo studente
+di esplicitare l'unità della tabella, i pesi, le convenzioni del file e la
+ragione delle esclusioni o correzioni. L'esecuzione senza errori non prova
+che una trasformazione mantenga la domanda scientifica originaria.

@@ -1,0 +1,180 @@
+AUREA M04 — NOTE PER LA LEZIONE E SOLUZIONI DEL QUADERNO
+18 novembre 2026
+
+1. ORGANIZZAZIONE DIDATTICA
+La lezione prosegue da Iride: alle descrizioni di dati osservati si affianca
+un modello che assegna probabilità agli esiti. Gli esempi sono costruiti o
+simulati. I nove esperimenti online appartengono al modulo M04 del sito.
+I venti notebook R6 originali sono un'altra raccolta: la mappa CSV documenta
+le corrispondenze tematiche, senza attribuire ai notebook un'identità diversa.
+
+Suggerimento di scansione (adattabile alla classe): tre incontri con pause
+di lavoro. Il primo tratta eventi, condizionamento e distribuzioni; il secondo
+binomiale, Poisson e normale; il terzo lognormale, Monte Carlo e propagazione.
+Dopo ogni blocco chiedere una previsione prima dell'esecuzione in R. La prova
+di comprensione è la spiegazione del confronto fra due scenari.
+
+L'errore standard Monte Carlo riguarda la procedura numerica. La dispersione
+del fenomeno e l'incertezza assegnata alle misure restano quelle del modello
+quando aumenta soltanto il numero B di repliche. Un bias non viene eliminato
+dall'aumento di B. L'intervallo centrale della distribuzione degli esiti è
+distinto da un intervallo di confidenza per un parametro stimato.
+
+2. COME RIPRODURRE LE SOLUZIONI
+Aprire Aurea_M04.Rproj dalla cartella estratta del progetto.
+Eseguire source("setup.R", encoding="UTF-8").
+Ogni file Esercizi/NN_nome.R esegue due scenari. I risultati non arrotondati
+sono in Risultati_attesi_laboratori.csv; il browser mostra poche cifre.
+Genera_calcoli.R rigenera i CSV e i riepiloghi. Il seme predefinito è 17.
+RNG e versioni vanno conservati quando si richiede la stessa sequenza.
+
+3. SOLUZIONI DEI NOVE ESPERIMENTI
+
+01 EVENTI
+A: p=.30, n=200, frequenza finale .295.
+B: p=.30, n=800, frequenza finale .29875.
+Queste frequenze sono realizzazioni di sequenze indipendenti Bernoulli.
+Nel confronto a seme fisso, le prime 200 prove della sequenza lunga coincidono
+con quelle della sequenza breve. Le oscillazioni della cumulativa non sono
+monotone. Il parametro p resta .30, anche quando cambia il seme.
+L'approssimazione attesa migliora aumentando n; un singolo confronto non
+dimostra che ogni realizzazione si avvicinerà al parametro.
+
+02 CONDIZIONAMENTO
+prior=P(B), pa=P(A|B), pb=P(A|non B).
+A: P(A)=.8*.4+.2*.6=.44; P(B|A)=.32/.44=8/11=.7272727.
+B: P(A)=.8*.1+.2*.9=.26; P(B|A)=.08/.26=4/13=.3076923.
+Una tabella teorica su 1000 esiti ha celle A∩B=320, non A∩B=80,
+A∩non B=120, non A∩non B=480 nello scenario A. Sono conteggi attesi,
+non dati raccolti. Con prior=.10 le celle sono 80, 20, 180, 720.
+La probabilità posteriore cambia perché cambia la quota iniziale dei gruppi.
+Per 0 < P(B) < 1, pa=pb equivale all'indipendenza nel modello. L'indicatore locale
+indipendenza usa 1/0 e la stessa tolleranza numerica 1e-10 del sorgente online.
+Il seme non entra in questo calcolo deterministico.
+
+03 DISTRIBUZIONE
+A: F(1)=.8413447461; probabilità di superamento=.1586552539.
+B: F(0)=.5; probabilità di superamento=.5.
+P(0<Z<=1)=F(1)-F(0)=.3413447461.
+Le probabilità complementari sommano a 1. L'altezza f(c) è una densità,
+mentre P(Z=c)=0 per la distribuzione assolutamente continua considerata.
+La figura finita [-4, 4] omette piccole code; pnorm integra il modello intero.
+
+04 BINOMIALE
+A: n=20, p=.30, E(K)=6, Var(K)=4.2, media delle 400 repliche=5.9375.
+B: n=40, p=.30, E(K)=12, Var(K)=8.4, media delle 400 repliche=11.9025.
+Ogni replica contiene n prove. B=400 è il numero delle repliche del conteggio.
+P(K>=8) nello scenario A si calcola con pbinom(7, 20, .3, lower.tail=FALSE).
+La soglia 7 include tutti gli interi strettamente inferiori a 8. Le condizioni
+sono numero fissato di prove, indipendenza e probabilità comune. Un prelievo
+senza reinserimento da una popolazione finita richiede un modello appropriato
+o una giustificazione esplicita dell'approssimazione binomiale.
+
+05 POISSON
+A: tasso 2, esposizione 3, mu=6, SD=sqrt(6)=2.4494897.
+B: tasso 2, esposizione 6, mu=12, SD=sqrt(12)=3.4641016.
+Raddoppiare l'esposizione raddoppia media e varianza e moltiplica SD per sqrt 2.
+Tasso 1 con esposizione 6 dà lo stesso mu=6 e la stessa distribuzione di A.
+I tassi restano diversi: i conteggi da soli non identificano l'esposizione.
+Si può scegliere come contesto didattico eventi per ora e ore osservate,
+purché questa unità venga dichiarata come scelta dell'esempio.
+Media=varianza è una proprietà del modello Poisson. Eterogeneità del tasso
+può introdurre sovradispersione. Il grafico termina al quantile .999 e la
+piccola coda residua non viene rinormalizzata.
+
+06 NORMALE
+A: q.95=10+2*1.644853627=13.289707254.
+B: q.95=15+3*1.644853627=19.934560881.
+Il quantile standardizzato è 1.644853627 in entrambi gli scenari.
+L'intervallo centrale 95% di A usa qnorm(c(.025, .975), 10, 2):
+circa [6.080072, 13.919928]. Il quantile .95 lascia 5% a destra;
+l'estremo superiore centrale .975 lascia 2.5% a destra.
+Standardizzare un insieme di dati non dimostra che abbia distribuzione normale.
+Qui media e SD sono parametri assegnati; il risultato è un intervallo
+di probabilità del modello, non un intervallo di confidenza stimato.
+
+07 MOLTIPLICAZIONE
+Il browser genera 500 valori X=exp(Z), con Z~N(0, s^2).
+A: s=.6, mediana 1, media teorica exp(.18)=1.197217363;
+media simulata 1.199472231.
+B: s=1.2, mediana 1, media teorica exp(.72)=2.054433211;
+media simulata 2.143889162.
+La mediana è exp(meanlog)=1. La media cresce per il contributo della coda
+destra. sdlog è SD(log X); il CV originale vale sqrt(expm1(sdlog^2)).
+Una media simulata che cambia con il seme riflette la variabilità finita.
+L'eventuale interpretazione come prodotto di fattori richiede ipotesi sui
+logaritmi dei fattori. La sola positività non implica lognormalità.
+
+08 MONTE CARLO
+A: B=200, p=.10, stima=.075, SE teorico=.02121320344.
+B: B=800, p=.10, stima=.09625, SE teorico=.01060660172.
+SE=sqrt(p(1-p)/B): quadruplicare B dimezza SE. La relazione riguarda la
+dispersione fra ripetizioni della procedura; non garantisce un miglioramento
+monotono della singola stima. Cambiare B lascia p e la dispersione Bernoulli
+invariati. Se p fosse ignoto, il calcolo con p stimato richiederebbe cautela:
+zero eventi osservati non prova una probabilità nulla.
+
+09 PROPAGAZIONE
+A: rho=0, s=.1, SD simulata=.2869663015, SD differenziale=.2828427125,
+SD esatta=.2871197253.
+B: rho=.8, s=.1, SD simulata=.1242125597, SD differenziale=.1264911064,
+SD esatta=.1268711918.
+Il browser genera 2000 coppie positive con mediane X=10 e Y=5:
+log X=log 10+sU; log Y=log 5+sV; Corr(U, V)=rho.
+Il rapporto R=X/Y soddisfa log R~N(log 2, tau²), tau²=2 s²(1-rho).
+SD(R)=2*sqrt(expm1(tau²)*exp(tau²)).
+La linearizzazione rispetto ai logaritmi dà SD(R)≈2*sqrt(tau²).
+Con correlazione positiva le variazioni si compensano in parte nel rapporto;
+con correlazione negativa la dispersione aumenta. Aumentando s peggiora
+l'approssimazione al primo ordine, pur restando esatta la formula lognormale.
+Il parametro cv è s=SD dei logaritmi. Il CV originale è sqrt(expm1(s²)).
+Per s>0, la correlazione originale vale expm1(rho*s²)/expm1(s²).
+Il caso del browser è adimensionale: non assegnare arbitrariamente le sue
+mediane al provino 106 g/40 cm³. I controlli UI attuali nominano già la scala
+logaritmica; cv rimane un nome storico nel codice sorgente.
+
+4. CASO FISICO E SCELTA DELLO STRUMENTO
+Massa media 106 g, volume medio 40 cm³, SD massa 1 g, SD volume.6 cm³.
+Il rapporto dei valori di riferimento è 2.65 g/cm³.
+La funzione rpos(n, mu, s) parametrizza un modello lognormale tramite media
+mu e SD s originali: varLog=log1p((s/mu)^2), meanLog=log(mu)-varLog/2.
+Gli ingressi del calcolo distribuito sono indipendenti e sempre positivi.
+Le unità si riferiscono alle grandezze fisiche; i logaritmi operano sui valori
+numerici riferiti a 1 g e 1 cm³. Una parametrizzazione diversa va dichiarata.
+
+La propagazione lineare indipendente dà
+u_rho=2.65*sqrt((1/106)^2+(.6/40)^2)=.04695809 g/cm³.
+Con correlazione originale c, aggiungere il termine
+-2*c*(1/106)*(.6/40) sotto la radice relativa.
+Il simbolo della densità fisica non va confuso con rho, corr log del browser.
+
+Rigenerazione con 20.000 repliche e seed = 17:
+media 2.65102886, SD .04697276, quantili.025/.975 circa 2.56059431/2.74424099.
+La media del rapporto non coincide in generale con il rapporto delle medie.
+La differenza dal riferimento è coerente con il modello, oltre alla
+fluttuazione Monte Carlo. Genera_calcoli.R documenta il calcolo.
+
+Se si dimezza soltanto SD volume da .6 a .3:
+u_rho≈sqrt(.025^2+.019875^2)=.03193768 g/cm³.
+Se si dimezza soltanto SD massa da 1 a .5:
+u_rho≈sqrt(.0125^2+.03975^2)=.04166908 g/cm³.
+Il miglioramento del volume produce la riduzione maggiore in questo scenario
+indipendente. La conclusione dipende dalle componenti iniziali, dalle
+correlazioni e dalla funzione di misura. Bias e costi non sono inclusi.
+
+5. CRITERI PER LA VALUTAZIONE
+Verificare che lo studente dichiari la variabile, le unità e il modello,
+separi parametro e realizzazione, usi il denominatore corretto, distingua
+n da B e spieghi la direzione del cambiamento prima di calcolarlo.
+Una risposta numericamente corretta resta incompleta se confonde densità
+e probabilità, quantile e intervallo, correlazione log e originale oppure
+dispersione fisica ed errore Monte Carlo.
+Valutare una formula tramite ipotesi, simboli e dominio oltre al risultato.
+
+6. FONTI E LIMITI DELLA VERIFICA
+I riferimenti precisi e gli SHA dei sorgenti sono in Provenienza_fonti.json.
+Verifica_laboratori.R confronta i calcoli locali e i corpi dei sorgenti
+originali per 18 scenari A/B, disattivando la grafica e l'arrotondamento.
+Questo confronto verifica dati, indicatori e ordine RNG dei casi scelti.
+Non esegue l'interfaccia web né il motore grafico ggplot 2 del sito.
+Le nostre funzioni usano esclusivamente R base.

@@ -1,0 +1,112 @@
+IRIDE M03 — NOTE PER IL DOCENTE
+18 novembre 2026
+
+OBIETTIVO E SEQUENZA
+Il modulo parte dall’unità rappresentata e arriva a una descrizione verificabile di distribuzioni, confronti e relazioni. I nove esperimenti del browser costituiscono il percorso del quaderno. I venti laboratori M03_N01–M03_N20 appartengono al fascicolo originale R6 e hanno una mappa separata.
+
+AVVIO
+Aprire Iride_M03.Rproj in RStudio o avviare R nella cartella del progetto. Eseguire source("setup.R"). Non servono pacchetti aggiuntivi per le funzioni lab_* e per gli esempi R base della lezione. I file CSV sono già pronti; non vengono simulati o riscritti da setup.R.
+Prima di ogni confronto far dichiarare una previsione, poi chiedere il controllo di dati e parametri. Un seme uguale rende il confronto riproducibile nello stesso ambiente; non sostituisce il ragionamento sulle variabili modificate.
+
+DATI E VERIFICA
+I CSV contengono 160 fossili (80 Rounded e 80 Spiky), 90 rocce simulate e 24 campioni didattici. Tutti sono stati confrontati con la fonte del repository; i valori dei fossili e dei campioni coincidono con le copie della consegna Tellus (è stata rimossa soltanto una riga vuota finale aggiunta in fase di copia). Il CSV dei 160 fossili non va confuso con una tabella sporca costruita per esercizi di pulizia.
+Le diciotto configurazioni A/B del quaderno sono state eseguite con R 4.6.0 (WebR 0.6.1). Dati e indicatori sono confrontati con il codice originale del sito, escludendo solo la costruzione dei grafici e l’arrotondamento di visualizzazione; tolleranza 1e-13. Risultati_attesi_laboratori.csv conserva i valori non arrotondati.
+
+CONVENZIONI DA ESPLICITARE
+Quantili: quantile(type = 7); varianza e sd campionarie con denominatore n − 1. IQR = Q75 − Q25. L’IQR descrive la dispersione del campione e non l’incertezza di una stima.
+Boxplot: R base usa hinges; ggplot2 usa quartili secondo la propria convenzione. I baffi arrivano alle osservazioni estreme entro le soglie, non automaticamente alle soglie stesse. Un punto oltre i baffi è segnalato dalla regola grafica, senza diagnosi di errore.
+Istogrammi: hist(x, breaks = k) può scegliere un numero diverso da k perché costruisce estremi convenienti. Per un confronto riproducibile conservare il vettore degli estremi, la chiusura degli intervalli e include.lowest. Per ampiezze diverse usare densità e confrontare le aree.
+Densità: la banda bw controlla la larghezza del kernel. La curva dipende anche da kernel, griglia di valutazione e limiti dell’asse; la verifica delle funzioni base R riguarda dati e indicatori, non l’identità grafica con ggplot2.
+Correlazione: controllare sempre la forma della nube. Pearson può perdere un andamento non lineare; Spearman può perdere un andamento non monotono. Nessuno dei due coefficienti identifica da solo una causa.
+Spazio: il parametro gradient del sito entra come gradient × x/20. La pendenza per km è gradient/20; le coordinate osservate vanno da 1 a 20 km. I colori rappresentano una griglia completa simulata, senza interpolazione.
+Logaritmi: log() in R è naturale; una grandezza fisica si rende adimensionale tramite un riferimento positivo nella stessa unità. La trasformazione dei dati va distinta da un asse logaritmico con etichette nella scala originale.
+
+CORREZIONE DEGLI ESERCIZI
+
+1. Misure individuali e medie di stazione — m03-supporto
+Parametri iniziali: Deviazione standard dell’errore noise = 1; seme = 17. Sei stazioni, otto misure per stazione.
+1. Entrambi gli scenari contengono 48 misure e sei medie; ogni media usa otto misure.
+2. L’unità delle 48 righe è la misura; quella delle sei righe aggregate è la stazione. Il laboratorio non giustifica da solo un’indipendenza fra repliche reali.
+3. A seme fisso gli errori standardizzati sono gli stessi. Portare noise da 1 a 3 triplica gli scarti dalla media teorica della rispettiva stazione.
+4. La media osservata di una stazione è la media teorica più la media degli otto errori. Quest’ultima non è necessariamente zero; anche le medie osservate possono spostarsi.
+5. Dalle sole medie non si recuperano la dispersione entro stazione, i valori estremi o l’eventuale presenza di più gruppi di misure.
+Limiti: Le stazioni hanno tutte otto misure e valori teorici prefissati da 2 a 7. Il modello aggiunge errori normali indipendenti: non descrive automaticamente repliche strumentali o dipendenza spaziale reali.
+
+2. Contare gli eventi e dichiarare il denominatore — m03-denominatori
+Parametri iniziali: Osservazioni nel gruppo B nB = 100; rappresentazione = Conteggi; seme = 17. A contiene 10 eventi su 50 osservazioni; B contiene 20 eventi.
+1. Scenario A: A = 10/50 = 0,20; B = 20/100 = 0,20. B ha il doppio degli eventi e il doppio delle osservazioni.
+2. Scenario B: A = 10/50 = 0,20; B = 20/200 = 0,10. Il numero di eventi di B resta 20, mentre il denominatore raddoppia.
+3. Le barre dello scenario A rappresentano 10 e 20 eventi; quelle dello scenario B rappresentano 0,20 e 0,10. Il cambio del menu modifica ciò che viene rappresentato.
+4. Per una proporzione complessiva servono numeratore e denominatore complessivi: nello scenario B 30/250 = 0,12. La media non pesata di 0,20 e 0,10 darebbe 0,15 e risponderebbe a una diversa scelta di pesi.
+5. Tutti i dati sono prefissati; non è chiamato alcun generatore casuale. Il seme è quindi ininfluente.
+Limiti: I numeratori restano fissi e non sono campionati. Il rapporto eventi/osservazioni è una proporzione; manca una durata di esposizione per interpretarlo come tasso per unità di tempo.
+
+3. La stessa serie con un valore modificato — m03-posizione
+Parametri iniziali: Valore dell’ultima osservazione outlier = 15; seme = 17. Le altre 29 osservazioni sono simulate intorno a 10.
+1. Scenario A: media 10,538193; mediana 10,374472. Scenario B: media 13,371526; mediana 10,374472.
+2. L’aumento della media è 85/30 = 2,833333. La relazione vale esattamente, a meno dell’arrotondamento numerico.
+3. Le prime 29 osservazioni coincidono. Sia 15 sia 100 sono superiori ai due valori centrali: le posizioni ordinate 15 e 16 restano quindi invariate.
+4. La mediana non è invariante a qualsiasi sostituzione: un dato che attraversa le posizioni centrali può cambiarla.
+5. Un valore distante richiede controllo di misura, trascrizione e contesto. La distanza dal centro, da sola, non autorizza l’eliminazione.
+Limiti: Il laboratorio sostituisce deliberatamente una sola osservazione. Non identifica automaticamente errori e non stabilisce quale sintesi sia adeguata a ogni domanda scientifica.
+
+4. Allargare una distribuzione intorno al suo centro — m03-quantili
+Parametri iniziali: Deviazione standard dell’errore noise = 1; numero di osservazioni n = 60; seme = 17. Il centro teorico è 10.
+1. Scenario A: sd = 1,050146; IQR = 1,421608; Q25 = 9,367078; Q75 = 10,788686.
+2. Scenario B: sd = 2,100292; IQR = 2,843215; Q25 = 8,734156; Q75 = 11,577372.
+3. Deviazione standard e IQR raddoppiano. Per ciascun quartile vale Q_B = 10 + 2 × (Q_A − 10).
+4. I quartili del pannello sono calcolati con quantile(type = 7). In R base boxplot() usa hinges che possono differire leggermente da questi quartili, soprattutto con pochi dati.
+5. Una numerosità maggiore non impone una minore dispersione delle osservazioni. La variabilità della stima di una statistica è una questione distinta, ripresa nei moduli di inferenza.
+Limiti: Il confronto usa gli stessi numeri casuali standardizzati e cambia soltanto la scala. L’IQR non è un intervallo di confidenza e un punto oltre i baffi non è necessariamente un errore.
+
+5. Cambiare il grafico conservando i dati — m03-smoothing
+Parametri iniziali: Classi dell’istogramma bins = 18; banda della densità bw = 0,5; seme = 17. Il campione contiene 180 osservazioni.
+1. I due scenari contengono esattamente gli stessi 180 valori. bins e bw sono parametri della rappresentazione.
+2. Scenario A: bins = 18, bw = 0,5. Scenario B: bins = 8, bw = 1,5. Una banda maggiore distribuisce il contributo di ogni osservazione su un intervallo più ampio.
+3. In un istogramma di densità, l’area del rettangolo è la proporzione nella classe. L’ordinata ha unità inversa a quella della variabile.
+4. La densità continua è una stima levigata; la probabilità è legata all’area di un intervallo, non al valore della curva in un punto.
+5. hist(x, breaks = 18) interpreta il numero come una proposta e sceglie estremi convenienti. Non garantisce le stesse classi di geom_histogram(bins = 18): per confronti esatti occorre assegnare e conservare gli estremi.
+Limiti: Le osservazioni sono generate da due componenti normali, ma un grafico da solo non identifica due processi geologici. La verifica locale riproduce dati e indicatori; non promette pixel o classi identici al grafico ggplot2 del sito.
+
+6. Separare differenza delle medie e dispersione — m03-gruppi
+Parametri iniziali: Differenza delle medie delta = 1; rapporto delle deviazioni standard ratio = 1; seme = 17. Ogni gruppo contiene 70 osservazioni.
+1. Scenario A: differenza media B − A = 0,731070; rapporto SD B/A = 1,163867.
+2. Scenario B: differenza media B − A = 0,589716; rapporto SD B/A = 2,327735.
+3. Le numerosità restano 70 e 70 e il gruppo A è identico. Il rapporto SD osservato raddoppia perché gli scarti standardizzati di B sono moltiplicati per due.
+4. delta è la differenza fra medie del modello. La media campionaria degli errori di B non è esattamente zero; ampliarla modifica anche la media osservata di B.
+5. Centro, dispersione e sovrapposizione descrivono aspetti diversi. Questi grafici non eseguono un test e non autorizzano conclusioni causali.
+Limiti: I gruppi simulati sono normali e di uguale numerosità. Nelle due densità del sito la banda è scelta automaticamente per gruppo; la figura dipende anche da questa scelta di smoothing.
+
+7. Una relazione visibile con correlazione piccola — m03-relazioni
+Parametri iniziali: Forma = Lineare; deviazione standard dell’errore noise = 1; seme = 17. Cento ascisse prefissate da −2 a 2.
+1. Scenario A: Pearson r = 0,693082; Spearman rho = 0,702634.
+2. Scenario B: Pearson r = −0,102797; Spearman rho = −0,093825. Il grafico conserva una relazione a U nonostante i valori piccoli.
+3. Pearson riassume l’associazione lineare. Spearman usa i ranghi e riassume un andamento monotono; una U decresce prima di crescere e non è monotona sull’intero intervallo.
+4. Le ascisse e gli errori casuali sono gli stessi nei due scenari. Cambia soltanto la componente sistematica da x a x².
+5. I coefficienti non sono indicatori di causalità. In misure reali occorre considerare disegno di campionamento, variabili comuni e abbinamento corretto delle coppie.
+Limiti: Il modello fissa le ascisse e aggiunge errori indipendenti con la stessa dispersione. Non considera incertezza sulle ascisse, confondimento o dipendenza fra osservazioni.
+
+8. Valori e posizioni sulla mappa — m03-mappa
+Parametri iniziali: Gradiente verso Est gradient = 4; seme = 17. Griglia di 20 × 20 posizioni, con coordinate da 1 a 20 km.
+1. Scenario A: media = 12,099534; sd = 1,181521. Scenario B: media = 9,999534; sd = 0,312251.
+2. Con gradient = 4 la pendenza della componente sistematica è 4/20 = 0,2 unità per km. Le coordinate dei centri vanno da 1 a 20: il contrasto fra prima e ultima colonna è 19 × 0,2 = 3,8.
+3. La media delle ascisse è 10,5. A parità degli errori, la differenza tra le medie dei due scenari è 4 × 10,5/20 = 2,1.
+4. Permutare i valori tra le celle conserva media, sd, quantili e istogramma, purché si usino le stesse classi. Cambia l’associazione fra posizione e valore.
+5. Tutte le 400 celle sono simulate. Il modello contiene una tendenza verso Est e rumore indipendente; non stima un campo mediante interpolazione.
+Limiti: La griglia è completa e regolare. Un campionamento reale può avere densità irregolare, celle mancanti e supporti diversi. Una mappa non dimostra da sola la causa di una struttura spaziale.
+
+9. Leggere valori positivi su due scale — m03-scale
+Parametri iniziali: Deviazione standard logaritmica sdlog = 0,7; seme = 17. Duecento valori positivi, con media teorica del logaritmo pari a 1.
+1. Scenario A: media aritmetica = 3,491748; media geometrica = 2,619810. Scenario B: media aritmetica = 5,836479; media geometrica = 2,551665.
+2. Il modello fissa la media teorica dei logaritmi a 1, ma la loro media campionaria varia con i numeri simulati. La media geometrica osservata non è obbligata a coincidere con exp(1).
+3. Nei due campioni la media aritmetica supera la geometrica; per valori positivi quest’ultima non supera la media aritmetica e l’uguaglianza si ha quando tutti i valori coincidono.
+4. log(x2) − log(x1) = log(x2/x1): distanze uguali sulla scala logaritmica corrispondono a rapporti uguali sulla scala originale.
+5. Per una grandezza fisica si può scrivere log(x/x_rif), con x_rif positivo e nella stessa unità. Non occorre attribuire al simulatore un’unità che il sito non dichiara.
+Limiti: Sono simulati valori strettamente positivi da una lognormale. Zeri, valori negativi e limiti di rilevabilità richiedono un trattamento esplicito: aggiungere una costante modifica l’interpretazione e non è una scelta neutra.
+
+CRITERI DI LETTURA DELLA CONSEGNA
+Una risposta completa dichiara unità e numerosità, distingue parametri e statistiche, usa una figura coerente con la domanda e collega la conclusione ai dati effettivamente rappresentati. Gli errori da discutere sono quelli che cambiano interpretazione: denominatore sottinteso, quartile confuso con baffo, densità letta come frequenza, dati di gruppi diversi non abbinati, correlazione interpretata come causalità o mappa senza coordinate.
+Le cifre riportate nelle soluzioni sono arrotondate a sei decimali; il sito può mostrarne meno. Un confronto numerico deve usare valori non arrotondati e una tolleranza adeguata.
+
+FONTI
+README e codice M03 del repository marzione00/Lab_Geo; consultazione del 18 novembre 2026. I riferimenti puntuali e gli hash sono riportati in Provenienza_fonti.json e PROVENIENZA_DATI.txt. Le convenzioni R sono documentate in FONTI_METODI.txt.

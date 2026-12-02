@@ -1,0 +1,153 @@
+PELAGO M05 — NOTE PER IL DOCENTE
+Campionamento, stima e incertezza
+18 novembre 2026
+
+ORGANIZZAZIONE
+La presentazione comprende un percorso teorico e applicativo. Distribuire il
+materiale su più incontri. Una scansione praticabile è:
+1. Estimandi, selezione e pesi.
+2. Distribuzioni campionarie ed errore standard.
+3. Intervalli e copertura.
+4. Bootstrap e unità di ricampionamento.
+5. Serie dipendenti, precisione numerica e consegna.
+Il quaderno ha nove schede, una per esperimento browser. Ogni scheda richiede
+una previsione, due scenari e una conclusione. Le risposte numeriche dipendono
+dal seme e dall'ambiente R. Risultati_attesi_laboratori.csv conserva la
+precisione completa per i parametri indicati. Il browser arrotonda gli indicatori.
+
+AVVIO E VERIFICA
+Aprire Pelago_M05.Rproj. setup.R definisce le funzioni lab_* e legge i dati.
+Soluzioni_docente.R riproduce gli scenari e scrive figure base R in Risultati/.
+Genera_calcoli.R ricrea CSV e indicatori. Verifica_laboratori.R confronta
+i nuclei numerici dei sorgenti originali con le funzioni locali.
+Gli script non richiedono ggplot2. La verifica non esegue l'interfaccia browser.
+
+01. PESI DELLE STAZIONI
+Per nHigh=40 i pesi delle misure sono 1/6,1/6,2/3, mentre la media delle
+stazioni assegna 1/3 a ciascuna. I bersagli teorici corrispondenti sono
+9,833333 e 7,666667. Con nHigh=10 i pesi coincidono: la stessa media osservata
+è 8,014477 con seme 17. Lo scenario bilanciato non rende equivalenti in generale
+i disegni di selezione o le formule di incertezza.
+L'aumento di nHigh rigenera le osservazioni di C e ne cambia la media campionaria.
+Non interpretare la differenza fra scenari come puro cambio di pesi su dati fissi.
+
+02. SELEZIONE
+Il generatore produce direttamente due distribuzioni normali di stime, con
+media 10 e 9. Il bias assegnato è -1 e la varianza è 4/n.
+Quadruplicare n da 60 a 240 dimezza SE da 0,258199 a 0,129099. Il MSE teorico passa
+da 1,066667 a 1,016667. Il contributo del bias rimane 1.
+Le campagne sono un'interpretazione didattica. Il codice non simula una mappa
+di accessibilità né il processo di inclusione di singole osservazioni.
+
+03. DISTRIBUZIONE DELLE MEDIE
+Una riga contiene la media di un campione indipendente di n osservazioni.
+La normale N(1,1) e l'esponenziale di tasso 1 hanno entrambe media 1 e varianza 1.
+SE=1/sqrt(n). La normale delle medie è esatta nel primo caso. Per l'esponenziale
+rimane asimmetria a n finito. La riduzione dell'asimmetria non richiede una
+soglia universale di n. B controlla la precisione dell'approssimazione simulata.
+
+04. DIPENDENZA
+Il modello è X_i=sqrt(rho)U+sqrt(1-rho)epsilon_i, con normali standard
+indipendenti. Un'unica U è comune a tutte le osservazioni della campagna.
+Var(media)=[1+(n-1)rho]/n. Con n = 60 e rho = 0,2, SE=0,461880 e n_eff=4,6875.
+Le linee tratteggiate rappresentano ±1,96/sqrt(n), un riferimento che assume
+indipendenza. Non sono gli intervalli calcolati nelle singole campagne.
+Il modello di stazioni indipendenti è distinto: con G stazioni e m misure,
+il fattore di disegno è 1+(m-1)rho, non 1+(Gm-1)rho.
+
+05. INTERVALLI
+Coperture osservate con seme 17, n = 30, B = 200: 0,935 per rho = 0 e 0,49 per rho = 0,2.
+Errori Monte Carlo corrispondenti: 0,017432 e 0,035348.
+Il grafico mostra 80 intervalli, mentre l'indicatore usa tutte le 200 repliche.
+La formula sd(x)/sqrt(n) ignora la dipendenza. La componente comune cambia
+la media della campagna, ma scompare dagli scarti interni usati da sd().
+La copertura riguarda il parametro 10 fra campagne possibili. Se si condiziona
+su U, cambia il bersaglio: evitare questo cambio implicito nell'interpretazione.
+Il livello 95% descrive la frequenza di inclusione della procedura sotto ipotesi
+valide. Il singolo intervallo osservato include oppure non include il parametro.
+
+06. BOOTSTRAP
+Ogni replica estrae n indici con reinserimento. I dati originali rimangono fissi.
+Il SE si stima con la SD delle B statistiche. Dividerla per sqrt(B) confonderebbe
+la variabilità bootstrap con la precisione della media delle simulazioni.
+Con B = 200 e 800 si conserva lo stesso campione: media 1,363877.
+La SD bootstrap passa da 0,124324 a 0,115509 in questo esempio. Il cambiamento non
+rappresenta un miglioramento dell'informazione del campione.
+I limiti percentili sono quantili di tipo 7 in R. La copertura è approssimata,
+sensibile ad asimmetria, numerosità, statistica e validità del disegno.
+
+07. STAZIONI
+Le 72 misure appartengono a 12 stazioni indipendenti, ciascuna con 6 misure.
+tau è la SD degli effetti di stazione. La varianza individuale è tau²+1 e
+la correlazione entro stazione è tau²/(tau²+1).
+Var(media generale)=tau²/12+1/72. Con tau = 2 il SE di popolazione è 0,589256.
+Le stime bootstrap condizionali ottenute dal campione sono diverse da questo
+parametro: SE per misure 0,238528 e SE per stazioni 0,494045.
+Con tau = 0 il campione finito dà ancora SE per misure 0,117887 e SE per stazioni 0,180352.
+La rimozione della componente comune non impone uguaglianza ai due SE stimati.
+Il disegno del browser 12 × 6 è distinto dai 24 provini del corso in 6 stazioni.
+Con tre stazioni per affioramento la variabilità fra nuove stazioni rimane
+poco conosciuta. Molte repliche bootstrap non aggiungono unità indipendenti.
+
+08. BLOCCHI
+Il generatore produce una AR(1) stazionaria, media 0, varianza 1, Corr(X_t,X_t+h)=rho^h.
+Per n = 120, rho = 0,7, la varianza esatta della media è
+[120+2*sum((120-h)*rho^h,h=1,...,119)]/120².
+Ogni blocco preserva una porzione della serie. Il raccordo fra blocchi estratti
+è artificiale. Il metodo circolare unisce fine e inizio del campione.
+Con L = 1 i due schemi hanno la stessa distribuzione, ma le estrazioni sono
+indipendenti nella sequenza RNG e danno SE diversi in una simulazione finita.
+Con L = 8 il SE stimato per blocchi è 0,264445 e quello individuale 0,121675.
+Una maggiore lunghezza conserva più dipendenza ma riduce il numero di blocchi.
+Non presentare L = 8 come ottimo universale. Stazionarietà e dipendenza debole
+sono condizioni sostanziali per le approssimazioni del metodo.
+
+09. PRECISIONE NUMERICA
+n = 30 è il campione originario, B il numero di ricampionamenti, R = 30 il numero
+di ripetizioni dell'intero calcolo del quantile. La SD dei limiti è un errore
+numerico condizionato sul campione. Non misura l'incertezza della media
+da nuove campagne di campionamento.
+Con B = 200 la SD dei limiti è 0,023739; con B = 800 è 0,012256 per il seme 17.
+Questa riduzione è un risultato del caso. La precisione di un quantile dipende
+anche dalla forma locale della distribuzione e non coincide in generale con
+sd(bootstrap)/sqrt(B). Cambiare seme del laboratorio rigenera anche il campione.
+
+VALUTAZIONE DELLA CONSEGNA
+Verificare che lo studente abbia:
+- definito popolazione, unità osservata e bersaglio con pesi e unità;
+- distinto n, G, B e R quando compaiono;
+- motivato unità e vincoli del ricampionamento;
+- riportato stima, metodo dell'intervallo, livello e condizioni;
+- separato errore Monte Carlo da incertezza campionaria e bias;
+- conservato dati, parametri, seme, versione R e codice.
+Accettare valori arrotondati coerenti. Le conclusioni devono riferirsi al
+disegno effettivamente generato e alla domanda dichiarata.
+
+FONTI
+Sorgenti ufficiali del corso: https://github.com/marzione00/Lab_Geo
+Modulo: https://marzione00.github.io/Lab_Geo/#modulo-M05
+R base, statistiche: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/00Index.html
+R, sample: https://stat.ethz.ch/R-manual/R-devel/library/base/html/sample.html
+R, quantile: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html
+
+
+RISPOSTE ALLE DOMANDE DELLA SLIDE 108
+1. Per la stazione media assegnare peso 1/2 a ogni stazione. I pesi 2/10 e 8/10
+   descrivono invece la media delle misure nel campione.
+2. La varianza della media contiene anche covarianze. Nel modello con
+   correlazione comune 0,2 e n=60, n_eff=4,6875. La formula è specifica
+   di quel modello, non di qualunque struttura di dipendenza.
+3. Il parametro resta fisso. Cambiano il campione e gli estremi dell'intervallo.
+   La copertura riguarda la frequenza di inclusione della procedura.
+4. Si estraggono gli identificativi delle coppie e si mantengono insieme
+   entrambe le misure. Le coppie devono essere indipendenti fra loro.
+5. B controlla la precisione del calcolo condizionato sui dati. Le unità
+   escluse dalla raccolta restano escluse anche con B molto grande.
+6. Si preserva l'ordine entro ciascun blocco. La lunghezza deve consentire
+   di rappresentare la dipendenza rilevante senza ridurre troppo il numero
+   di blocchi. Il raccordo fra blocchi è artificiale.
+
+SCENARI DELLA LEZIONE E DEL QUADERNO
+La slide 23 usa n=60 e 300 per il confronto sulla selezione. Il quaderno usa
+60 e 240 per mostrare il dimezzamento del SE. Sono varianti dello stesso
+modello e tutti i valori rientrano nei controlli del sito.
