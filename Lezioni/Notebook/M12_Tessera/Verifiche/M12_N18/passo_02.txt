@@ -1,2 +1,0 @@
-   n errore bytes_valori_finestra bytes_matrice
-1 48      0                   416          5896

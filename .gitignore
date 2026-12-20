@@ -1,0 +1,39 @@
+# Sessioni e file locali
+.DS_Store
+Thumbs.db
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+~$*
+
+# Prodotti temporanei di LaTeX
+*.aux
+*.nav
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Risultati locali dei complementi
+/Complementi/Laboratori/*/risultati/
+
+# Copie di lavoro estratte dai pacchetti
+/Moduli/M01_Terra/Terra_M01/
+/Moduli/M02_Tellus/Tellus_M02/
+/Moduli/M03_Iride/Iride_M03/
+/Moduli/M04_Aurea/Aurea_M04/
+/Moduli/M05_Pelago/Pelago_M05/
+/Moduli/M06_Gemina/Gemina_M06/
+/Moduli/M07_Aurora/Aurora_M07/
+/Moduli/M08_Polychroma/Polychroma_M08/
+/Moduli/M09_Borealis/Borealis_M09/
+/Moduli/M10_Futura/Futura_M10/
+/Moduli/M11_Locus/Locus_M11/
+/Moduli/M12_Tessera/Tessera_M12/

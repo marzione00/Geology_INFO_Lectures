@@ -1,3 +1,0 @@
-  metodo previsione
-1  Media    355.840
-2 Ultimo    366.925

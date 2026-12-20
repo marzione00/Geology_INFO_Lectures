@@ -1,2 +1,0 @@
-  massimo_scarto errore_senza_ordine
-1              0             159.685

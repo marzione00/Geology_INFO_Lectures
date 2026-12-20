@@ -1,0 +1,8 @@
+GEMINA - SORGENTI DEL QUADERNO
+Il JSON contiene soltanto consegne per gli studenti.
+Per rigenerare il PDF eseguire da Moduli/M06_Gemina/Sorgenti/
+python3 Esercizi/Sorgenti/genera_quaderno.py --output-dir Quaderno_rigenerato
+Occorrono Python 3, ReportLab, fontconfig e i font Liberation Sans e
+DejaVu Sans Mono. Il generatore controlla gli ingombri di tutte le pagine.
+Le soluzioni restano nella cartella Docente/ del progetto.
+Il PDF distribuito si trova in Moduli/M06_Gemina/, accanto a Sorgenti/.

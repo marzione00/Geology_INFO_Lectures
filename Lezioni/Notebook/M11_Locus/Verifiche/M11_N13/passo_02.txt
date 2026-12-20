@@ -1,3 +1,0 @@
-     matrice  S0  Moran_I
-1  A binaria 224 0.719528
-2 W per riga  64 0.797565

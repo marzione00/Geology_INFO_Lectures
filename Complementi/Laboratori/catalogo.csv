@@ -1,0 +1,121 @@
+id,linguaggio,titolo,script,sha256
+T00_N01,Python,Da un algoritmo a una densità,Laboratori/Python/T00/T00_N01.py,7551f3954f2950a115ac62ce2e4cf7ab1f0cd5729398246d8b31b878e2d76640
+T00_N02,Python,Indici e selezioni,Laboratori/Python/T00/T00_N02.py,d983c802525d7ed1e486cf3325a2689adb5c9dfba3728eddd8ec28734a9f33ca
+T00_N03,Python,Mancanti non uguali a zero,Laboratori/Python/T00/T00_N03.py,3075e06508b6dd1bac061c3cd0949fc239befec6cd836a38cf32478df11b1df0
+T00_N04,Python,Controllare prima di dividere,Laboratori/Python/T00/T00_N04.py,9580f1382efe70d7541d57c6258212bf942e64c91144dd2ed403cb21fc8e487f
+T00_N05,Python,Scrivere una funzione riutilizzabile,Laboratori/Python/T00/T00_N05.py,8ceb4a0543fdf77d1e0bc47b16c8bda0bd55da813429b90567b7f3cc0dfb6b51
+T00_N06,Python,Percorsi e cartella di lavoro,Laboratori/Python/T00/T00_N06.py,02c023ae8ceea334fc6f63967ef9cc53017ef4aefaffcc7bed3856dd0aef85bf
+T00_N07,Python,Leggere una tabella e riconoscere i tipi,Laboratori/Python/T00/T00_N07.py,416ce9a662a8b4949ac2f14af72f5c83fc4b2b088f80ad215994479eee7d6f8f
+T00_N08,Python,Audit del campione importato,Laboratori/Python/T00/T00_N08.py,c2ef7845fd7b0eaef2c7c49e120543c81c6f46631c57d0a0c619c281622c913d
+T00_N09,Python,Filtrare senza alterare il dato grezzo,Laboratori/Python/T00/T00_N09.py,313c5e8518f658c1d4f2c432beaf9f157600694cba06c8ff0beceb681abc2cdd
+T00_N10,Python,Creare una variabile e verificarne le unità,Laboratori/Python/T00/T00_N10.py,c39bec52da45ebab2b9450bc34a5f2214d113b512f05384d7d467a6edbc6d824
+T00_N11,Python,Raggruppare cambia l’unità della tabella,Laboratori/Python/T00/T00_N11.py,5b288ff05cf9c57b8ef0da28492c66b2535c73c63fcd61bbf043030506a82495
+T00_N12,Python,Ripetere con un ciclo,Laboratori/Python/T00/T00_N12.py,a3b5c6355d78ea2f5d15666bf49f32c26b083bbe13776c9852e49f5024eecac4
+T00_N13,Python,Vettorializzazione e riciclo,Laboratori/Python/T00/T00_N13.py,0ec5a22147b06c9b3ead8783230554a4408f215105c1721cb2737db8761c93b8
+T00_N14,Python,"Runtime, pacchetti e installazione",Laboratori/Python/T00/T00_N14.py,5a35ccf1a26b686265d1d9f037ece75e71c9870f1e9c457e3885783cd06da5b4
+T00_N15,Python,Default numerici e confronto R–Python,Laboratori/Python/T00/T00_N15.py,6fe893052a0d2ab00c16d87229ecb16d0dc8c8387cf4546f0894b210d06f3c47
+T00_N16,Python,Esportare risultati senza sovrascrivere gli input,Laboratori/Python/T00/T00_N16.py,f5dbc3b6e207302266bdc424cf92eeb60d3dc9b16d32213db43c648c3f2abb78
+T00_N17,Python,Identificare il processo di calcolo,Laboratori/Python/T00/T00_N17.py,ffb76b76320c3c5e41857d127d87219a1d0f1c5ae0307ab4ccb0b12c6081cc59
+T00_N18,Python,Una copia in memoria non modifica il CSV,Laboratori/Python/T00/T00_N18.py,df9dc40508e169e631633ab53fd5041eaadf93b8001bf0390993ef4fe87e2938
+T00_N19,Python,Stimare la memoria prima del cloud,Laboratori/Python/T00/T00_N19.py,30696e276c27987c7390e9adbf80edff15407932460ef3a699eb58f3bf27d071
+T00_N20,Python,Cloud simulato: recuperare un output effimero,Laboratori/Python/T00/T00_N20.py,9fbc6f4b1ac747116151523daa161f201e517e768491e410eda198818a816260
+M13_N01,R,Audit delle ancore età–profondità,Laboratori/R/M13/Esercizi/M13_N01.R,4e1388e93573a2822d3af20aa723e46745efd25bb844cfd11f2b536c336c4e7a
+M13_N02,R,BP è riferito al 1950,Laboratori/R/M13/Esercizi/M13_N02.R,4441ae73d340a99a3578c9f7060da6008712d27b7aa9605405227db35fdc9a1e
+M13_N03,R,Quanto sono lontane le ancore?,Laboratori/R/M13/Esercizi/M13_N03.R,cea072c998e3d2161e749a68a63558f8346229e706a9e0c8ff565ffc26c1dd89
+M13_N04,R,Interpolazione lineare a tratti,Laboratori/R/M13/Esercizi/M13_N04.R,1e810997e7efd9c6f234375d7fe85f640e8146a8aecd91983f64b4f034505f2e
+M13_N05,R,Fuori dalle ancore: rifiutare l’estrapolazione implicita,Laboratori/R/M13/Esercizi/M13_N05.R,22b686285113c77f91907eab65e1020318bf1753618015c3e1ef324225f643e9
+M13_N06,R,"Tassi: centimetri/anno, millimetri/anno",Laboratori/R/M13/Esercizi/M13_N06.R,1c2718d92a3d88ce9ec27910877c3bac5a4dc92cd0b56977fbba9139fbf2763f
+M13_N07,R,Tassi medi: scegliere i pesi,Laboratori/R/M13/Esercizi/M13_N07.R,8faf5651c8e8f7982a8f76c3d4f6d33900d3b2b073edda53b5a42abe9f5bbe71
+M13_N08,R,Scenari Monte Carlo senza riordinare le età,Laboratori/R/M13/Esercizi/M13_N08.R,59c907773b8f373cfae0614b6d77f1fd537da21aeab3f1d82abcca1a2a1d375b
+M13_N09,R,Età a 100 cm: quantili degli scenari,Laboratori/R/M13/Esercizi/M13_N09.R,64a9defdc3977e9f4396f525dff6f4b5cf9ce6a31564aca677185998f7f29096
+M13_N10,R,"Lo stesso proxy, due assi",Laboratori/R/M13/Esercizi/M13_N10.R,3a7a6903aa7c49d4249941e4baf26dfa9aff815c918470bd1fd4610650b12b91
+M13_N11,R,Finestre di campioni e finestre di tempo,Laboratori/R/M13/Esercizi/M13_N11.R,f25dc7cbdac38edfd7083a4a40746fd3b8d93add5e6b33e7b9e00d29f20bc3c5
+M13_N12,R,Una griglia regolare non aggiunge misure,Laboratori/R/M13/Esercizi/M13_N12.R,7d80b91b746dc8949eee16068faf98e99612869c212a2505c1adeffb8c3cd607
+M13_N13,R,Una lacuna di sedimentazione come scenario,Laboratori/R/M13/Esercizi/M13_N13.R,8f1c3ec304feafadd8df6c93ff26fdf771e26a167147b26374963779ef9ea03b
+M13_N14,R,"Inversione cronologica: trovare, non nascondere",Laboratori/R/M13/Esercizi/M13_N14.R,e983890a94dd2e54e4d0252f4b620c49e23f495e56319fcee2b53587049bc3b0
+M13_N15,R,Retta globale contro interpolazione,Laboratori/R/M13/Esercizi/M13_N15.R,4c19bc639fb3d692b043af79a750cc70a5739c38bc7c004d851f5fd0aa479b39
+M13_N16,R,Togliere un’ancora interna per controllare la sensibilità,Laboratori/R/M13/Esercizi/M13_N16.R,8651d8345f861770d16b000bb5c5173a6565a120e17b922033bd320e8afe2de9
+M13_N17,R,Pendenza del proxy: per centimetro o per anno,Laboratori/R/M13/Esercizi/M13_N17.R,c6282983cf4ca1277bcf872c62832f5614a3c97687a373e21defb5d35a52b565
+M13_N18,R,Durata di un intervallo e dipendenza delle età,Laboratori/R/M13/Esercizi/M13_N18.R,294c6c13c773f2d322faeb5c6d8a3f4c9e53e38a03effb07cce00eb4a1f09f64
+M13_N19,R,Una cronologia con metadati riproducibili,Laboratori/R/M13/Esercizi/M13_N19.R,f13a4a939f44bf1d1e71078e616e1d7da55dc601d0bdd8faaeb6f688dff819ca
+M13_N20,R,Mini-indagine: quando si colloca il massimo del proxy?,Laboratori/R/M13/Esercizi/M13_N20.R,4504fb65bb895b27dff0855c9896693af4e382207580c7ff363af8ae7c91825a
+M14_N01,R,Audit dei massimi annuali,Laboratori/R/M14/Esercizi/M14_N01.R,d59d6141d89cf7f6955a1e83bd88381da422167db5615fd43a8e6374e20e9374
+M14_N02,R,Posizioni empiriche di superamento,Laboratori/R/M14/Esercizi/M14_N02.R,244cfa8f655e524d21468c468f3904bcbcabe609e606cf96d8e45584431f0ea8
+M14_N03,R,CDF e probabilità di superamento,Laboratori/R/M14/Esercizi/M14_N03.R,7347b380654d6bedfe0a2a40130d851304d6451968e63120589e61e6b012ae05
+M14_N04,R,Tempo di ritorno non significa appuntamento,Laboratori/R/M14/Esercizi/M14_N04.R,5a6470c338264e95dc74a30d20800f5133cc18815e76464a4f58690108f25347
+M14_N05,R,Probabilità durante una vita utile,Laboratori/R/M14/Esercizi/M14_N05.R,3800f45621973feda87e542ea28862f17f022a9adf6374701ce756217b8baf71
+M14_N06,R,Simulare i tempi di attesa geometrici,Laboratori/R/M14/Esercizi/M14_N06.R,12c973488640d3d7c07addbf2d3ded506b41982e25825de26c2638bbd7d08788
+M14_N07,R,Quantili empirici e supporto osservato,Laboratori/R/M14/Esercizi/M14_N07.R,d16de7c229e47c3a34ffa26ca5429ccd93f2173f52ca8ef626da657674f2c07b
+M14_N08,R,Gumbel: stima dei parametri con i momenti,Laboratori/R/M14/Esercizi/M14_N08.R,929bdec50e9f787ff502a8313b9c8707fad6bb0fdf44c8c1e1be63da7048a4a0
+M14_N09,R,CDF e quantile Gumbel: controllo inverso,Laboratori/R/M14/Esercizi/M14_N09.R,8c9b326dd3b722b73ab493fd2ee2fdad5c3d56cd9b75ad929dc1507af0ec2018
+M14_N10,R,QQ plot: dove il modello descrive peggio?,Laboratori/R/M14/Esercizi/M14_N10.R,17b900a936fdabe0a7c3cb6991e29fcfa9335544ffe1686e85ed038274f03d55
+M14_N11,R,Livelli di ritorno e distanza dall’osservato,Laboratori/R/M14/Esercizi/M14_N11.R,fb549b09436f1c46ed81dfc8bffd806ba3b2db7a1a3ebb8e5415d766ed5cce40
+M14_N12,R,Bootstrap dei massimi annuali,Laboratori/R/M14/Esercizi/M14_N12.R,bcae2b5f7591cb519d255bc6c7269f090d6113583d3a7f80d716a4ed736fa0b8
+M14_N13,R,Lunghezza del record e stabilità della stima,Laboratori/R/M14/Esercizi/M14_N13.R,bf08243be4a13a8884387c9d677a57b45e2612973504569facccd93edcf993e6
+M14_N14,R,Quanto conta il massimo isolato?,Laboratori/R/M14/Esercizi/M14_N14.R,2afafe623ca6be248ff383d90096f645b4a3c8611c7ac0ade9c2e821088bc667
+M14_N15,R,Due periodi: descrivere prima di attribuire,Laboratori/R/M14/Esercizi/M14_N15.R,93594dbd2178c0b57361d2c4925fca991c7860d93e6f724da5961cb4863aa235
+M14_N16,R,"Forma della GEV: una sensibilità, non un fit",Laboratori/R/M14/Esercizi/M14_N16.R,53575355a526800e6c97838857e01c51223f7dfb8cb40062333e8fd9e30960ad
+M14_N17,R,Superamenti giornalieri e numero di episodi,Laboratori/R/M14/Esercizi/M14_N17.R,1895f3fa0813d707b3253095353b263da899568277741cc29c1c0b94fb0c4cfa
+M14_N18,R,Declustering di sequenze consecutive,Laboratori/R/M14/Esercizi/M14_N18.R,bd5514ac935eb9d269fa7d8fcfdcf17519277c5cfb9e400ceb0ad79382a90d98
+M14_N19,R,Pericolosità ed esposizione: perdita attesa di scenario,Laboratori/R/M14/Esercizi/M14_N19.R,f55c1746cc2c16d66941ea9671ce60ec6e1645ba84e72dcaadd5efa73a517470
+M14_N20,R,"Relazione finale: livello, metodo e condizioni",Laboratori/R/M14/Esercizi/M14_N20.R,0d90a9d28eed91114be0071ebe5ed8bee3a6777128f7ea2f04f46141ea504c77
+M15_N01,R,Separare dati grezzi e risultati,Laboratori/R/M15/Esercizi/M15_N01.R,16ebaff80147916b4b6147de054e68c77ba01e75f3142d5639269b93fa71eb21
+M15_N02,R,Dizionario minimo verificabile,Laboratori/R/M15/Esercizi/M15_N02.R,36fe43b688680bf444b37514bf0463c078fd3f399568e970c35f2e2e7383d51f
+M15_N03,R,Impronta del file: rilevare una modifica,Laboratori/R/M15/Esercizi/M15_N03.R,c52b166578bfbbb6dd9b42911fc535c3da6388e46a71a1ce4d4935f3f7246039
+M15_N04,R,CSV di andata e ritorno,Laboratori/R/M15/Esercizi/M15_N04.R,5b86a73e0d7c20ec6cb47551f08d2f98af01a5aeed87ef0d65108d520bda502a
+M15_N05,R,"Percorsi relativi, cartella corrente e progetto",Laboratori/R/M15/Esercizi/M15_N05.R,0ffd7d94a44a3ea784d27dd1d07f6b8f46da5eb87f934c6e12ddf9f0312559c7
+M15_N06,R,Registrare versione del runtime e pacchetti,Laboratori/R/M15/Esercizi/M15_N06.R,5371a65a69fb0c164d35347d643ad7bc0ccca5513e7816e3661da43c2b5837fd
+M15_N07,R,Un seme riproduce una sequenza nello stesso runtime,Laboratori/R/M15/Esercizi/M15_N07.R,b73cf32573588ee03a8206a99978a45ccbfe4d0a2683df08e478d6b0bd1e7552
+M15_N08,R,Un piano casuale condiviso fra linguaggi,Laboratori/R/M15/Esercizi/M15_N08.R,713172153c6e2a59111a2ac5205528b241798278f0dc0cac047a3c688051200c
+M15_N09,R,"Mancante, zero e campo vuoto nel CSV",Laboratori/R/M15/Esercizi/M15_N09.R,2a741d7177efe06eab5bbab5649e76d574c779176fdc16129242f163fc9b40c4
+M15_N10,R,Validare gli input prima di calcolare,Laboratori/R/M15/Esercizi/M15_N10.R,a91022d52cf55c3007d4b9a6da5802f42dbd6982d6415576ce51bc015988d3bc
+M15_N11,R,Funzioni pure e input non modificati,Laboratori/R/M15/Esercizi/M15_N11.R,3795acec87879ce36e1dd243a05a8b268aaba03c4860e7c75af542ac4e6e0b50
+M15_N12,R,Test piccoli: valori noti e tolleranze,Laboratori/R/M15/Esercizi/M15_N12.R,2204200f9b30ba455178c4168a8a63487f01d972773b40f838b0faa92089a364
+M15_N13,R,"Parametri in un file, non nascosti nello script",Laboratori/R/M15/Esercizi/M15_N13.R,369fbffb232bc851f50df253b510b75c5ae8657dc855370e06c881c007344ba7
+M15_N14,R,Registro delle decisioni,Laboratori/R/M15/Esercizi/M15_N14.R,5892291a546fdec4f814c0829b9f3f7742bbea663ad0ea62d517a8a2c56d8ab2
+M15_N15,R,Git locale: creare un commit senza account,Laboratori/R/M15/Esercizi/M15_N15.R,d3f7be3fe7d8fc8236fd0e634a8ce7d7b5545308b0dee6dd238bc035e5e73641
+M15_N16,R,Leggere un diff prima di registrare una modifica,Laboratori/R/M15/Esercizi/M15_N16.R,1e97af02f132d72f2ed3be94e4983d3b14a9046e68cc2187091952136eb350d4
+M15_N17,R,Ignorare file locali: non condividere segreti,Laboratori/R/M15/Esercizi/M15_N17.R,c8e4bbeb159360c208c71a6af1edc43b3d01f742668f4bbaef446d7de236720a
+M15_N18,R,Payload di un’API: schema e archivio locale,Laboratori/R/M15/Esercizi/M15_N18.R,0344a65b34fbfee99f3d2ea1adf815a4fcc8653c6ad8182b656988fa6f28c4b8
+M15_N19,R,Manifest dei dati: lista e checksum,Laboratori/R/M15/Esercizi/M15_N19.R,65b9651b4e0ece65579aa6e8f56ff5aa6dd2c6a4e8f90668d24712a7666f44ba
+M15_N20,R,Mini-pipeline deterministica da input a tabella,Laboratori/R/M15/Esercizi/M15_N20.R,d5d4b21c3abcdf9316312106e3bfce6e7e99f59effbe9b861b53a5378265c842
+M16_N01,R,"Campione, stazione, classe: audit gerarchico",Laboratori/R/M16/Esercizi/M16_N01.R,3481a713a620d9957bf92000f929369e344f1e079aec27d2954517921b11fa25
+M16_N02,R,Split per stazione: nessuna sovrapposizione,Laboratori/R/M16/Esercizi/M16_N02.R,d310ba2a21678ad719075405be6c13a39b58ec8b658b764d7edfd66f26868032
+M16_N03,R,Modello di riferimento: predire la classe più frequente,Laboratori/R/M16/Esercizi/M16_N03.R,7b046cd5f310615cad688ade2a06e60055ae8ed5d462c3fa46ab42466150c153
+M16_N04,R,Standardizzare solo sul training,Laboratori/R/M16/Esercizi/M16_N04.R,2dac6be572fa263395939b9a6ac54ec274c0168f9d4c744e85c5091dfb767a47
+M16_N05,R,Nearest centroid: classificare con una formula trasparente,Laboratori/R/M16/Esercizi/M16_N05.R,112f62d8581e201a8bd0831615abf96fe69d3fd564ffd4225ea3f264888add5b
+M16_N06,R,k vicini: voto locale e sensibilità a k,Laboratori/R/M16/Esercizi/M16_N06.R,fd46611f7552d964089d3b80a230b278cfbac40e3899184ef36e0e0f4b158e57
+M16_N07,R,Logistica binaria: una probabilità per una domanda,Laboratori/R/M16/Esercizi/M16_N07.R,4c3753c776a757efb24a92552d1c494ced1e84ac8d7b59141a2bceea7e454eea
+M16_N08,R,Albero poco profondo: regole e unità,Laboratori/R/M16/Esercizi/M16_N08.R,828066ed51597bdcca99a1b6a6deaafe323a98d6abad475310c3e231154a86a7
+M16_N09,R,Aumentare la complessità riduce sempre l’errore utile?,Laboratori/R/M16/Esercizi/M16_N09.R,4e4f896789d8ae1be0c291e617b1e108b8f782a6c8413d11b7e521136063cbff
+M16_N10,R,Validazione interna per stazioni,Laboratori/R/M16/Esercizi/M16_N10.R,e545fbf7131d8acb8d948b8a24dc366f8d4b2aab3c311b083a9e3648f7b52831
+M16_N11,R,Scegliere k senza guardare il test,Laboratori/R/M16/Esercizi/M16_N11.R,640ce33689de616c40e1eeb18d1be4acf35f62329ab1b2a5a0a95dfb6ed90b00
+M16_N12,R,Random forest: un insieme di alberi,Laboratori/R/M16/Esercizi/M16_N12.R,afb7162e5f7c1b237b64309be7470b728fe396489c6c908ea435afb16a51f7fc
+M16_N13,R,Matrice di confusione con ordine fisso,Laboratori/R/M16/Esercizi/M16_N13.R,7a06269a23995df3ed3db46cfba49ce00f890d352f8669ac94ac75ff3123c21b
+M16_N14,R,Classi sbilanciate: accuracy e balanced accuracy,Laboratori/R/M16/Esercizi/M16_N14.R,e71cd51d0a98133dc1376cc0839126948e7883f8946b8a4f58f42ab0a7a9daf7
+M16_N15,R,Precision e recall per una classe definita,Laboratori/R/M16/Esercizi/M16_N15.R,2d623bd60784f973188616ad5c8e5b9563ebcd6dcbcc64d9454de562d207c252
+M16_N16,R,Soglia decisionale: probabilità e scelta,Laboratori/R/M16/Esercizi/M16_N16.R,d638d7bb33559da3781b242a8b27f1b5cd9e98f30943da008c633ff0bdf06370
+M16_N17,R,Brier score e calibrazione,Laboratori/R/M16/Esercizi/M16_N17.R,69ab9b4210e974e45a35f32ec7dd4eda16468ba6a7c5ef033fc49c06c01767d9
+M16_N18,R,Importanza per permutazione: sensibilità del modello,Laboratori/R/M16/Esercizi/M16_N18.R,425eec840f38292d7f61cad2cca2fa8d516f33ec301d20b3f5596544677a1f6a
+M16_N19,R,Controesempio di leakage: copiare il target,Laboratori/R/M16/Esercizi/M16_N19.R,d28781c72f3d61c9dfd0175540ccba62b9e84e0b606add801086010d54f898db
+M16_N20,R,Mini-progetto: una scheda modello con limiti,Laboratori/R/M16/Esercizi/M16_N20.R,a61429d30c61f1fe0a7566462eba9c61c44552f282185bfa6402bdcd8c61da6e
+T00_N01,R,Da un algoritmo a una densità,Laboratori/R/T00/Esercizi/T00_N01.R,3f6fb7cacda70a7a4355649ea5b356a88a221e9cd9aebcfcf68ec05aa1488d5d
+T00_N02,R,Indici e selezioni,Laboratori/R/T00/Esercizi/T00_N02.R,7785bf6c0928f925bb23e71b369507c5d8b4ca76d8003085dfc3d2cb59a0d0e5
+T00_N03,R,Mancanti non uguali a zero,Laboratori/R/T00/Esercizi/T00_N03.R,f910858d8d4f6ddf0aec8362cc21b908bd6b835cd93f895cbbc8ec2bbe65ad3b
+T00_N04,R,Controllare prima di dividere,Laboratori/R/T00/Esercizi/T00_N04.R,6dbab6e85fdf635c7309db461e9148447e01c2d29c74d36d27222d2f2d18a7f0
+T00_N05,R,Scrivere una funzione riutilizzabile,Laboratori/R/T00/Esercizi/T00_N05.R,f929d3ecb4eef78053a29af09af86396b2d70d3c468b9b02a062353064e1c249
+T00_N06,R,Percorsi e cartella di lavoro,Laboratori/R/T00/Esercizi/T00_N06.R,48fc3e659701e99f0a4b72d64ab04fc40c3ce958981f5ebd430e3a61f676193d
+T00_N07,R,Leggere una tabella e riconoscere i tipi,Laboratori/R/T00/Esercizi/T00_N07.R,7e3e62d1a719877bfb06616797a6e67e9b6a6b4aa3c61ec7acb2f601e2c2e8f3
+T00_N08,R,Audit del campione importato,Laboratori/R/T00/Esercizi/T00_N08.R,239fe014d7c7833c8eb63ffe44c087e7826653bba3871310020aad227b0db439
+T00_N09,R,Filtrare senza alterare il dato grezzo,Laboratori/R/T00/Esercizi/T00_N09.R,9c499737f8f7a04950dd1eb29f95318213d42cb13e6247dc394196c1bdd0494a
+T00_N10,R,Creare una variabile e verificarne le unità,Laboratori/R/T00/Esercizi/T00_N10.R,3c1f8ff969bdf02e6e05fc947e5ae7b3eddba0ebeafd6064247ac4909ec22be3
+T00_N11,R,Raggruppare cambia l’unità della tabella,Laboratori/R/T00/Esercizi/T00_N11.R,47c817f3e2a06756e201f41a49785bc8e269b2f43fa6bc8bc5fc4215b021122c
+T00_N12,R,Ripetere con un ciclo,Laboratori/R/T00/Esercizi/T00_N12.R,72c8564b44e71d264c5c22e10af3908355a449b7b807ea0fe4a4ef692db10f3c
+T00_N13,R,Vettorializzazione e riciclo,Laboratori/R/T00/Esercizi/T00_N13.R,19ba4992e14ded95c367a07be96cbe1fea176fa5c765c92166e4f26f05645318
+T00_N14,R,"Runtime, pacchetti e installazione",Laboratori/R/T00/Esercizi/T00_N14.R,508f935b08897c7267bbc55bcee92445030debbe2cf3e9c7bff86d257ae834d9
+T00_N15,R,Default numerici e confronto R–Python,Laboratori/R/T00/Esercizi/T00_N15.R,e94cb1f75c16c291697a71ea2f20532162d6e61a75ce0447a5a1aaa75267dd3f
+T00_N16,R,Esportare risultati senza sovrascrivere gli input,Laboratori/R/T00/Esercizi/T00_N16.R,4d4b594534a81923350e54521d88ed3e5acf72db1866be0214c4659719fb779a
+T00_N17,R,Identificare il processo di calcolo,Laboratori/R/T00/Esercizi/T00_N17.R,d35314604d63c4c3560a772e8457e7136ceee7d9166f5ffbb8dd98c99affca17
+T00_N18,R,Una copia in memoria non modifica il CSV,Laboratori/R/T00/Esercizi/T00_N18.R,8a297fb197f47166adddc0ea312243fc6af0dce0dcf503c79e9b490f267bd2d6
+T00_N19,R,Stimare la memoria prima del cloud,Laboratori/R/T00/Esercizi/T00_N19.R,f1839fe7b637ff5ee4a8128f01f0c85c30b3ffb3d3d2e9b49efefd6532156f0a
+T00_N20,R,Cloud simulato: recuperare un output effimero,Laboratori/R/T00/Esercizi/T00_N20.R,0bf63888acb7625ac4d40ba12456a4ff26ae3277aa428b26071252a02cd1e7c4

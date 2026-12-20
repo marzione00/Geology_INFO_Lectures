@@ -1,2 +1,0 @@
-  punti appartenenze punti_doppi
-1    64           72           8

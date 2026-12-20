@@ -1,5 +1,0 @@
-\beamer@sectionintoc {1}{Obiettivi e contesto}{2}{0}{1}
-\beamer@sectionintoc {2}{Stazionarietà: idee di base}{6}{0}{2}
-\beamer@sectionintoc {3}{Test di stazionarietà}{13}{0}{3}
-\beamer@sectionintoc {4}{Modelli ARIMA}{19}{0}{4}
-\beamer@sectionintoc {5}{Modelli VAR e causalità di Granger}{28}{0}{5}

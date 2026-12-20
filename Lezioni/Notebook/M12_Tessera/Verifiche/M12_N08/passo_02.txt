@@ -1,4 +1,0 @@
-           metodo celle_valide codici_non_ammessi
-1 Classi bilinear          696                 24
-2     Classi near          696                  0
-3  Quote bilinear          696                 NA

@@ -1,2 +1,0 @@
-  siti_errati_accettati totale
-1                    64     64

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratori dei complementi · Informatica per la geologia</title>
+<style>
+body{font:1rem/1.6 system-ui,sans-serif;color:#142f42;margin:auto;padding:1.5rem;max-width:70rem}
+h1,h2,h3{line-height:1.25}a{color:#08665f;text-underline-offset:.2em}
+a:focus,a:hover{color:#8e4002}nav,section{border-top:1px solid #c1d9d8;padding:1rem 0}
+nav a{display:inline-block;padding:.25rem .55rem}ul{padding:0;list-style:none;columns:22rem 2}
+li{padding:.2rem 0;break-inside:avoid}summary{cursor:pointer;font-weight:600}
+@media print{section{break-before:page}}
+</style></head>
+<body><header id="inizio"><p>Informatica per la geologia · Marzio De Corato</p>
+<h1>Laboratori dei complementi</h1>
+<p>Apri le slide o scegli uno script. Per eseguire i file segui le <a href="../README.md">istruzioni del pacchetto</a>. Gli estratti richiedono i calcoli di Figure.R.</p></header>
+<nav aria-label="Vai all’unità">
+<a href="#T00">T00</a> <a href="#M13">M13</a> <a href="#M14">M14</a> <a href="#M15">M15</a> <a href="#M16">M16</a> <a href="#P01">P01</a> <a href="#P02">P02</a> <a href="#P03">P03</a> <a href="#P04">P04</a> <a href="#P05">P05</a> <a href="#P06">P06</a> <a href="#P07">P07</a> <a href="#P08">P08</a> <a href="#P09">P09</a> <a href="#P10">P10</a> <a href="#P11">P11</a>
+</nav><main>
+<section id="T00"><h2>T00 · Dal codice al calcolo scientifico</h2>
+<a href="../PDF/T00_Dal_codice_al_calcolo_scientifico.pdf">Slide PDF</a> · <a href="../LaTeX/T00_Dal_codice_al_calcolo_scientifico.tex">Sorgente TeX</a> · <a href="R/T00/Figure.R">Figure.R</a>
+<h3>Esercizi in R</h3><ul>
+<li><a href="R/T00/Esercizi/T00_N01.R">N01 · Da un algoritmo a una densità</a></li>
+<li><a href="R/T00/Esercizi/T00_N02.R">N02 · Indici e selezioni</a></li>
+<li><a href="R/T00/Esercizi/T00_N03.R">N03 · Mancanti non uguali a zero</a></li>
+<li><a href="R/T00/Esercizi/T00_N04.R">N04 · Controllare prima di dividere</a></li>
+<li><a href="R/T00/Esercizi/T00_N05.R">N05 · Scrivere una funzione riutilizzabile</a></li>
+<li><a href="R/T00/Esercizi/T00_N06.R">N06 · Percorsi e cartella di lavoro</a></li>
+<li><a href="R/T00/Esercizi/T00_N07.R">N07 · Leggere una tabella e riconoscere i tipi</a></li>
+<li><a href="R/T00/Esercizi/T00_N08.R">N08 · Audit del campione importato</a></li>
+<li><a href="R/T00/Esercizi/T00_N09.R">N09 · Filtrare senza alterare il dato grezzo</a></li>
+<li><a href="R/T00/Esercizi/T00_N10.R">N10 · Creare una variabile e verificarne le unità</a></li>
+<li><a href="R/T00/Esercizi/T00_N11.R">N11 · Raggruppare cambia l’unità della tabella</a></li>
+<li><a href="R/T00/Esercizi/T00_N12.R">N12 · Ripetere con un ciclo</a></li>
+<li><a href="R/T00/Esercizi/T00_N13.R">N13 · Vettorializzazione e riciclo</a></li>
+<li><a href="R/T00/Esercizi/T00_N14.R">N14 · Runtime, pacchetti e installazione</a></li>
+<li><a href="R/T00/Esercizi/T00_N15.R">N15 · Default numerici e confronto R–Python</a></li>
+<li><a href="R/T00/Esercizi/T00_N16.R">N16 · Esportare risultati senza sovrascrivere gli input</a></li>
+<li><a href="R/T00/Esercizi/T00_N17.R">N17 · Identificare il processo di calcolo</a></li>
+<li><a href="R/T00/Esercizi/T00_N18.R">N18 · Una copia in memoria non modifica il CSV</a></li>
+<li><a href="R/T00/Esercizi/T00_N19.R">N19 · Stimare la memoria prima del cloud</a></li>
+<li><a href="R/T00/Esercizi/T00_N20.R">N20 · Cloud simulato: recuperare un output effimero</a></li>
+</ul>
+<h3>Esercizi in Python</h3><ul>
+<li><a href="Python/T00/T00_N01.py">N01 · Da un algoritmo a una densità</a></li>
+<li><a href="Python/T00/T00_N02.py">N02 · Indici e selezioni</a></li>
+<li><a href="Python/T00/T00_N03.py">N03 · Mancanti non uguali a zero</a></li>
+<li><a href="Python/T00/T00_N04.py">N04 · Controllare prima di dividere</a></li>
+<li><a href="Python/T00/T00_N05.py">N05 · Scrivere una funzione riutilizzabile</a></li>
+<li><a href="Python/T00/T00_N06.py">N06 · Percorsi e cartella di lavoro</a></li>
+<li><a href="Python/T00/T00_N07.py">N07 · Leggere una tabella e riconoscere i tipi</a></li>
+<li><a href="Python/T00/T00_N08.py">N08 · Audit del campione importato</a></li>
+<li><a href="Python/T00/T00_N09.py">N09 · Filtrare senza alterare il dato grezzo</a></li>
+<li><a href="Python/T00/T00_N10.py">N10 · Creare una variabile e verificarne le unità</a></li>
+<li><a href="Python/T00/T00_N11.py">N11 · Raggruppare cambia l’unità della tabella</a></li>
+<li><a href="Python/T00/T00_N12.py">N12 · Ripetere con un ciclo</a></li>
+<li><a href="Python/T00/T00_N13.py">N13 · Vettorializzazione e riciclo</a></li>
+<li><a href="Python/T00/T00_N14.py">N14 · Runtime, pacchetti e installazione</a></li>
+<li><a href="Python/T00/T00_N15.py">N15 · Default numerici e confronto R–Python</a></li>
+<li><a href="Python/T00/T00_N16.py">N16 · Esportare risultati senza sovrascrivere gli input</a></li>
+<li><a href="Python/T00/T00_N17.py">N17 · Identificare il processo di calcolo</a></li>
+<li><a href="Python/T00/T00_N18.py">N18 · Una copia in memoria non modifica il CSV</a></li>
+<li><a href="Python/T00/T00_N19.py">N19 · Stimare la memoria prima del cloud</a></li>
+<li><a href="Python/T00/T00_N20.py">N20 · Cloud simulato: recuperare un output effimero</a></li>
+</ul>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/T00/Estratti/densita.R">densita.R</a></li>
+<li><a href="R/T00/Estratti/esportazione.R">esportazione.R</a></li>
+<li><a href="R/T00/Estratti/lettura.R">lettura.R</a></li>
+<li><a href="R/T00/Estratti/vettori.R">vettori.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="M13"><h2>M13 · Cronologie e archivi sedimentari</h2>
+<a href="../PDF/M13_Cronologie_e_archivi_sedimentari.pdf">Slide PDF</a> · <a href="../LaTeX/M13_Cronologie_e_archivi_sedimentari.tex">Sorgente TeX</a> · <a href="R/M13/Figure.R">Figure.R</a>
+<h3>Esercizi in R</h3><ul>
+<li><a href="R/M13/Esercizi/M13_N01.R">N01 · Audit delle ancore età–profondità</a></li>
+<li><a href="R/M13/Esercizi/M13_N02.R">N02 · BP è riferito al 1950</a></li>
+<li><a href="R/M13/Esercizi/M13_N03.R">N03 · Quanto sono lontane le ancore?</a></li>
+<li><a href="R/M13/Esercizi/M13_N04.R">N04 · Interpolazione lineare a tratti</a></li>
+<li><a href="R/M13/Esercizi/M13_N05.R">N05 · Fuori dalle ancore: rifiutare l’estrapolazione implicita</a></li>
+<li><a href="R/M13/Esercizi/M13_N06.R">N06 · Tassi: centimetri/anno, millimetri/anno</a></li>
+<li><a href="R/M13/Esercizi/M13_N07.R">N07 · Tassi medi: scegliere i pesi</a></li>
+<li><a href="R/M13/Esercizi/M13_N08.R">N08 · Scenari Monte Carlo senza riordinare le età</a></li>
+<li><a href="R/M13/Esercizi/M13_N09.R">N09 · Età a 100 cm: quantili degli scenari</a></li>
+<li><a href="R/M13/Esercizi/M13_N10.R">N10 · Lo stesso proxy, due assi</a></li>
+<li><a href="R/M13/Esercizi/M13_N11.R">N11 · Finestre di campioni e finestre di tempo</a></li>
+<li><a href="R/M13/Esercizi/M13_N12.R">N12 · Una griglia regolare non aggiunge misure</a></li>
+<li><a href="R/M13/Esercizi/M13_N13.R">N13 · Una lacuna di sedimentazione come scenario</a></li>
+<li><a href="R/M13/Esercizi/M13_N14.R">N14 · Inversione cronologica: trovare, non nascondere</a></li>
+<li><a href="R/M13/Esercizi/M13_N15.R">N15 · Retta globale contro interpolazione</a></li>
+<li><a href="R/M13/Esercizi/M13_N16.R">N16 · Togliere un’ancora interna per controllare la sensibilità</a></li>
+<li><a href="R/M13/Esercizi/M13_N17.R">N17 · Pendenza del proxy: per centimetro o per anno</a></li>
+<li><a href="R/M13/Esercizi/M13_N18.R">N18 · Durata di un intervallo e dipendenza delle età</a></li>
+<li><a href="R/M13/Esercizi/M13_N19.R">N19 · Una cronologia con metadati riproducibili</a></li>
+<li><a href="R/M13/Esercizi/M13_N20.R">N20 · Mini-indagine: quando si colloca il massimo del proxy?</a></li>
+</ul>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/M13/Estratti/durata.R">durata.R</a></li>
+<li><a href="R/M13/Estratti/interpolazione.R">interpolazione.R</a></li>
+<li><a href="R/M13/Estratti/scenari.R">scenari.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="M14"><h2>M14 · Estremi, pericolosità e rischio</h2>
+<a href="../PDF/M14_Estremi_pericolosita_e_rischio.pdf">Slide PDF</a> · <a href="../LaTeX/M14_Estremi_pericolosita_e_rischio.tex">Sorgente TeX</a> · <a href="R/M14/Figure.R">Figure.R</a>
+<h3>Esercizi in R</h3><ul>
+<li><a href="R/M14/Esercizi/M14_N01.R">N01 · Audit dei massimi annuali</a></li>
+<li><a href="R/M14/Esercizi/M14_N02.R">N02 · Posizioni empiriche di superamento</a></li>
+<li><a href="R/M14/Esercizi/M14_N03.R">N03 · CDF e probabilità di superamento</a></li>
+<li><a href="R/M14/Esercizi/M14_N04.R">N04 · Tempo di ritorno non significa appuntamento</a></li>
+<li><a href="R/M14/Esercizi/M14_N05.R">N05 · Probabilità durante una vita utile</a></li>
+<li><a href="R/M14/Esercizi/M14_N06.R">N06 · Simulare i tempi di attesa geometrici</a></li>
+<li><a href="R/M14/Esercizi/M14_N07.R">N07 · Quantili empirici e supporto osservato</a></li>
+<li><a href="R/M14/Esercizi/M14_N08.R">N08 · Gumbel: stima dei parametri con i momenti</a></li>
+<li><a href="R/M14/Esercizi/M14_N09.R">N09 · CDF e quantile Gumbel: controllo inverso</a></li>
+<li><a href="R/M14/Esercizi/M14_N10.R">N10 · QQ plot: dove il modello descrive peggio?</a></li>
+<li><a href="R/M14/Esercizi/M14_N11.R">N11 · Livelli di ritorno e distanza dall’osservato</a></li>
+<li><a href="R/M14/Esercizi/M14_N12.R">N12 · Bootstrap dei massimi annuali</a></li>
+<li><a href="R/M14/Esercizi/M14_N13.R">N13 · Lunghezza del record e stabilità della stima</a></li>
+<li><a href="R/M14/Esercizi/M14_N14.R">N14 · Quanto conta il massimo isolato?</a></li>
+<li><a href="R/M14/Esercizi/M14_N15.R">N15 · Due periodi: descrivere prima di attribuire</a></li>
+<li><a href="R/M14/Esercizi/M14_N16.R">N16 · Forma della GEV: una sensibilità, non un fit</a></li>
+<li><a href="R/M14/Esercizi/M14_N17.R">N17 · Superamenti giornalieri e numero di episodi</a></li>
+<li><a href="R/M14/Esercizi/M14_N18.R">N18 · Declustering di sequenze consecutive</a></li>
+<li><a href="R/M14/Esercizi/M14_N19.R">N19 · Pericolosità ed esposizione: perdita attesa di scenario</a></li>
+<li><a href="R/M14/Esercizi/M14_N20.R">N20 · Relazione finale: livello, metodo e condizioni</a></li>
+</ul>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/M14/Estratti/episodi.R">episodi.R</a></li>
+<li><a href="R/M14/Estratti/inversione.R">inversione.R</a></li>
+<li><a href="R/M14/Estratti/momenti.R">momenti.R</a></li>
+<li><a href="R/M14/Estratti/superamento.R">superamento.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="M15"><h2>M15 · Riproducibilità e progetto di analisi</h2>
+<a href="../PDF/M15_Riproducibilita_e_progetto_di_analisi.pdf">Slide PDF</a> · <a href="../LaTeX/M15_Riproducibilita_e_progetto_di_analisi.tex">Sorgente TeX</a> · <a href="R/M15/Figure.R">Figure.R</a>
+<h3>Esercizi in R</h3><ul>
+<li><a href="R/M15/Esercizi/M15_N01.R">N01 · Separare dati grezzi e risultati</a></li>
+<li><a href="R/M15/Esercizi/M15_N02.R">N02 · Dizionario minimo verificabile</a></li>
+<li><a href="R/M15/Esercizi/M15_N03.R">N03 · Impronta del file: rilevare una modifica</a></li>
+<li><a href="R/M15/Esercizi/M15_N04.R">N04 · CSV di andata e ritorno</a></li>
+<li><a href="R/M15/Esercizi/M15_N05.R">N05 · Percorsi relativi, cartella corrente e progetto</a></li>
+<li><a href="R/M15/Esercizi/M15_N06.R">N06 · Registrare versione del runtime e pacchetti</a></li>
+<li><a href="R/M15/Esercizi/M15_N07.R">N07 · Un seme riproduce una sequenza nello stesso runtime</a></li>
+<li><a href="R/M15/Esercizi/M15_N08.R">N08 · Un piano casuale condiviso fra linguaggi</a></li>
+<li><a href="R/M15/Esercizi/M15_N09.R">N09 · Mancante, zero e campo vuoto nel CSV</a></li>
+<li><a href="R/M15/Esercizi/M15_N10.R">N10 · Validare gli input prima di calcolare</a></li>
+<li><a href="R/M15/Esercizi/M15_N11.R">N11 · Funzioni pure e input non modificati</a></li>
+<li><a href="R/M15/Esercizi/M15_N12.R">N12 · Test piccoli: valori noti e tolleranze</a></li>
+<li><a href="R/M15/Esercizi/M15_N13.R">N13 · Parametri in un file, non nascosti nello script</a></li>
+<li><a href="R/M15/Esercizi/M15_N14.R">N14 · Registro delle decisioni</a></li>
+<li><a href="R/M15/Esercizi/M15_N15.R">N15 · Git locale: creare un commit senza account</a></li>
+<li><a href="R/M15/Esercizi/M15_N16.R">N16 · Leggere un diff prima di registrare una modifica</a></li>
+<li><a href="R/M15/Esercizi/M15_N17.R">N17 · Ignorare file locali: non condividere segreti</a></li>
+<li><a href="R/M15/Esercizi/M15_N18.R">N18 · Payload di un’API: schema e archivio locale</a></li>
+<li><a href="R/M15/Esercizi/M15_N19.R">N19 · Manifest dei dati: lista e checksum</a></li>
+<li><a href="R/M15/Esercizi/M15_N20.R">N20 · Mini-pipeline deterministica da input a tabella</a></li>
+</ul>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/M15/Estratti/indici.R">indici.R</a></li>
+<li><a href="R/M15/Estratti/percorsi.R">percorsi.R</a></li>
+<li><a href="R/M15/Estratti/roundtrip.R">roundtrip.R</a></li>
+<li><a href="R/M15/Estratti/validazione.R">validazione.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="M16"><h2>M16 · Classificazione e validazione</h2>
+<a href="../PDF/M16_Classificazione_e_validazione.pdf">Slide PDF</a> · <a href="../LaTeX/M16_Classificazione_e_validazione.tex">Sorgente TeX</a> · <a href="R/M16/Figure.R">Figure.R</a>
+<h3>Esercizi in R</h3><ul>
+<li><a href="R/M16/Esercizi/M16_N01.R">N01 · Campione, stazione, classe: audit gerarchico</a></li>
+<li><a href="R/M16/Esercizi/M16_N02.R">N02 · Split per stazione: nessuna sovrapposizione</a></li>
+<li><a href="R/M16/Esercizi/M16_N03.R">N03 · Modello di riferimento: predire la classe più frequente</a></li>
+<li><a href="R/M16/Esercizi/M16_N04.R">N04 · Standardizzare solo sul training</a></li>
+<li><a href="R/M16/Esercizi/M16_N05.R">N05 · Nearest centroid: classificare con una formula trasparente</a></li>
+<li><a href="R/M16/Esercizi/M16_N06.R">N06 · k vicini: voto locale e sensibilità a k</a></li>
+<li><a href="R/M16/Esercizi/M16_N07.R">N07 · Logistica binaria: una probabilità per una domanda</a></li>
+<li><a href="R/M16/Esercizi/M16_N08.R">N08 · Albero poco profondo: regole e unità</a></li>
+<li><a href="R/M16/Esercizi/M16_N09.R">N09 · Aumentare la complessità riduce sempre l’errore utile?</a></li>
+<li><a href="R/M16/Esercizi/M16_N10.R">N10 · Validazione interna per stazioni</a></li>
+<li><a href="R/M16/Esercizi/M16_N11.R">N11 · Scegliere k senza guardare il test</a></li>
+<li><a href="R/M16/Esercizi/M16_N12.R">N12 · Random forest: un insieme di alberi</a></li>
+<li><a href="R/M16/Esercizi/M16_N13.R">N13 · Matrice di confusione con ordine fisso</a></li>
+<li><a href="R/M16/Esercizi/M16_N14.R">N14 · Classi sbilanciate: accuracy e balanced accuracy</a></li>
+<li><a href="R/M16/Esercizi/M16_N15.R">N15 · Precision e recall per una classe definita</a></li>
+<li><a href="R/M16/Esercizi/M16_N16.R">N16 · Soglia decisionale: probabilità e scelta</a></li>
+<li><a href="R/M16/Esercizi/M16_N17.R">N17 · Brier score e calibrazione</a></li>
+<li><a href="R/M16/Esercizi/M16_N18.R">N18 · Importanza per permutazione: sensibilità del modello</a></li>
+<li><a href="R/M16/Esercizi/M16_N19.R">N19 · Controesempio di leakage: copiare il target</a></li>
+<li><a href="R/M16/Esercizi/M16_N20.R">N20 · Mini-progetto: una scheda modello con limiti</a></li>
+</ul>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/M16/Estratti/brier.R">brier.R</a></li>
+<li><a href="R/M16/Estratti/scaling.R">scaling.R</a></li>
+<li><a href="R/M16/Estratti/split.R">split.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P01"><h2>P01 · Geometria dei pori e permeabilità</h2>
+<a href="../PDF/P01_Geometria_dei_pori_e_permeabilita.pdf">Slide PDF</a> · <a href="../LaTeX/P01_Geometria_dei_pori_e_permeabilita.tex">Sorgente TeX</a> · <a href="R/P01/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P01/Estratti/modello.R">modello.R</a></li>
+<li><a href="R/P01/Estratti/preparazione.R">preparazione.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P02"><h2>P02 · Foraminiferi, coppe e campagne</h2>
+<a href="../PDF/P02_Foraminiferi_coppe_e_campagne.pdf">Slide PDF</a> · <a href="../LaTeX/P02_Foraminiferi_coppe_e_campagne.tex">Sorgente TeX</a> · <a href="R/P02/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P02/Estratti/audit.R">audit.R</a></li>
+<li><a href="R/P02/Estratti/coppie.R">coppie.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P03"><h2>P03 · Il Nilo: livelli e dipendenza temporale</h2>
+<a href="../PDF/P03_Il_Nilo_livelli_e_dipendenza_temporale.pdf">Slide PDF</a> · <a href="../LaTeX/P03_Il_Nilo_livelli_e_dipendenza_temporale.tex">Sorgente TeX</a> · <a href="R/P03/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P03/Estratti/HAC.R">HAC.R</a></li>
+<li><a href="R/P03/Estratti/audit.R">audit.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P04"><h2>P04 · Un geyser: associazione e previsione</h2>
+<a href="../PDF/P04_Un_geyser_associazione_e_previsione.pdf">Slide PDF</a> · <a href="../LaTeX/P04_Un_geyser_associazione_e_previsione.tex">Sorgente TeX</a> · <a href="R/P04/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P04/Estratti/previsione.R">previsione.R</a></li>
+<li><a href="R/P04/Estratti/separazione.R">separazione.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P05"><h2>P05 · CO₂: tendenza e calendario stagionale</h2>
+<a href="../PDF/P05_CO2_tendenza_e_calendario_stagionale.pdf">Slide PDF</a> · <a href="../LaTeX/P05_CO2_tendenza_e_calendario_stagionale.tex">Sorgente TeX</a> · <a href="R/P05/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P05/Estratti/aggregazione.R">aggregazione.R</a></li>
+<li><a href="R/P05/Estratti/modello.R">modello.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P06"><h2>P06 · Dai campioni alla validazione spaziale</h2>
+<a href="../PDF/P06_Dai_campioni_alla_validazione_spaziale.pdf">Slide PDF</a> · <a href="../LaTeX/P06_Dai_campioni_alla_validazione_spaziale.tex">Sorgente TeX</a> · <a href="R/P06/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P06/Estratti/IDW.R">IDW.R</a></li>
+<li><a href="R/P06/Estratti/coordinate.R">coordinate.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P07"><h2>P07 · Terreno, pendenze e sintesi territoriali</h2>
+<a href="../PDF/P07_Terreno_pendenze_e_sintesi_territoriali.pdf">Slide PDF</a> · <a href="../LaTeX/P07_Terreno_pendenze_e_sintesi_territoriali.tex">Sorgente TeX</a> · <a href="R/P07/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P07/Estratti/geometria.R">geometria.R</a></li>
+<li><a href="R/P07/Estratti/pendenza.R">pendenza.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P08"><h2>P08 · Collocare nel tempo il massimo di un proxy</h2>
+<a href="../PDF/P08_Collocare_nel_tempo_il_massimo_di_un_proxy.pdf">Slide PDF</a> · <a href="../LaTeX/P08_Collocare_nel_tempo_il_massimo_di_un_proxy.tex">Sorgente TeX</a> · <a href="R/P08/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P08/Estratti/interpolazione.R">interpolazione.R</a></li>
+<li><a href="R/P08/Estratti/scenari.R">scenari.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P09"><h2>P09 · Un livello raro e la sua incertezza</h2>
+<a href="../PDF/P09_Un_livello_raro_e_la_sua_incertezza.pdf">Slide PDF</a> · <a href="../LaTeX/P09_Un_livello_raro_e_la_sua_incertezza.tex">Sorgente TeX</a> · <a href="R/P09/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P09/Estratti/bootstrap.R">bootstrap.R</a></li>
+<li><a href="R/P09/Estratti/livello.R">livello.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P10"><h2>P10 · Un’analisi ricostruibile e verificabile</h2>
+<a href="../PDF/P10_Un_analisi_ricostruibile_e_verificabile.pdf">Slide PDF</a> · <a href="../LaTeX/P10_Un_analisi_ricostruibile_e_verificabile.tex">Sorgente TeX</a> · <a href="R/P10/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P10/Estratti/errori.R">errori.R</a></li>
+<li><a href="R/P10/Estratti/pipeline.R">pipeline.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+<section id="P11"><h2>P11 · Classificare nuove stazioni sintetiche</h2>
+<a href="../PDF/P11_Classificare_nuove_stazioni_sintetiche.pdf">Slide PDF</a> · <a href="../LaTeX/P11_Classificare_nuove_stazioni_sintetiche.tex">Sorgente TeX</a> · <a href="R/P11/Figure.R">Figure.R</a>
+<details><summary>Codice R delle slide</summary><ul>
+<li><a href="R/P11/Estratti/previsione.R">previsione.R</a></li>
+<li><a href="R/P11/Estratti/separazione.R">separazione.R</a></li>
+</ul></details>
+<p><a href="#inizio">Torna alle unità</a></p></section>
+</main><footer>Marzio De Corato · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></footer></body></html>

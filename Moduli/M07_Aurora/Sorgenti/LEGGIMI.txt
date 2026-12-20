@@ -1,0 +1,81 @@
+AURORA — MODULO M07
+Relazioni tra variabili e regressione
+Marzio De Corato · GeoStat Lab · 19 novembre 2026
+
+MATERIALI DEL MODULO
+
+Nella cartella Moduli/M07_Aurora/ si trova la presentazione
+Aurora_M07_Regressione.pdf.
+
+Per il percorso guidato, estrarre Aurora_M07_R_commentato.zip
+nella stessa cartella e aprire Aurora_M07/Aurora_M07_00_Indice.html.
+Il percorso comprende 10 capitoli e ha un progetto RStudio autonomo.
+
+Per eseguire il codice delle slide o ricompilare la presentazione,
+usare la cartella Sorgenti/ che contiene questa guida e Aurora_M07.Rproj.
+I percorsi degli script indicati di seguito partono da Sorgenti/.
+
+PRESENTAZIONE
+Aurora_M07_Regressione.tex contiene le 100 slide della lezione.
+Da Sorgenti/ si apre il PDF ../Aurora_M07_Regressione.pdf.
+Il formato è 20 × 12,5 cm (16:10).
+
+RICOMPILAZIONE
+Aprire un terminale in Sorgenti/ ed eseguire due volte:
+  xelatex -interaction=nonstopmode -halt-on-error Aurora_M07_Regressione.tex
+Sono richiesti una distribuzione TeX aggiornata, XeLaTeX, Beamer, TikZ,
+tcolorbox, listings, fontspec e babel con italiano. I font Nimbus Sans e
+DejaVu Sans Mono hanno alternative indicate nel preambolo (TeX Gyre Heros
+e Latin Modern Mono). Conservare Codice, Dati e Risorse accanto al .tex.
+I diagrammi e il testo rimangono modificabili nel sorgente.
+
+CODICE R
+Aprire Aurora_M07.Rproj in RStudio. Avviare setup.R per caricare i fossili
+sintetici e il modello descrittivo semplice m0. Le variabili x e y indicano
+rispettivamente diametro totale e diametro interno.
+
+Per eseguire l'intera lezione:
+  source("Lezione_Aurora.R", echo = TRUE, encoding = "UTF-8")
+Il codice usa R di base e il pacchetto stats incluso in R. Non installa
+pacchetti, non scarica dati e non altera il CSV. Il file
+Risultati/Figure_lezione.pdf raccoglie i grafici dell'esecuzione.
+I frammenti in Codice sono ordinati per numero di slide e presuppongono
+il setup e, quando necessario, le istruzioni delle slide precedenti.
+
+PROTOCOLLO PREDITTIVO
+La parte descrittiva usa tutti i 160 casi per illustrare le formule.
+La parte predittiva ricostruisce un protocollo didattico separato:
+ogni quinta riga è test (32 casi), le altre sono training (128 casi).
+La validazione incrociata usa solo il training: cinque fold, seed 714,
+stesse partizioni per le tre formule candidate. Il criterio è la media
+delle cinque RMSE, come nei notebook originali. Dopo la scelta, la formula
+viene ristimata sui 128 casi e valutata sul test insieme al riferimento
+fissato (media del training). Il test non seleziona la formula.
+Questa esercitazione non costituisce una validazione esterna.
+
+ARCHIVIO DELLE ESERCITAZIONI
+
+Il ramo Git archivio/prima-del-riordino-2026-12 conserva i 20 notebook
+originali M07_N01–M07_N20 in Lezioni/Notebook/M07_Aurora/.
+Gli HTML mostrano codice e risultati. I file Rmd si eseguono dal progetto
+Lezioni/Notebook/GeoStat_Lab_Notebooks.Rproj dello stesso ramo.
+
+COPERTINA
+Risorse/Copertine/M07_Aurora.jpg è una copia per proiezione del render 3D.
+La scena Blender, i sorgenti e il master 7680 × 4800 RGB16 sono nel
+pacchetto separato della copertina 3D di M07. La scritta di copertina è
+testo LaTeX, non è incorporata nell'immagine.
+
+FONTI E LICENZA
+FONTI_E_NOTE.txt documenta fonti e convenzioni. PROVENIENZA_DATI.txt
+descrive il CSV sintetico. La licenza è indicata nella sola copertina della
+presentazione e documentata in LICENSE_MATERIALI.md.
+
+SORGENTI DI GENERAZIONE
+Il .tex si compila direttamente. I file Python in Sorgenti_generazione
+sono forniti anche per rigenerarlo senza modifiche manuali:
+  python3 Sorgenti_generazione/assemble.py
+L'operazione riscrive .tex, frammenti R e Lezione_Aurora.R a partire dai
+moduli di contenuto. Per conservare modifiche dirette al .tex, farne prima
+una copia oppure trasferirle ai moduli Python. Non occorrono librerie
+Python esterne alla libreria standard.

@@ -1,2 +1,0 @@
-  valori  minimo massimo   media
-1     48 1007.92 1095.64 1052.26

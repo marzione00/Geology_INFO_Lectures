@@ -1,3 +1,0 @@
-  griglia celle   media  minimo massimo
-1    30 m   720 1015.31 900.982 1103.11
-2    60 m   180 1015.31 904.433 1101.40

@@ -1,2 +1,0 @@
-  soglia_m isolati somma_pesi
-1      200      64          0

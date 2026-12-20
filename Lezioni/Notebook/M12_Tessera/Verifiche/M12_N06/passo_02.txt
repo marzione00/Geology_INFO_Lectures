@@ -1,2 +1,0 @@
-  area_conteggio_m2 area_estensione_m2 quota_area
-1            648000             648000       64.8

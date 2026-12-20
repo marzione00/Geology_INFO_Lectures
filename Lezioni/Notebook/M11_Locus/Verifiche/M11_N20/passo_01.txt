@@ -1,2 +1,0 @@
-  siti geometria CRS_ingresso attributi
-1   64     POINT    OGC:CRS84         8

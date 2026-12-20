@@ -1,2 +1,0 @@
-  arimetica circolare risultante
-1       180         0   0.999848

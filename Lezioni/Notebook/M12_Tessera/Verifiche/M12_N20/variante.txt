@@ -1,2 +1,0 @@
-  scarto_senza_ribaltamento media_invariata scarto_corretto
-1                   10.4675            TRUE               0

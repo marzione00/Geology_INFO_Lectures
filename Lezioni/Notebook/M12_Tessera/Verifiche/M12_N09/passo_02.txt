@@ -1,2 +1,0 @@
-  celle_interne bordo_escluso errore_gx errore_gy
-1           616           104         0         0

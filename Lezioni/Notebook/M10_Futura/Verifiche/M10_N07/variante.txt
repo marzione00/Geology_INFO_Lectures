@@ -1,5 +1,0 @@
-  posizione ordine_MAE ordine_RMSE
-1         1     SARIMA      SARIMA
-2         2     Deriva      Deriva
-3         3     Ultimo  Stagionale
-4         4 Stagionale      Ultimo

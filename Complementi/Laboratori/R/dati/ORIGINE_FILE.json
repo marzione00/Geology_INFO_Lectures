@@ -1,0 +1,22 @@
+[
+  {
+    "file": "campioni_modulo1.csv",
+    "origine": "Moduli_02_10_Geologia/Modulo_02_R_e_gestione_dati/dati/campioni_modulo1.csv",
+    "sha256": "4f272f7bbb170ac9a2db38fecf82c0eeda57f44ea40c6895b5cc18bffd550c4c"
+  },
+  {
+    "file": "campioni_modulo1.csv",
+    "origine": "Moduli_02_10_Geologia/Modulo_03_Descrivere_visualizzare/dati/campioni_modulo1.csv",
+    "sha256": "4f272f7bbb170ac9a2db38fecf82c0eeda57f44ea40c6895b5cc18bffd550c4c"
+  },
+  {
+    "file": "campioni_modulo1.csv",
+    "origine": "Moduli_02_10_Geologia/Modulo_04_Probabilita_simulazione/dati/campioni_modulo1.csv",
+    "sha256": "4f272f7bbb170ac9a2db38fecf82c0eeda57f44ea40c6895b5cc18bffd550c4c"
+  },
+  {
+    "file": "campioni_modulo1.csv",
+    "origine": "Moduli_02_10_Geologia/Modulo_05_Campionamento_incertezza/dati/campioni_modulo1.csv",
+    "sha256": "4f272f7bbb170ac9a2db38fecf82c0eeda57f44ea40c6895b5cc18bffd550c4c"
+  }
+]

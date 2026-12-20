@@ -1,6 +1,0 @@
-\beamer@sectionintoc {1}{Introduzione}{2}{0}{1}
-\beamer@sectionintoc {2}{Notebook 00: importazione e debug}{5}{0}{2}
-\beamer@sectionintoc {3}{Dataset 1: Morfometria fossile (Notebook 01--02)}{8}{0}{3}
-\beamer@sectionintoc {4}{Dataset 2: Microsonda elettronica (Notebook 03--04)}{19}{0}{4}
-\beamer@sectionintoc {5}{Tecniche avanzate (Notebook 05--10): teoria essenziale}{28}{0}{5}
-\beamer@sectionintoc {6}{Conclusioni}{50}{0}{6}

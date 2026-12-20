@@ -1,2 +1,0 @@
-                         MAE                         RMSE bias_osservato_meno_previsto 
-                    0.974469                     1.062193                    -0.968499 

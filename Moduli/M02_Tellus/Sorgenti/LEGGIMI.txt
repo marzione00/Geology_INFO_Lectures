@@ -1,0 +1,140 @@
+TELLUS — R E GESTIONE DEI DATI
+Guida all'uso del progetto
+18 novembre 2026
+
+MATERIALI DEL MODULO
+
+Nella cartella Moduli/M02_Tellus/ si trovano la presentazione
+Tellus_M02_gestione_dati.pdf
+e il quaderno Tellus_M02_quaderno_esercizi.pdf.
+
+Per il percorso guidato, estrarre Tellus_M02_R_commentato.zip
+nella stessa cartella e aprire Tellus_M02/00_Indice.html.
+Il percorso comprende 10 capitoli e ha un progetto RStudio autonomo.
+
+Per eseguire il codice delle slide o ricompilare la presentazione,
+usare la cartella Sorgenti/ che contiene questa guida e Tellus_M02.Rproj.
+I percorsi degli script indicati di seguito partono da Sorgenti/.
+
+Il materiale accompagna la seconda presentazione del percorso: 82 slide con
+diagrammi TikZ, formule, esempi in R e dieci esperimenti del modulo M02 di
+Lab_Geo. Il progetto contiene i sorgenti della presentazione, i dati, il
+codice della lezione e il materiale per le esercitazioni.
+
+1. APRIRE IL PROGETTO R
+
+Da Sorgenti/ aprire in RStudio il file
+Tellus_M02.Rproj: i percorsi relativi usati dagli script partiranno dalla
+cartella del progetto. Se si usa un altro ambiente R, avviare la sessione
+con quella stessa cartella come directory di lavoro.
+
+Il codice didattico usa soltanto funzioni distribuite con R. Non occorre
+installare pacchetti R aggiuntivi. Per i calcoli locali non è necessaria
+una connessione a Internet; i collegamenti al sito richiedono la rete.
+
+Per caricare i dati e le funzioni di preparazione:
+
+    source("setup.R", encoding = "UTF-8")
+
+Gli oggetti principali sono campioni, fossili_raw, fossili, microsonda e
+censura. fossili_raw conserva il testo letto dal CSV. fossili è una copia
+con misure convertite e segnalazioni esplicite; conserva tutte le righe.
+La funzione prepara_fossili() documenta questi passaggi in setup.R.
+
+2. SEGUIRE IL CODICE DELLA PRESENTAZIONE
+
+Per eseguire la lezione completa e mostrare il codice nella console:
+
+    source("Lezione_Tellus.R", echo = TRUE, encoding = "UTF-8")
+
+Lo script inizializza i dati e segue l'ordine delle slide. Per la lezione
+in aula si possono eseguire poche istruzioni alla volta, osservando gli
+oggetti e confrontando i risultati con i diagrammi.
+
+I file nella cartella Codice/ corrispondono ai riquadri della presentazione.
+Il numero iniziale del nome indica la slide. I frammenti hanno dipendenze
+sequenziali: possono usare oggetti o funzioni definiti nelle slide
+precedenti. Prima di eseguire un frammento isolato, leggere setup.R ed
+eseguire le definizioni da cui dipende. Lezione_Tellus.R raccoglie la
+sequenza completa nello stesso ordine.
+
+La parte finale crea Risultati/fossili_analitici.csv e
+Risultati/registro_controlli.csv, poi rilegge la tabella analitica e la
+confronta con l'oggetto in memoria. Una nuova esecuzione aggiorna questi
+due file derivati. I CSV iniziali nella cartella Dati/ restano conservati.
+
+3. SVOLGERE GLI ESPERIMENTI
+
+Tellus_laboratori.R riproduce in R di base i calcoli dei dieci esperimenti
+interattivi M02. Per caricare le funzioni e preparare le configurazioni iniziali:
+
+    source("Tellus_laboratori.R", encoding = "UTF-8")
+
+Ogni funzione lab_* restituisce dati e indicatori. Per esempio:
+
+    lab_join(duplicate = "yes")$indicatori
+    lab_mancanti(mechanism = "high", rate = 0.3, seed = 17)$indicatori
+
+LAB_MAP.txt riporta i parametri e le convenzioni degli esperimenti.
+Risultati_attesi_laboratori.csv contiene i risultati numerici dei venti
+scenari di confronto, con una riga per scenario e indicatore.
+
+Il quaderno ../Tellus_M02_quaderno_esercizi.pdf propone un esercizio per ciascun
+esperimento, con parametri iniziali, passi, domande e consegna. Il codice
+locale permette di confrontare i calcoli con il sito. NOTE_DOCENTE.txt
+contiene le risposte commentate, i valori attesi e i limiti dei modelli;
+è il materiale di accompagnamento riservato al docente.
+
+4. CARTELLE E FILE
+
+Dati/              CSV didattici originali, conservati come riferimento.
+Codice/            Frammenti R numerati secondo le slide.
+Esercizi/          Script degli esercizi e sorgenti del quaderno.
+Risorse/           Risorse grafiche di supporto agli esempi.
+Risultati/         Tabelle derivate create eseguendo la lezione.
+
+Tellus_M02.Rproj    Progetto per RStudio.
+setup.R            Lettura dei dati e preparazione dichiarata.
+Lezione_Tellus.R    Sequenza completa degli esempi della presentazione.
+Tellus_laboratori.R Funzioni dei dieci esperimenti M02.
+FONTI_E_NOTE.txt Risultati dei controlli, limiti e riferimenti.
+
+La provenienza puntuale dei dati è descritta in PROVENIENZA_DATI.txt e
+Provenienza_fonti.json. Quest'ultimo riporta anche gli identificativi
+delle versioni dei file recuperati dal repository.
+
+5. COMPILARE LA PRESENTAZIONE
+
+Il sorgente principale è Tellus_M02_gestione_dati.tex. Richiede XeLaTeX,
+una distribuzione TeX con i pacchetti dichiarati nel preambolo e le risorse
+incluse nel progetto. Eseguire la compilazione dalla cartella del sorgente.
+
+In Overleaf, caricare il contenuto di Sorgenti/ con le sue sottocartelle,
+impostare Tellus_M02_gestione_dati.tex come documento principale e
+selezionare XeLaTeX nel menu del compilatore. Negli altri editor selezionare
+XeLaTeX nelle impostazioni di compilazione.
+
+Da terminale, eseguire due passaggi:
+
+    xelatex Tellus_M02_gestione_dati.tex
+    xelatex Tellus_M02_gestione_dati.tex
+
+Il secondo passaggio aggiorna riferimenti e numerazione. Il motore
+pdfLaTeX non è adatto a questo sorgente: il pacchetto fontspec richiede
+un motore compatibile, qui XeLaTeX. Se compare l'errore relativo al motore,
+selezionare XeLaTeX e ricompilare.
+
+Conservare la cartella Codice/ accanto al file .tex per la compilazione.
+Il PDF può essere letto e proiettato direttamente.
+
+I diagrammi, le tabelle e i grafici della presentazione sono disegnati
+nel sorgente TikZ. Il preambolo usa Nimbus Sans e DejaVu Sans Mono, con
+alternative TeX Gyre Heros e Latin Modern Mono quando i primi non sono
+disponibili. Dopo un cambio di font, controllare la nuova impaginazione.
+
+ARCHIVIO DELLE ESERCITAZIONI
+
+Il ramo Git archivio/prima-del-riordino-2026-12 conserva i 20 notebook
+originali M02_N01–M02_N20 in Lezioni/Notebook/M02_Tellus/.
+Gli HTML mostrano codice e risultati. I file Rmd si eseguono dal progetto
+Lezioni/Notebook/GeoStat_Lab_Notebooks.Rproj dello stesso ramo.

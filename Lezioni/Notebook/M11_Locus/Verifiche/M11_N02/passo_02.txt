@@ -1,3 +1,0 @@
-       caso lon_primo lat_primo siti_nella_zona
-1 Originale         9        45              64
-2 Invertito        45         9               0
