@@ -25,7 +25,7 @@ Come riconoscere che tre colonne contengono meno di tre dimensioni indipendenti 
 
 **Prima di iniziare.** Lettura di un CSV, vettori, matrici, indicizzazione e funzioni di base in R.
 
-**Dati e unità.** Centosessanta fossili sintetici già usati in Annula. Diametro totale, diametro interno e spessore sono espressi in micrometri e legati dall’identità diametro totale = diametro interno + 2 × spessore, entro l’arrotondamento dei valori del CSV. La relazione è imposta dal simulatore; non viene stimata da dati paleontologici reali.
+**Dati e unità.** Centosessanta fossili sintetici già usati in Aurora. Diametro totale, diametro interno e spessore sono espressi in micrometri e legati dall’identità diametro totale = diametro interno + 2 × spessore, entro l’arrotondamento dei valori del CSV. La relazione è imposta dal simulatore; non viene stimata da dati paleontologici reali.
 
 ## Preparazione
 
@@ -61,7 +61,7 @@ set.seed(8008)
 
 ## 1. Il vincolo geometrico dei fossili
 
-Riprendiamo i fossili di Annula per studiare una dipendenza nota. Diametro totale, diametro interno e spessore sono legati dalla costruzione geometrica del simulatore.
+Riprendiamo i fossili di Aurora per studiare una dipendenza nota. Diametro totale, diametro interno e spessore sono legati dalla costruzione geometrica del simulatore.
 
 ```{r passo_01}
 f <- carica_dati("fossili_simulati.csv")

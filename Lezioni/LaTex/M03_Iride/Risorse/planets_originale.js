@@ -8,7 +8,7 @@
     ['M04', 'Aurea', 'Gigante gassoso', 4, '#b67d44', '#4e2b30', '#e7d3a1', '#f1bc82', 0.023, 54, 'Inferenza'],
     ['M05', 'Pelago', 'Mondo oceanico', 5, '#628f79', '#063b65', '#e5ddae', '#62d2e5', 0.028, 65, 'Inferenza'],
     ['M06', 'Gemina', 'Due continenti', 6, '#9b705b', '#183c55', '#9caa7c', '#a5c5c9', 0.024, 76, 'Inferenza'],
-    ['M07', 'Annula', 'Mondo con anelli', 7, '#a78e70', '#4b575c', '#dad4b5', '#d4c5a5', 0.022, 87, 'Inferenza'],
+    ['M07', 'Aurora', 'Mondo con anelli', 7, '#a78e70', '#4b575c', '#dad4b5', '#d4c5a5', 0.022, 87, 'Inferenza'],
     ['M08', 'Polychroma', 'Province minerali', 8, '#517d6f', '#493b59', '#bf8c58', '#a3b2e8', 0.026, 98, 'Modelli'],
     ['M09', 'Borealis', 'Mondo glaciale', 9, '#b2d6e1', '#163b57', '#e6edef', '#79d8df', 0.022, 109, 'Modelli'],
     ['M10', 'Caerulea', 'Gigante atmosferico', 10, '#4476ac', '#142e5a', '#9fb9cc', '#72abed', 0.019, 120, 'Modelli'],

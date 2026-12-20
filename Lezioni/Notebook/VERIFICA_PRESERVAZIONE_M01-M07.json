@@ -34,9 +34,10 @@
       "manifest_sha256": "f791761e872610b467b205694b290b14c6fc915c6abdeefbce7c032e6d6a89ad"
     },
     {
-      "module": "M07_Annula",
+      "module": "M07_Aurora",
       "files": 54,
-      "manifest_sha256": "dbaadb6c6125945c09ab3b61e506f213d8a54769c5e8e5795636c506bfe6a8ef"
+      "manifest_sha256": "dbaadb6c6125945c09ab3b61e506f213d8a54769c5e8e5795636c506bfe6a8ef",
+      "nota": "Il nome del modulo è aggiornato ad Aurora. Il conteggio e l’impronta del manifesto documentano la verifica storica del 19 novembre 2026, precedente alla rinomina."
     }
   ]
 }

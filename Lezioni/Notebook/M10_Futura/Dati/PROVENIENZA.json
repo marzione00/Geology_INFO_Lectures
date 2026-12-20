@@ -16,9 +16,10 @@
     },
     {
       "file": "fossili_simulati.csv",
-      "origine_archivio": "GeoStat_Lab_M01-M09/01_Sorgenti_LaTeX/M07_Annula/Dati/fossili_simulati.csv",
+      "origine_archivio": "GeoStat_Lab_M01-M09",
       "sha256": "5ec23e7dc8a743f9ee809c66fffba72fef5189dd67c87bbe43b664d4112a0c3a",
-      "natura": "sintetico"
+      "natura": "sintetico",
+      "percorso_repository": "Lezioni/LaTex/M07_Aurora/Dati/fossili_simulati.csv"
     }
   ]
 }

@@ -10,7 +10,7 @@ indipendenti di variazione?</p>
 </li><li><p>Interpretare una componente quasi nulla.</p>
 </li><li><p>Quantificare il peso implicito di una duplicazione.</p>
 </li></ul><p><strong>Prerequisiti.</strong> Lettura di un CSV, vettori, matrici, indicizzazione e funzioni di
-base in R.</p><p><strong>Dati e unità.</strong> Centosessanta fossili sintetici già usati in Annula. Diametro totale,
+base in R.</p><p><strong>Dati e unità.</strong> Centosessanta fossili sintetici già usati in Aurora. Diametro totale,
 diametro interno e spessore sono espressi in micrometri e legati
 dall’identità diametro totale = diametro interno + 2 × spessore, entro
 l’arrotondamento dei valori del CSV. La relazione è imposta dal
@@ -39,7 +39,7 @@ simulatore; non viene stimata da dati paleontologici reali.</p><div class="toc">
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">width=</span><span class="dv">88</span>, <span class="at">digits=</span><span class="dv">6</span>)</span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Il seme consente di ripetere le estrazioni casuali di questo notebook.</span></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">8008</span>)</span></code></pre></div>
-</div></details><section id="passo-1"><h2>1. Il vincolo geometrico dei fossili</h2><p>Riprendiamo i fossili di Annula per studiare una dipendenza nota.
+</div></details><section id="passo-1"><h2>1. Il vincolo geometrico dei fossili</h2><p>Riprendiamo i fossili di Aurora per studiare una dipendenza nota.
 Diametro totale, diametro interno e spessore sono legati dalla
 costruzione geometrica del simulatore.</p>
 <div class="codebox"><div class="code-label">R · codice commentato</div><div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">carica_dati</span>(<span class="st">&quot;fossili_simulati.csv&quot;</span>)</span>

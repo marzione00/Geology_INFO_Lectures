@@ -22,7 +22,8 @@
     },
     {
       "file": "fossili_simulati.csv",
-      "source_archive_path": "01_Sorgenti_LaTeX/M07_Annula/Dati/fossili_simulati.csv",
+      "source_archive_module": "M07",
+      "repository_path": "Lezioni/LaTex/M07_Aurora/Dati/fossili_simulati.csv",
       "sha256": "5ec23e7dc8a743f9ee809c66fffba72fef5189dd67c87bbe43b664d4112a0c3a",
       "note": "Fossili sintetici del corso, micrometri"
     }

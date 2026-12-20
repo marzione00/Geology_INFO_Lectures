@@ -219,7 +219,7 @@ S(18,'Una relazione esatta riduce la dimensione',tk(r'''
 \foreach \x/\y in {2/1.6,3/2.1,4/1.4,5/2.6,6/2.2,7/2.9}{\fill[GeoA](\x,\y) circle(2pt);}
 \node[pLabel,fill=Paper] at(4.7,4.35){$D_{\rm tot}-D_{\rm int}-2s=0$};
 \node[pNote,text width=8.3cm] at(4.8,.1){Schema: tre misure vincolate giacciono su un piano};
-''',h=4.7)+r'\PBody{Nel caso dei fossili di Annula, tre colonne derivano da una relazione geometrica. Il terzo asse contiene soltanto l’arrotondamento numerico.}',C(18,'fossili','''
+''',h=4.7)+r'\PBody{Nel caso dei fossili di Aurora, tre colonne derivano da una relazione geometrica. Il terzo asse contiene soltanto l’arrotondamento numerico.}',C(18,'fossili','''
 f <- read.csv("Dati/fossili_simulati.csv")
 M <- as.matrix(f[c("diametro_tot_um",
   "diametro_int_um", "spessore_um")])

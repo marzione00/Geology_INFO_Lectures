@@ -119,26 +119,26 @@ M06_N17,M06,Gemina,Più gruppi: ANOVA come confronto globale,M06_Gemina/M06_N17.
 M06_N18,M06,Gemina,Confronti multipli: la famiglia di domande,M06_Gemina/M06_N18.html,M06_Gemina/M06_N18.Rmd,5,0
 M06_N19,M06,Gemina,Una tabella di decisione ragionata,M06_Gemina/M06_N19.html,M06_Gemina/M06_N19.Rmd,5,0
 M06_N20,M06,Gemina,Laboratorio applicativo — Differenze a mano,M06_Gemina/M06_N20.html,M06_Gemina/M06_N20.Rmd,5,0
-M07_N01,M07,Annula,"Risposta, predittore e geometria del fossile",M07_Annula/M07_N01.html,M07_Annula/M07_N01.Rmd,5,1
-M07_N02,M07,Annula,"Pearson, Spearman e forma della relazione",M07_Annula/M07_N02.html,M07_Annula/M07_N02.Rmd,5,2
-M07_N03,M07,Annula,La retta dei minimi quadrati a mano,M07_Annula/M07_N03.html,M07_Annula/M07_N03.Rmd,5,1
-M07_N04,M07,Annula,Stima con lm e interpretazione dei coefficienti,M07_Annula/M07_N04.html,M07_Annula/M07_N04.Rmd,5,0
-M07_N05,M07,Annula,"R², dispersione residua e RMSE",M07_Annula/M07_N05.html,M07_Annula/M07_N05.Rmd,5,0
-M07_N06,M07,Annula,Intervallo per la media e per un individuo,M07_Annula/M07_N06.html,M07_Annula/M07_N06.Rmd,5,1
-M07_N07,M07,Annula,Residui contro valori stimati,M07_Annula/M07_N07.html,M07_Annula/M07_N07.Rmd,5,3
-M07_N08,M07,Annula,Distribuzione dei residui e differenze fra gruppi,M07_Annula/M07_N08.html,M07_Annula/M07_N08.Rmd,5,2
-M07_N09,M07,Annula,Leva e influenza di un’osservazione,M07_Annula/M07_N09.html,M07_Annula/M07_N09.Rmd,5,1
-M07_N10,M07,Annula,Un protocollo per separare training e test,M07_Annula/M07_N10.html,M07_Annula/M07_N10.Rmd,5,0
-M07_N11,M07,Annula,Una previsione di riferimento,M07_Annula/M07_N11.html,M07_Annula/M07_N11.Rmd,5,0
-M07_N12,M07,Annula,Validazione interna sul solo training,M07_Annula/M07_N12.html,M07_Annula/M07_N12.Rmd,5,1
-M07_N13,M07,Annula,Ristima e valutazione sul test,M07_Annula/M07_N13.html,M07_Annula/M07_N13.Rmd,5,1
-M07_N14,M07,Annula,Errore di training e generalizzazione,M07_Annula/M07_N14.html,M07_Annula/M07_N14.Rmd,5,1
-M07_N15,M07,Annula,Trasformazioni apprese nel training,M07_Annula/M07_N15.html,M07_Annula/M07_N15.Rmd,5,0
-M07_N16,M07,Annula,Risposta binaria e regressione logistica,M07_Annula/M07_N16.html,M07_Annula/M07_N16.Rmd,5,0
-M07_N17,M07,Annula,Probabilità e classi: due valutazioni,M07_Annula/M07_N17.html,M07_Annula/M07_N17.Rmd,5,0
-M07_N18,M07,Annula,Calibrazione descrittiva con pochi dati,M07_Annula/M07_N18.html,M07_Annula/M07_N18.Rmd,5,1
-M07_N19,M07,Annula,MAE e RMSE nelle decisioni di previsione,M07_Annula/M07_N19.html,M07_Annula/M07_N19.Rmd,5,1
-M07_N20,M07,Annula,"Probabilità, soglia e costo degli errori",M07_Annula/M07_N20.html,M07_Annula/M07_N20.Rmd,5,1
+M07_N01,M07,Aurora,"Risposta, predittore e geometria del fossile",M07_Aurora/M07_N01.html,M07_Aurora/M07_N01.Rmd,5,1
+M07_N02,M07,Aurora,"Pearson, Spearman e forma della relazione",M07_Aurora/M07_N02.html,M07_Aurora/M07_N02.Rmd,5,2
+M07_N03,M07,Aurora,La retta dei minimi quadrati a mano,M07_Aurora/M07_N03.html,M07_Aurora/M07_N03.Rmd,5,1
+M07_N04,M07,Aurora,Stima con lm e interpretazione dei coefficienti,M07_Aurora/M07_N04.html,M07_Aurora/M07_N04.Rmd,5,0
+M07_N05,M07,Aurora,"R², dispersione residua e RMSE",M07_Aurora/M07_N05.html,M07_Aurora/M07_N05.Rmd,5,0
+M07_N06,M07,Aurora,Intervallo per la media e per un individuo,M07_Aurora/M07_N06.html,M07_Aurora/M07_N06.Rmd,5,1
+M07_N07,M07,Aurora,Residui contro valori stimati,M07_Aurora/M07_N07.html,M07_Aurora/M07_N07.Rmd,5,3
+M07_N08,M07,Aurora,Distribuzione dei residui e differenze fra gruppi,M07_Aurora/M07_N08.html,M07_Aurora/M07_N08.Rmd,5,2
+M07_N09,M07,Aurora,Leva e influenza di un’osservazione,M07_Aurora/M07_N09.html,M07_Aurora/M07_N09.Rmd,5,1
+M07_N10,M07,Aurora,Un protocollo per separare training e test,M07_Aurora/M07_N10.html,M07_Aurora/M07_N10.Rmd,5,0
+M07_N11,M07,Aurora,Una previsione di riferimento,M07_Aurora/M07_N11.html,M07_Aurora/M07_N11.Rmd,5,0
+M07_N12,M07,Aurora,Validazione interna sul solo training,M07_Aurora/M07_N12.html,M07_Aurora/M07_N12.Rmd,5,1
+M07_N13,M07,Aurora,Ristima e valutazione sul test,M07_Aurora/M07_N13.html,M07_Aurora/M07_N13.Rmd,5,1
+M07_N14,M07,Aurora,Errore di training e generalizzazione,M07_Aurora/M07_N14.html,M07_Aurora/M07_N14.Rmd,5,1
+M07_N15,M07,Aurora,Trasformazioni apprese nel training,M07_Aurora/M07_N15.html,M07_Aurora/M07_N15.Rmd,5,0
+M07_N16,M07,Aurora,Risposta binaria e regressione logistica,M07_Aurora/M07_N16.html,M07_Aurora/M07_N16.Rmd,5,0
+M07_N17,M07,Aurora,Probabilità e classi: due valutazioni,M07_Aurora/M07_N17.html,M07_Aurora/M07_N17.Rmd,5,0
+M07_N18,M07,Aurora,Calibrazione descrittiva con pochi dati,M07_Aurora/M07_N18.html,M07_Aurora/M07_N18.Rmd,5,1
+M07_N19,M07,Aurora,MAE e RMSE nelle decisioni di previsione,M07_Aurora/M07_N19.html,M07_Aurora/M07_N19.Rmd,5,1
+M07_N20,M07,Aurora,"Probabilità, soglia e costo degli errori",M07_Aurora/M07_N20.html,M07_Aurora/M07_N20.Rmd,5,1
 M08_N01,M08,Polychroma,La matrice delle misure e le colonne da escludere,M08_Polychroma/M08_N01.html,M08_Polychroma/M08_N01.Rmd,5,0
 M08_N02,M08,Polychroma,Standardizzare non significa rendere indipendenti,M08_Polychroma/M08_N02.html,M08_Polychroma/M08_N02.Rmd,5,1
 M08_N03,M08,Polychroma,PCA: costruire nuovi assi,M08_Polychroma/M08_N03.html,M08_Polychroma/M08_N03.Rmd,5,1

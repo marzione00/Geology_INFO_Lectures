@@ -50,7 +50,7 @@ I tre CSV sono copiati senza modifiche dagli archivi dei moduli precedenti. Il m
 | File | Natura e dimensione | Provenienza nel pacchetto M01–M09 |
 |---|---|---|
 |`co2_1985_2001.csv`|204 medie mensili storiche, gennaio 1985–dicembre 2001; ppm|`M09_Borealis/Dati`|
-|`fossili_simulati.csv`|160 individui simulati; misure morfometriche in micrometri|`M07_Annula/Dati`|
+|`fossili_simulati.csv`|160 individui simulati; misure morfometriche in micrometri|`Lezioni/LaTex/M07_Aurora/Dati`|
 |`processi_simulati.csv`|300 passi di processi sintetici del corso; in M10 si usano X e Y del VAR|`M09_Borealis/Dati`|
 
 ### CO2: archivio settimanale e derivazione mensile
