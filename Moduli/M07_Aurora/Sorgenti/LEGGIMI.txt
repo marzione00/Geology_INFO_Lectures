@@ -48,17 +48,10 @@ La parte predittiva ricostruisce un protocollo didattico separato:
 ogni quinta riga è test (32 casi), le altre sono training (128 casi).
 La validazione incrociata usa solo il training: cinque fold, seed 714,
 stesse partizioni per le tre formule candidate. Il criterio è la media
-delle cinque RMSE, come nei notebook originali. Dopo la scelta, la formula
+delle cinque RMSE. Dopo la scelta, la formula
 viene ristimata sui 128 casi e valutata sul test insieme al riferimento
 fissato (media del training). Il test non seleziona la formula.
 Questa esercitazione non costituisce una validazione esterna.
-
-ARCHIVIO DELLE ESERCITAZIONI
-
-Il ramo Git archivio/prima-del-riordino-2026-12 conserva i 20 notebook
-originali M07_N01–M07_N20 in Lezioni/Notebook/M07_Aurora/.
-Gli HTML mostrano codice e risultati. I file Rmd si eseguono dal progetto
-Lezioni/Notebook/GeoStat_Lab_Notebooks.Rproj dello stesso ramo.
 
 COPERTINA
 Risorse/Copertine/M07_Aurora.jpg è una copia per proiezione del render 3D.

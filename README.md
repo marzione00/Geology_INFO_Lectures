@@ -1,12 +1,12 @@
-![GeoStat Lab · UniMi · Sezione geologica schematica con strati piegati e una faglia](.github/geostat-lab.svg)
+[![GeoStat Lab · Carta topografica con cinque punti di campionamento da A a B](.github/geostat-lab.svg)](.github/geostat-lab.tex)
 
 # Statistica e analisi dei dati per le scienze della Terra
 
-Università degli Studi di Milano · **Parte di informatica** a cura di **Marzio De Corato**
+Corso per l’Università degli Studi di Milano · **Parte di informatica** a cura di **Marzio De Corato**
 
 [Programma](PROGRAMMA.md) · [Guida per gli studenti](GUIDA.md) · [Moduli](#scegli-un-modulo) · [Progetto e discussione](Progetto/)
 
-Come si passa da un registro di campagna a una conclusione che si può difendere? Nei **12 moduli** impari a controllare le misure, scrivere il codice in R, scegliere un metodo e spiegare quanto è solido il risultato. Bastano conoscenze di base di matematica. Puoi cominciare anche se non hai mai usato R.
+Nei **12 moduli** impari a controllare le misure di campagna, analizzare i dati in R e spiegare quanto sono solide le tue conclusioni. Bastano conoscenze di base di matematica. Puoi cominciare anche se non hai mai usato R.
 
 ## Inizia da qui
 
@@ -25,11 +25,11 @@ Tutti i **127 notebook dei moduli** e l’**esempio guidato per il progetto** fu
 
 La verifica consiste nella **presentazione e discussione di un progetto di analisi dei dati sviluppato in R**. Contano la correttezza delle procedure, la qualità dell’analisi e la capacità di interpretare e presentare i risultati.
 
-Per esercitarti, prova a rispondere a una domanda. **In quale anno ha piovuto più spesso?** Nell’[esempio guidato](Progetto/) puoi cambiare la soglia di pioggia, ripetere il calcolo sui dati simulati e preparare una scaletta per spiegare perché la risposta cambia.
+**In quale anno ha piovuto più spesso?** Nell’[esempio guidato](Progetto/) puoi cambiare la soglia di pioggia, ripetere il calcolo e preparare una scaletta per la discussione.
 
 ## Scegli un modulo
 
-**Apri il nome del modulo** per scaricare l’HTML o lo ZIP di un singolo capitolo. La colonna *Modulo completo* contiene tutti i capitoli e i materiali del modulo. Estrai questo archivio prima di scegliere un progetto dalla cartella `R_Lab/`.
+**Apri il nome del modulo** per scaricare l’HTML o lo ZIP di un singolo capitolo. Se scarichi il *Modulo completo*, estrailo e scegli lo ZIP del capitolo nella cartella `R_Lab/`.
 
 | Modulo e capitoli | Argomento | Slide | Modulo completo | Lab Geo |
 |:--|:--|:--:|:--:|:--:|
@@ -52,8 +52,6 @@ Per esercitarti, prova a rispondere a una domanda. **In quale anno ha piovuto pi
 - **Per studiare offline** puoi scaricare solo gli HTML che ti servono. Se preferisci avere tutto, [scarica la repository](https://github.com/marzione00/Geology_INFO_Lectures/archive/refs/heads/main.zip), estraila e apri `Indice.html` nella cartella principale. Cerca un argomento o filtra per modulo.
 - **Per eseguire un capitolo con pacchetti aggiuntivi** segui la [tabella dei pacchetti](GUIDA.md#pacchetti-per-capitolo). Per creare o modificare le slide consulta `Sorgenti/LEGGIMI.txt` nel modulo.
 - **Per approfondire** vai ai [Complementi](Complementi/), con il confronto tra R e Python di T00, le lezioni M13–M16 e i progetti P01–P11.
-
-Nell’[archivio prima del riordino](https://github.com/marzione00/Geology_INFO_Lectures/tree/archivio/prima-del-riordino-2026-12) restano i 240 notebook precedenti, le versioni alternative delle lezioni e i materiali 2025–2026.
 
 ## Licenza
 

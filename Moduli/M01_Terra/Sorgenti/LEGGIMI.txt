@@ -1,6 +1,6 @@
 INTRODUZIONE A R E ALL'ANALISI DEI DATI
 Preparazione a Terra01 e metodi per i dati ambientali
-Revisione completa — 18 novembre 2026
+18 novembre 2026
 
 MATERIALI DEL MODULO
 
@@ -17,11 +17,10 @@ I percorsi degli script indicati di seguito partono da Sorgenti/.
 
 LA PRESENTAZIONE
 
-Il PDF contiene 84 slide nel modello grafico M01: formato 20 x 12,5 cm,
-colori, caratteri, titoli e richiami coerenti con la versione approvata.
+Il PDF contiene 84 slide in formato 20 × 12,5 cm.
 Il sorgente R_analisi_dati_completa.tex contiene i diagrammi TikZ modificabili.
-I grafici scientifici vettoriali sono in Risorse/Figure/; i corrispondenti
-file della presentazione precedente sono conservati in Risorse/Originali/.
+I grafici vettoriali si trovano in Risorse/Figure/ e i file di origine
+in Risorse/Originali/.
 
 Percorso:
   3–11    R, tabelle, progetto, metadati e domanda scientifica.
@@ -147,10 +146,3 @@ NOTE PER LA LEZIONE
 Fonti, provenienza, correzioni e limiti numerici sono documentati nei file
 di accompagnamento. Il materiale conserva gli esempi geoscientifici e
 le distinzioni fra descrizione, inferenza, previsione e decisione.
-
-ARCHIVIO DELLE ESERCITAZIONI
-
-Il ramo Git archivio/prima-del-riordino-2026-12 conserva i 20 notebook
-originali M01_N01–M01_N20 in Lezioni/Notebook/M01_Terra/.
-Gli HTML mostrano codice e risultati. I file Rmd si eseguono dal progetto
-Lezioni/Notebook/GeoStat_Lab_Notebooks.Rproj dello stesso ramo.

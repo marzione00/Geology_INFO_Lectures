@@ -1,6 +1,8 @@
 # Guida per gli studenti · GeoStat Lab
 
-**Statistica e analisi dei dati per le scienze della Terra** · UniMi · Informatica
+**Statistica e analisi dei dati per le scienze della Terra**
+
+Corso per l’Università degli Studi di Milano · Informatica
 
 [Indice del corso](README.md) · [Programma](PROGRAMMA.md) · [Progetto](Progetto/) · [R Lab](https://marzione00.github.io/R_Lab/) · [Lab Geo](https://marzione00.github.io/Lab_Geo/) · [Pacchetti](#pacchetti-per-capitolo) · [Aiuto](#problemi-frequenti)
 
@@ -64,7 +66,7 @@ In [Tellus](Moduli/M02_Tellus/) 01, 03 e 05 e in [Aurora](Moduli/M07_Aurora/) 01
 
 ## Dall’esperimento in Lab Geo al notebook in R Lab
 
-In [Lab Geo](https://marzione00.github.io/Lab_Geo/) puoi seguire una lezione per tappe e modificare i parametri di un esperimento. In [R Lab](https://marzione00.github.io/R_Lab/) puoi aprire il notebook del corso, esaminare le istruzioni R e ripetere il calcolo con altri valori. Tieni i due siti in schede separate e usa il codice del modulo per orientarti. Per esempio, M07 corrisponde ad **Aurora** in questa repository, anche se nell’atlante compare ancora come *Annula*.
+In [Lab Geo](https://marzione00.github.io/Lab_Geo/) puoi seguire una lezione per tappe e modificare i parametri di un esperimento. In [R Lab](https://marzione00.github.io/R_Lab/) puoi aprire il notebook del corso, esaminare le istruzioni R e ripetere il calcolo con altri valori. Tieni i due siti in schede separate e usa il codice del modulo per orientarti. Per Aurora apri la [lezione M07](https://marzione00.github.io/Lab_Geo/#lezione-M07).
 
 ### Prova con Iride, modulo M03, capitolo 03
 
@@ -101,14 +103,12 @@ Nei moduli M03–M06 e M08–M12 ogni capitolo riunisce due esercizi. Le sigle N
 | Durante il caricamento di `terra` compare un messaggio su `codetools` | Attendi l’esito del blocco. Se l’app indica che tutti i blocchi sono stati eseguiti, il messaggio è informativo. |
 | L’HTML mostra ancora i risultati iniziali | È la copia di riferimento. Per vedere gli effetti delle modifiche riesegui il codice e genera una nuova pagina con **HTML ↓** in R Lab. |
 
-## Verifiche di esecuzione
-
-Anche il notebook guida `Progetto_pioggia.Rmd` è stato eseguito in R Lab e in R locale e compilato in HTML. Il suo conteggio di sette blocchi è separato dai dati dei dodici moduli.
-
-Il 20 dicembre 2026 i 127 ZIP di capitolo sono stati importati ed eseguiti nell’app pubblicata **R Lab 2.3.2** con Chromium. In sessioni isolate, il motore **webR 0.6.0 con R 4.6.0** ha completato i blocchi attivi senza errori o avvisi R. Per il percorso RStudio, gli stessi ZIP sono stati estratti ed eseguiti in sessioni pulite di **R 4.5.0** e ricompilati con **R Markdown 2.29** e **knitr 1.50**. La verifica locale ha riguardato il codice e la compilazione. L’interfaccia grafica di RStudio non è stata provata.
-
 <details>
-<summary>Risultati per modulo con gli stessi ZIP nei due ambienti</summary>
+<summary>Compatibilità dei notebook con R Lab e RStudio</summary>
+
+I 127 notebook sono stati eseguiti in R Lab 2.3.2 con Chromium, webR 0.6.0 e R 4.6.0. Sul computer, il codice è stato verificato in sessioni pulite di R 4.5.0 e compilato con R Markdown 2.29 e knitr 1.50. La prova locale riguarda il codice e la compilazione. L’interfaccia grafica di RStudio non è stata provata.
+
+Il notebook guida `Progetto_pioggia.Rmd` comprende altri sette blocchi, verificati in entrambi gli ambienti.
 
 | Modulo | Notebook riusciti in entrambi | Blocchi attivi per ambiente | Esempi `eval=FALSE` | Grafici in webR |
 |:--|--:|--:|--:|--:|

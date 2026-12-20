@@ -69,15 +69,7 @@ Da Sorgenti/ eseguire
 Lo script ricrea i CSV di Calcoli e conserva l'allineamento temporale.
 Le versioni e gli avvisi sono documentati in Calcoli e Verifiche.
 
-ARCHIVIO DELLE ESERCITAZIONI
-
-Il ramo Git archivio/prima-del-riordino-2026-12 conserva i 20 notebook
-originali M09_N01–M09_N20 in Lezioni/Notebook/M09_Borealis/.
-Gli HTML mostrano codice e risultati. I file Rmd si eseguono dal progetto
-Lezioni/Notebook/GeoStat_Lab_Notebooks.Rproj dello stesso ramo.
-
-La copia del README originale di Lab_Geo conserva i percorsi del progetto
-di provenienza. Per seguire i collegamenti usare la pagina del modulo
+FONTI DEL MODULO IN LAB GEO
 https://github.com/marzione00/Lab_Geo/blob/main/moduli/M09/README.md
 
 FONTI E PROVENIENZA
@@ -96,4 +88,3 @@ LICENZA
 CC BY-NC-SA 4.0 per i materiali didattici originali, con attribuzione.
 Le risorse di terzi mantengono le proprie condizioni.
 Vedere LICENSE_MATERIALI.md.
-

@@ -106,13 +106,5 @@ Distribuire il quaderno e i file di lavoro. NOTE_DOCENTE.txt e
 Risultati_attesi_laboratori.csv contengono le soluzioni dei confronti.
 Il PDF del quaderno e il suo JSON sorgente non contengono le soluzioni.
 
-ARCHIVIO DELLE ESERCITAZIONI
-
-Il ramo Git archivio/prima-del-riordino-2026-12 conserva i 20 notebook
-originali M03_N01–M03_N20 in Lezioni/Notebook/M03_Iride/.
-Gli HTML mostrano codice e risultati. I file Rmd si eseguono dal progetto
-Lezioni/Notebook/GeoStat_Lab_Notebooks.Rproj dello stesso ramo.
-
-La copia del README originale di Lab_Geo conserva i percorsi del progetto
-di provenienza. Per seguire i collegamenti usare la pagina del modulo
+FONTI DEL MODULO IN LAB GEO
 https://github.com/marzione00/Lab_Geo/blob/main/moduli/M03/README.md

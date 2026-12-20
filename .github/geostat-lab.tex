@@ -1,0 +1,113 @@
+% GeoStat Lab | Corso per l'Università degli Studi di Milano
+% Marzio De Corato | CC BY-NC-SA 4.0
+% Carta topografica di fantasia. Nessuna immagine esterna.
+% Generazione della testata e della sola carta per l'indice offline
+%   pdflatex geostat-lab.tex
+%   pdftocairo -svg geostat-lab.pdf geostat-lab.svg
+%   pdflatex -jobname=carta "\def\SoloCarta{1}\input{geostat-lab.tex}"
+%   pdftocairo -svg carta.pdf carta.svg
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\definecolor{fondo}{HTML}{0B3037}
+\definecolor{quadro}{HTML}{29545A}
+\definecolor{acqua}{HTML}{60B7A7}
+\definecolor{chiaro}{HTML}{B9E4CE}
+\definecolor{carta}{HTML}{F7F6E9}
+\definecolor{ocra}{HTML}{FFBF72}
+% Una famiglia di isoipse attorno alla cima principale.
+\newcommand{\ovest}{%
+ (100,7) .. controls (103,26) and (87,35) .. (77,49)
+ .. controls (63,70) and (57,69) .. (35,68)
+ .. controls (14,66) and (9,92) .. (-16,86)
+ .. controls (-39,81) and (-42,57) .. (-61,50)
+ .. controls (-91,39) and (-98,35) .. (-105,12)
+ .. controls (-117,-25) and (-76,-21) .. (-59,-40)
+ .. controls (-45,-55) and (-47,-77) .. (-16,-80)
+ .. controls (19,-84) and (15,-62) .. (41,-51)
+ .. controls (70,-39) and (94,-43) .. (100,7) -- cycle}
+% Una cima secondaria allungata verso nord-est.
+\newcommand{\est}{%
+ (83,40) .. controls (95,72) and (64,92) .. (38,81)
+ .. controls (7,69) and (-6,50) .. (-30,49)
+ .. controls (-74,48) and (-54,23) .. (-76,3)
+ .. controls (-99,-18) and (-96,-47) .. (-66,-52)
+ .. controls (-28,-59) and (-44,-87) .. (-13,-84)
+ .. controls (16,-81) and (21,-57) .. (38,-47)
+ .. controls (90,-18) and (67,-4) .. (83,40) -- cycle}
+% Linea di rilevamento con cinque punti di campionamento.
+\newcommand{\rilievo}{(-216,-64)--(-114,-20)--(-4,-38)--(55,43)--(204,78)}
+\begin{document}
+\begin{tikzpicture}[x=.5pt,y=.5pt,line join=round,line cap=round]
+\ifdefined\SoloCarta
+  \def\margine{-280}
+\else
+  \def\margine{-900}
+\fi
+\path[use as bounding box] (\margine,-132) rectangle (300,132);
+\begin{scope}
+  \clip[rounded corners=9pt] (\margine,-132) rectangle (300,132);
+  \fill[fondo] (\margine,-132) rectangle (300,132);
+  % Reticolo cartografico.
+  \foreach \x in {-294,-252,...,294} {
+    \foreach \y in {-126,-84,...,126} {
+      \draw[quadro,line width=.42pt] (\x-3,\y)--(\x+3,\y)
+                                          (\x,\y-3)--(\x,\y+3);
+    }
+  }
+  % La curva maestra ha un tratto più spesso ogni cinque livelli.
+  \begin{scope}[shift={(-127,46)},rotate=18]
+    \foreach \i in {1,...,16}{
+      \pgfmathsetmacro{\r}{.075+.091*\i}
+      \pgfmathsetmacro{\tono}{97-3.1*\i}
+      \pgfmathsetmacro{\spessore}{mod(\i,5)==0 ? .98 : .46}
+      \draw[scale=\r,draw=acqua!\tono!fondo,line width=\spessore pt] \ovest;
+    }
+  \end{scope}
+  \begin{scope}[shift={(157,-64)},rotate=-4]
+    \foreach \i in {1,...,15}{
+      \pgfmathsetmacro{\r}{.035+.098*\i}
+      \pgfmathsetmacro{\tono}{96-3*\i}
+      \pgfmathsetmacro{\spessore}{mod(\i,5)==0 ? .98 : .46}
+      \draw[scale=\r,draw=acqua!\tono!fondo,line width=\spessore pt] \est;
+    }
+  \end{scope}
+  % Ai margini della carta le curve proseguono oltre la cornice.
+  % Traslazioni solo verticali di profili monotoni in ascissa.
+  \foreach \i in {0,...,7}{
+    \begin{scope}[shift={(0,10*\i)}]
+      \draw[draw=acqua!51!fondo,line width=.43pt]
+        (12,155) .. controls (53,96) and (75,132) .. (103,104)
+        .. controls (137,69) and (164,115) .. (199,98)
+        .. controls (252,73) and (258,96) .. (320,44);
+    \end{scope}
+    \begin{scope}[shift={(0,-10*\i)}]
+      \draw[draw=acqua!53!fondo,line width=.43pt]
+        (-301,-161) .. controls (-287,-88) and (-262,-112) .. (-213,-102)
+        .. controls (-178,-95) and (-146,-81) .. (-105,-92)
+        .. controls (-68,-102) and (-61,-66) .. (-33,-71)
+        .. controls (-5,-76) and (-20,-118) .. (4,-159);
+    \end{scope}
+  }
+  \draw[fondo,line width=3pt] \rilievo;
+  \draw[ocra,line width=1.18pt] \rilievo;
+  \foreach \p in {(-216,-64),(-114,-20),(-4,-38),(55,43),(204,78)} {
+    \filldraw[fill=fondo,draw=carta,line width=.8pt] \p circle[radius=4.0pt];
+    \fill[ocra] \p circle[radius=2.1pt];
+  }
+  \node[font=\sffamily\bfseries\fontsize{9}{10}\selectfont,
+         text=carta,fill=fondo,inner sep=1.8pt] at (-240,-72) {A};
+  \node[font=\sffamily\bfseries\fontsize{9}{10}\selectfont,
+         text=carta,fill=fondo,inner sep=1.8pt] at (227,85) {B};
+  \ifdefined\SoloCarta\else
+    \draw[ocra,line width=1.1pt] (-839,63)--(-794,63);
+    \node[anchor=west,inner sep=0pt,text=chiaro,
+          font=\ttfamily\fontsize{10.7}{13}\selectfont]
+        at (-775,63) {INFORMATICA\enspace / \enspace SCIENZE DELLA TERRA};
+    \node[anchor=base west,inner sep=0pt,text=carta,
+          font=\rmfamily\fontsize{50.5}{56}\selectfont]
+        at (-847,-57) {GeoStat\,{\itshape\color{ocra}Lab}};
+  \fi
+\end{scope}
+\end{tikzpicture}
+\end{document}

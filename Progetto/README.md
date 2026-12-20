@@ -1,6 +1,8 @@
 # Il progetto di analisi dei dati in R
 
-**Statistica e analisi dei dati per le scienze della Terra** · UniMi · Informatica
+**Statistica e analisi dei dati per le scienze della Terra**
+
+Corso per l’Università degli Studi di Milano · Informatica
 
 [Programma](../PROGRAMMA.md) · [Guida a R Lab e RStudio](../GUIDA.md) · [Tutti i moduli](../README.md#scegli-un-modulo)
 

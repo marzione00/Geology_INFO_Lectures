@@ -131,10 +131,3 @@ I diagrammi, le tabelle e i grafici della presentazione sono disegnati
 nel sorgente TikZ. Il preambolo usa Nimbus Sans e DejaVu Sans Mono, con
 alternative TeX Gyre Heros e Latin Modern Mono quando i primi non sono
 disponibili. Dopo un cambio di font, controllare la nuova impaginazione.
-
-ARCHIVIO DELLE ESERCITAZIONI
-
-Il ramo Git archivio/prima-del-riordino-2026-12 conserva i 20 notebook
-originali M02_N01–M02_N20 in Lezioni/Notebook/M02_Tellus/.
-Gli HTML mostrano codice e risultati. I file Rmd si eseguono dal progetto
-Lezioni/Notebook/GeoStat_Lab_Notebooks.Rproj dello stesso ramo.

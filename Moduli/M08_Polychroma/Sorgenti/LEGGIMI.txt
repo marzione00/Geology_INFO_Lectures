@@ -68,15 +68,7 @@ leggono i risultati R locali; gli esempi geometrici sono indicati come tali.
 I testi numerici della lezione sono riferiti ai CSV allegati: modificando
 i dati occorre aggiornare e ricontrollare anche valori e interpretazioni.
 
-ARCHIVIO DELLE ESERCITAZIONI
-
-Il ramo Git archivio/prima-del-riordino-2026-12 conserva i 20 notebook
-originali M08_N01–M08_N20 in Lezioni/Notebook/M08_Polychroma/.
-Gli HTML mostrano codice e risultati. I file Rmd si eseguono dal progetto
-Lezioni/Notebook/GeoStat_Lab_Notebooks.Rproj dello stesso ramo.
-
-La copia del README originale di Lab_Geo conserva i percorsi del progetto
-di provenienza. Per seguire i collegamenti usare la pagina del modulo
+FONTI DEL MODULO IN LAB GEO
 https://github.com/marzione00/Lab_Geo/blob/main/moduli/M08/README.md
 
 COPERTINA E LICENZA
@@ -84,5 +76,5 @@ La copertina è un render Blender/Cycles di una scena 3D originale.
 Titoli e licenza restano testo LaTeX modificabile. Il pacchetto separato
 GeoStat_Lab_copertina_3D_M08_Polychroma.zip contiene scena, quattro script,
 master nativo 7680x4800 RGB16, anteprime e istruzioni di rendering.
-CC BY-NC-SA 4.0 compare soltanto in copertina, come richiesto.
+La copertina indica la licenza CC BY-NC-SA 4.0.
 Fonti, convenzioni numeriche e verifiche sono nei file di accompagnamento.

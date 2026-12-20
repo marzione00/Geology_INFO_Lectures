@@ -1,6 +1,6 @@
 # Statistica e analisi dei dati per le scienze della Terra
 
-Università degli Studi di Milano · **Parte di informatica** a cura di **Marzio De Corato**
+Corso per l’Università degli Studi di Milano · **Parte di informatica** a cura di **Marzio De Corato**
 
 [Indice del corso](README.md) · [Avvio in R Lab e RStudio](GUIDA.md) · [Preparare il progetto](Progetto/)
 

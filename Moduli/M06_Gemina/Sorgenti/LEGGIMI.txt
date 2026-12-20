@@ -1,7 +1,7 @@
 GEMINA - MODULO M06
 Confrontare gruppi e valutare ipotesi
 Materiale didattico per Scienze della Terra
-Revisione del 19 novembre 2026
+19 novembre 2026
 
 MATERIALI DEL MODULO
 
@@ -91,7 +91,7 @@ Soluzioni_docente.R esegue tutte le soluzioni.
 La verifica finale pianifica una famiglia di due ipotesi sui diametri:
 Holm corregge i p-value; gli intervalli riportati rimangono marginali.
 
-Mappa_notebook_originali.csv collega i 20 notebook M06 al materiale nuovo.
+Mappa_notebook_originali.csv collega le 20 esercitazioni di M06 alle slide.
 Mappa_laboratori_originali.csv collega gli 11 esperimenti a slide, quaderno,
 script e URL. L'ordine di ANOVA e confronti multipli nella lezione differisce
 da quello del sito e del quaderno; le mappe conservano entrambi.
@@ -114,10 +114,3 @@ FONTI
 Corso: https://marzione00.github.io/Lab_Geo/#modulo-M06
 Esperimenti: https://marzione00.github.io/Lab_Geo/#esperimenti
 Riferimenti completi in FONTI_E_NOTE.txt e Provenienza_fonti.json.
-
-ARCHIVIO DELLE ESERCITAZIONI
-
-Il ramo Git archivio/prima-del-riordino-2026-12 conserva i 20 notebook
-originali M06_N01–M06_N20 in Lezioni/Notebook/M06_Gemina/.
-Gli HTML mostrano codice e risultati. I file Rmd si eseguono dal progetto
-Lezioni/Notebook/GeoStat_Lab_Notebooks.Rproj dello stesso ramo.

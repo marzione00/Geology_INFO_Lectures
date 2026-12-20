@@ -37,12 +37,10 @@ Inizia dai capitoli [03](Notebook/Aurora_M07_03.zip?raw=true) e [05](Notebook/Au
 
 ### Esplora con Lab Geo
 
-Apri la [lezione di Aurora](https://marzione00.github.io/Lab_Geo/#lezione-M07) o passa a un esperimento. Prima di cambiare un parametro, annota il risultato che ti aspetti.
+Apri la [lezione M07 · Aurora](https://marzione00.github.io/Lab_Geo/#lezione-M07) o passa a un esperimento. Prima di cambiare un parametro, annota il risultato che ti aspetti.
 
 - [Dominio osservato ed estrapolazione](https://marzione00.github.io/Lab_Geo/#laboratorio/m07-dominio)
 - [Complessità e prestazione su nuovi dati](https://marzione00.github.io/Lab_Geo/#laboratorio/m07-validazione)
-
-Nell’atlante esterno puoi ancora trovare la voce *Annula*. Per seguire Aurora usa il codice **M07**.
 
 ### Se hai scaricato il modulo completo
 
