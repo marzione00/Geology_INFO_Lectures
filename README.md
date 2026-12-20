@@ -33,6 +33,12 @@ Terra introduce il linguaggio in 17 capitoli. Da Tellus a Tessera, ogni modulo c
 
 I moduli M02–M06 includono un quaderno di esercizi in PDF. In ogni modulo, `Sorgenti/` raccoglie i materiali per ricostruire la presentazione. Il file `LEGGIMI.txt` spiega come rigenerare figure e calcoli.
 
+### Come leggere il codice commentato
+
+Nei moduli M03–M06 e M08–M12, parti dalla domanda e prova a prevedere il risultato. Le righe che iniziano con `#` spiegano le istruzioni R. Sotto ogni blocco trovi la lettura del risultato, con i valori e le unità da confrontare. Nel volume HTML puoi nascondere e mostrare i commenti.
+
+Tra la parte A e la parte B trovi **Prima di proseguire**. Prova il comando nella console, poi apri **Controlla il ragionamento**. Se vuoi seguire anche i calcoli delle funzioni del corso, nella cartella estratta apri `R/funzioni_notebook.R`.
+
 ## Altri percorsi
 
 - [Complementi](Complementi/) raccoglie il confronto tra R e Python di T00, gli approfondimenti M13–M16 e gli undici progetti P01–P11.
