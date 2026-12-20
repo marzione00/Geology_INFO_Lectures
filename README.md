@@ -1,21 +1,31 @@
-# GeoStat Lab · Informatica per le Scienze della Terra
+![GeoStat Lab · UniMi · Sezione geologica schematica con strati piegati e una faglia](.github/geostat-lab.svg)
 
-**Marzio De Corato** · 12 moduli · 127 notebook in R · [Guida per gli studenti](GUIDA.md)
+# Statistica e analisi dei dati per le scienze della Terra
 
-Puoi eseguire **tutti i 127 notebook** in [R Lab](https://marzione00.github.io/R_Lab/) direttamente nel browser oppure in RStudio sul computer. Per ogni capitolo hai un unico progetto ZIP con codice e dati, e una versione HTML da leggere anche offline.
+Università degli Studi di Milano · **Parte di informatica** a cura di **Marzio De Corato**
 
-## Prova il primo capitolo
+[Programma](PROGRAMMA.md) · [Guida per gli studenti](GUIDA.md) · [Moduli](#scegli-un-modulo) · [Progetto e discussione](Progetto/)
 
-**[Terra · 00 · Il primo incontro con R](Moduli/M01_Terra/)** · [HTML](Moduli/M01_Terra/HTML/Terra_M01_00.html?raw=true) · [ZIP del capitolo](Moduli/M01_Terra/Notebook/Terra_M01_00.zip?raw=true)
+Come si passa da un registro di campagna a una conclusione che si può difendere? Nei **12 moduli** impari a controllare le misure, scrivere il codice in R, scegliere un metodo e spiegare quanto è solido il risultato. Bastano conoscenze di base di matematica. Puoi cominciare anche se non hai mai usato R.
 
-| Cosa vuoi fare? | Da dove cominciare |
+## Inizia da qui
+
+Tutti i **127 notebook dei moduli** e l’**esempio guidato per il progetto** funzionano in [R Lab](https://marzione00.github.io/R_Lab/) nel browser e in RStudio sul computer. Per ogni capitolo puoi scaricare un unico ZIP con codice e dati.
+
+| Per cominciare | Cosa aprire |
 |:--|:--|
-| Leggere la lezione | Scarica l’**HTML** e aprilo nel browser. In alto trovi anche lo ZIP incorporato. |
-| Eseguire il codice online | Lascia lo **ZIP del capitolo** compresso. In [R Lab](https://marzione00.github.io/R_Lab/) salva eventuali lavori aperti, poi scegli **Script e progetto → Apri progetto ZIP**. Avvia R e premi **Esegui tutto** nel notebook. |
-| Lavorare in RStudio | Estrai lo **stesso ZIP** in una nuova cartella. Apri il file `.Rproj`, poi il `.Rmd` ed esegui i blocchi in ordine. |
-| Esplorare una simulazione | In [Lab Geo](https://marzione00.github.io/Lab_Geo/) scegli la lezione, varia un parametro e confronta i risultati con il notebook. [Prova con media e mediana](GUIDA.md#prova-con-iride-modulo-m03-capitolo-03). |
+| È la prima volta che usi R | [Terra · 00 · Il primo incontro con R](Moduli/M01_Terra/) · [HTML](Moduli/M01_Terra/HTML/Terra_M01_00.html?raw=true) · [ZIP](Moduli/M01_Terra/Notebook/Terra_M01_00.zip?raw=true) |
+| Hai già il codice del modulo | [Scegli una lezione](#scegli-un-modulo) e cerca il capitolo nella pagina del modulo. |
+| Vuoi provare un esperimento | In [Lab Geo](https://marzione00.github.io/Lab_Geo/) modifica una misura e osserva cosa succede. [Confronta media e mediana in R](GUIDA.md#prova-con-iride-modulo-m03-capitolo-03). |
+| Vuoi preparare la discussione | [Guida al progetto](Progetto/) · [Esempio interattivo sulla pioggia](Progetto/Pioggia.html) · [Notebook guida ZIP](Progetto/Progetto_pioggia.zip?raw=true) |
 
-Nel primo blocco di calcolo, `2 + 3` restituisce `[1] 5`. Prova a cambiare il secondo numero e riesegui il blocco.
+**In R Lab** salva il lavoro aperto con **Backup ZIP**. Da **Script e progetto → Apri progetto ZIP** importa lo ZIP del capitolo ancora compresso, avvia R e scegli **Esegui tutto**. **In RStudio** estrai lo stesso ZIP in una nuova cartella, apri il file `.Rproj` e poi il `.Rmd`. Per leggere un HTML scaricalo con **Download raw file** e aprilo nel browser.
+
+## Il progetto in R
+
+La verifica consiste nella **presentazione e discussione di un progetto di analisi dei dati sviluppato in R**. Contano la correttezza delle procedure, la qualità dell’analisi e la capacità di interpretare e presentare i risultati.
+
+Per esercitarti, prova a rispondere a una domanda. **In quale anno ha piovuto più spesso?** Nell’[esempio guidato](Progetto/) puoi cambiare la soglia di pioggia, ripetere il calcolo sui dati simulati e preparare una scaletta per spiegare perché la risposta cambia.
 
 ## Scegli un modulo
 
@@ -41,7 +51,7 @@ Nel primo blocco di calcolo, `2 + 3` restituisce `[1] 5`. Prova a cambiare il se
 - **Durante la lezione** tieni aperte le slide e la pagina del modulo. Nei moduli M03–M06 e M08–M12 le colonne *Slide* ed *Esercizi* collegano ogni capitolo a due attività del corso. M02–M06 includono anche un quaderno di esercizi.
 - **Per studiare offline** puoi scaricare solo gli HTML che ti servono. Se preferisci avere tutto, [scarica la repository](https://github.com/marzione00/Geology_INFO_Lectures/archive/refs/heads/main.zip), estraila e apri `Indice.html` nella cartella principale. Cerca un argomento o filtra per modulo.
 - **Per eseguire un capitolo con pacchetti aggiuntivi** segui la [tabella dei pacchetti](GUIDA.md#pacchetti-per-capitolo). Per creare o modificare le slide consulta `Sorgenti/LEGGIMI.txt` nel modulo.
-- **Per approfondire** vai ai [Complementi](Complementi/), con il confronto R e Python di T00, le lezioni M13–M16 e i progetti P01–P11.
+- **Per approfondire** vai ai [Complementi](Complementi/), con il confronto tra R e Python di T00, le lezioni M13–M16 e i progetti P01–P11.
 
 Nell’[archivio prima del riordino](https://github.com/marzione00/Geology_INFO_Lectures/tree/archivio/prima-del-riordino-2026-12) restano i 240 notebook precedenti, le versioni alternative delle lezioni e i materiali 2025–2026.
 

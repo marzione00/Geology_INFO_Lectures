@@ -8,7 +8,7 @@ Distingui i campioni geologici con più variabili. Esplora la geometria della PC
 
 ### Scegli un capitolo
 
-- **Per leggere** scarica l’HTML e aprilo nel browser. Il pulsante **Scarica ZIP** nella pagina contiene lo stesso progetto della tabella.
+- **Per leggere** scarica l’HTML e aprilo nel browser. Con **Scarica ZIP** ottieni lo stesso progetto della tabella.
 - **Per usare [R Lab](https://marzione00.github.io/R_Lab/)** salva il lavoro aperto con **Gestisci progetto → Backup ZIP**. Scegli **Script e progetto → Apri progetto ZIP**, seleziona lo ZIP del capitolo senza estrarlo e avvia R. Nel notebook premi **Esegui tutto**.
 - **Per usare RStudio** estrai lo stesso ZIP in una cartella separata. Apri il file `.Rproj` e poi il `.Rmd`. Esegui i blocchi in ordine.
 
@@ -24,6 +24,14 @@ Distingui i campioni geologici con più variabili. Esplora la geometria della PC
 | 08 | Dai profili dei gruppi alle fusioni di Ward | 68, 83–93, 101 | N15–N16 | [HTML](HTML/Polychroma_M08_08.html?raw=true) | [ZIP](Notebook/Polychroma_M08_08.zip?raw=true) |
 | 09 | Stabilità delle assegnazioni e casi da verificare | 71–72, 91–100 | N17–N18 | [HTML](HTML/Polychroma_M08_09.html?raw=true) | [ZIP](Notebook/Polychroma_M08_09.zip?raw=true) |
 | 10 | Quattro gruppi e due percorsi verso la PCA | 73–82, 104–108 | N19–N20 | [HTML](HTML/Polychroma_M08_10.html?raw=true) | [ZIP](Notebook/Polychroma_M08_10.zip?raw=true) |
+
+### Dal laboratorio al progetto
+
+**Prova consigliata** · [Programma UniMi](../../PROGRAMMA.md) · [Guida al progetto](../../Progetto/)
+
+Inizia dai capitoli [02](Notebook/Polychroma_M08_02.zip?raw=true) e [07](Notebook/Polychroma_M08_07.zip?raw=true) in formato ZIP. Colora il grafico delle prime due componenti in base ai gruppi stimati sulle otto variabili. Indica quanta variabilità resta fuori dal piano.
+
+**Per la discussione** · Due rocce vicine nel piano delle prime due componenti sono vicine anche nello spazio completo?
 
 ### Esplora con Lab Geo
 

@@ -8,7 +8,7 @@ Dai primi oggetti in R alla lettura critica di una tabella di misure.
 
 ### Scegli un capitolo
 
-- **Per leggere** scarica l’HTML e aprilo nel browser. Il pulsante **Scarica ZIP** nella pagina contiene lo stesso progetto della tabella.
+- **Per leggere** scarica l’HTML e aprilo nel browser. Con **Scarica ZIP** ottieni lo stesso progetto della tabella.
 - **Per usare [R Lab](https://marzione00.github.io/R_Lab/)** salva il lavoro aperto con **Gestisci progetto → Backup ZIP**. Scegli **Script e progetto → Apri progetto ZIP**, seleziona lo ZIP del capitolo senza estrarlo e avvia R. Nel notebook premi **Esegui tutto**.
 - **Per usare RStudio** estrai lo stesso ZIP in una cartella separata. Apri il file `.Rproj` e poi il `.Rmd`. Esegui i blocchi in ordine.
 
@@ -35,6 +35,16 @@ Comincia dal capitolo **00**. Nel primo blocco attivo controlla che `2 + 3` rest
 | 09 | Calendario, copertura e confronti stagionali | [HTML](HTML/Terra_M01_09.html?raw=true) | [ZIP](Notebook/Terra_M01_09.zip?raw=true) |
 | 10 | Media mobile e verifica delle previsioni | [HTML](HTML/Terra_M01_10.html?raw=true) | [ZIP](Notebook/Terra_M01_10.zip?raw=true) |
 | 11 | Analisi di un registro di campionamento | [HTML](HTML/Terra_M01_11.html?raw=true) | [ZIP](Notebook/Terra_M01_11.zip?raw=true) · `readxl` |
+
+### Dal laboratorio al progetto
+
+**Prova consigliata** · [Programma UniMi](../../PROGRAMMA.md) · [Guida al progetto](../../Progetto/)
+
+Inizia dai capitoli [00](Notebook/Terra_M01_00.zip?raw=true) e [00a](Notebook/Terra_M01_00a.zip?raw=true) in formato ZIP. Nella console crea il vettore delle temperature con 12, 14 e 16. Aggiungi 18 come quarta misura e verifica che la nuova media sia 15.
+
+**Per la discussione** · Se aggiungi una misura, quali istruzioni devi rieseguire per aggiornare la media?
+
+Ritrovi il registro meteorologico dei capitoli 04 e 09 nell’[esempio guidato sulla pioggia](../../Progetto/). Prova a cambiare la definizione di giorno piovoso e spiega che cosa accade al confronto fra anni.
 
 ### Esplora con Lab Geo
 

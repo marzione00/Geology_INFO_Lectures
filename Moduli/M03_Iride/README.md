@@ -8,7 +8,7 @@ Dalle misure di 160 fossili a un grafico leggibile. Esamina come cambiano le con
 
 ### Scegli un capitolo
 
-- **Per leggere** scarica l’HTML e aprilo nel browser. Il pulsante **Scarica ZIP** nella pagina contiene lo stesso progetto della tabella.
+- **Per leggere** scarica l’HTML e aprilo nel browser. Con **Scarica ZIP** ottieni lo stesso progetto della tabella.
 - **Per usare [R Lab](https://marzione00.github.io/R_Lab/)** salva il lavoro aperto con **Gestisci progetto → Backup ZIP**. Scegli **Script e progetto → Apri progetto ZIP**, seleziona lo ZIP del capitolo senza estrarlo e avvia R. Nel notebook premi **Esegui tutto**.
 - **Per usare RStudio** estrai lo stesso ZIP in una cartella separata. Apri il file `.Rproj` e poi il `.Rmd`. Esegui i blocchi in ordine.
 
@@ -24,6 +24,14 @@ Dalle misure di 160 fossili a un grafico leggibile. Esamina come cambiano le con
 | 08 | Una soglia e due diametri per fossile | 40, 48, 51–54, 58 | N15–N16 | [HTML](HTML/Iride_M03_08.html?raw=true) | [ZIP](Notebook/Iride_M03_08.zip?raw=true) |
 | 09 | Scale di misura e strati della figura | 67–69, 72–75 | N17–N18 | [HTML](HTML/Iride_M03_09.html?raw=true) | [ZIP](Notebook/Iride_M03_09.zip?raw=true) |
 | 10 | Figure e didascalie verificabili | 32–34, 75–79 | N19–N20 | [HTML](HTML/Iride_M03_10.html?raw=true) | [ZIP](Notebook/Iride_M03_10.zip?raw=true) |
+
+### Dal laboratorio al progetto
+
+**Prova consigliata** · [Programma UniMi](../../PROGRAMMA.md) · [Guida al progetto](../../Progetto/)
+
+Inizia dai capitoli [03](Notebook/Iride_M03_03.zip?raw=true) e [10](Notebook/Iride_M03_10.zip?raw=true) in formato ZIP. Disegna i due diametri dei fossili e scrivi una didascalia che specifichi cosa rappresenta un punto, le unità e i morfotipi inclusi.
+
+**Per la discussione** · Quanto cambierebbero media e mediana se il diametro maggiore fosse un errore di trascrizione?
 
 ### Esplora con Lab Geo
 

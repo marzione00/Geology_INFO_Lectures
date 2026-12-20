@@ -8,7 +8,7 @@ Dalle coordinate dei siti alla previsione in un’area esclusa dall’analisi. E
 
 ### Scegli un capitolo
 
-- **Per leggere** scarica l’HTML e aprilo nel browser. Il pulsante **Scarica ZIP** nella pagina contiene lo stesso progetto della tabella.
+- **Per leggere** scarica l’HTML e aprilo nel browser. Con **Scarica ZIP** ottieni lo stesso progetto della tabella.
 - **Per usare [R Lab](https://marzione00.github.io/R_Lab/)** salva il lavoro aperto con **Gestisci progetto → Backup ZIP**. Scegli **Script e progetto → Apri progetto ZIP**, seleziona lo ZIP del capitolo senza estrarlo e avvia R. Nel notebook premi **Esegui tutto**.
 - **Per usare RStudio** estrai lo stesso ZIP in una cartella separata. Apri il file `.Rproj` e poi il `.Rmd`. Esegui i blocchi in ordine.
 
@@ -26,6 +26,14 @@ I pacchetti richiesti compaiono accanto allo ZIP. In R Lab usa **Pacchetti → R
 | 08 | Molte coppie, poca copertura | 71–84 | N15–N16 | [HTML](HTML/Locus_M11_08.html?raw=true) | [ZIP](Notebook/Locus_M11_08.zip?raw=true) |
 | 09 | Dare peso a un blocco o a una distanza | 85–95 | N17–N18 | [HTML](HTML/Locus_M11_09.html?raw=true) | [ZIP](Notebook/Locus_M11_09.zip?raw=true) |
 | 10 | Prevedere a Est e consegnare la carta | 96–99, 105–108 | N19–N20 | [HTML](HTML/Locus_M11_10.html?raw=true) | [ZIP](Notebook/Locus_M11_10.zip?raw=true) · `sf` |
+
+### Dal laboratorio al progetto
+
+**Prova consigliata** · [Programma UniMi](../../PROGRAMMA.md) · [Guida al progetto](../../Progetto/)
+
+Inizia dai capitoli [06](Notebook/Locus_M11_06.zip?raw=true) e [10](Notebook/Locus_M11_10.zip?raw=true) in formato ZIP. Confronta l’errore assoluto medio dei tre metodi sui 24 siti a est. Per il metodo a distanza inversa (IDW) esamina anche l’errore per fascia di distanza.
+
+**Per la discussione** · Quanto ti fidi della carta nei punti più lontani dalle stazioni di misura?
 
 ### Esplora con Lab Geo
 

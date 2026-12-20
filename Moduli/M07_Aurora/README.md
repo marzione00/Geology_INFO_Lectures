@@ -8,7 +8,7 @@ Dalla geometria dei fossili alla verifica delle previsioni su dati separati.
 
 ### Scegli un capitolo
 
-- **Per leggere** scarica l’HTML e aprilo nel browser. Il pulsante **Scarica ZIP** nella pagina contiene lo stesso progetto della tabella.
+- **Per leggere** scarica l’HTML e aprilo nel browser. Con **Scarica ZIP** ottieni lo stesso progetto della tabella.
 - **Per usare [R Lab](https://marzione00.github.io/R_Lab/)** salva il lavoro aperto con **Gestisci progetto → Backup ZIP**. Scegli **Script e progetto → Apri progetto ZIP**, seleziona lo ZIP del capitolo senza estrarlo e avvia R. Nel notebook premi **Esegui tutto**.
 - **Per usare RStudio** estrai lo stesso ZIP in una cartella separata. Apri il file `.Rproj` e poi il `.Rmd`. Esegui i blocchi in ordine.
 
@@ -26,6 +26,14 @@ Nel capitolo 01 il pacchetto `readxl` è facoltativo per il confronto con Excel.
 | 08 | Scegliere una formula con la validazione incrociata | [HTML](HTML/Aurora_M07_08.html?raw=true) | [ZIP](Notebook/Aurora_M07_08.zip?raw=true) |
 | 09 | Prevedere il diametro interno sui casi di test | [HTML](HTML/Aurora_M07_09.html?raw=true) | [ZIP](Notebook/Aurora_M07_09.zip?raw=true) |
 | 10 | Due domande per gli stessi fossili | [HTML](HTML/Aurora_M07_10.html?raw=true) | [ZIP](Notebook/Aurora_M07_10.zip?raw=true) |
+
+### Dal laboratorio al progetto
+
+**Prova consigliata** · [Programma UniMi](../../PROGRAMMA.md) · [Guida al progetto](../../Progetto/)
+
+Inizia dai capitoli [03](Notebook/Aurora_M07_03.zip?raw=true) e [05](Notebook/Aurora_M07_05.zip?raw=true) in formato ZIP. Individua il fossile con il massimo residuo assoluto e quello con la massima distanza di Cook. Confronta le loro posizioni nel grafico.
+
+**Per la discussione** · Il fossile più lontano dalla retta è anche quello che ne modifica di più la stima?
 
 ### Esplora con Lab Geo
 

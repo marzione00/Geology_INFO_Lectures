@@ -2,6 +2,10 @@
 
 Il percorso introduttivo T00 propone gli stessi problemi in R e Python. I moduli M13–M16 approfondiscono cronologie, estremi, riproducibilità e classificazione. Gli undici progetti P01–P11 applicano questi metodi a dati storici e simulati.
 
+[Indice del corso](../README.md) · [Programma UniMi](../PROGRAMMA.md) · [Preparare la discussione](../Progetto/)
+
+Per esercitarti sul progetto puoi partire da **M15** e **P10** per la riproducibilità o scegliere un esempio pertinente ai tuoi dati. Per un notebook pronto da importare in R Lab o aprire in RStudio, prova [l’esempio sulla pioggia](../Progetto/).
+
 Per leggere le lezioni basta aprire i PDF. Per scegliere uno dei 100 esercizi in R o dei 20 in Python, scarica la cartella e apri l’[indice dei laboratori](Laboratori/Indice.html) nel browser. Su GitHub puoi consultare direttamente il [catalogo degli esercizi](Laboratori/catalogo.csv).
 
 | Unità | Presentazione | Pagine | Sorgente | Laboratorio |

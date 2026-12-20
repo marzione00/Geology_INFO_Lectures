@@ -1,8 +1,16 @@
 # Guida per gli studenti · GeoStat Lab
 
-[Indice del corso](README.md) · [R Lab](https://marzione00.github.io/R_Lab/) · [Lab Geo](https://marzione00.github.io/Lab_Geo/) · [Pacchetti](#pacchetti-per-capitolo) · [Aiuto](#problemi-frequenti)
+**Statistica e analisi dei dati per le scienze della Terra** · UniMi · Informatica
+
+[Indice del corso](README.md) · [Programma](PROGRAMMA.md) · [Progetto](Progetto/) · [R Lab](https://marzione00.github.io/R_Lab/) · [Lab Geo](https://marzione00.github.io/Lab_Geo/) · [Pacchetti](#pacchetti-per-capitolo) · [Aiuto](#problemi-frequenti)
 
 **Tutti i 127 notebook in R dei moduli M01–M12 si possono eseguire sia in R Lab nel browser sia in RStudio sul computer.** Per iniziare basta uno ZIP di capitolo. Puoi cambiare ambiente in seguito usando gli stessi dati e lo stesso codice.
+
+## Come usare il corso
+
+1. **Se cominci da zero**, segui la [prima prova in R Lab](#prima-prova-in-r-lab) o [in RStudio](#lo-stesso-capitolo-in-rstudio). Bastano conoscenze di base di matematica.
+2. **Per scegliere cosa esercitare**, consulta il [percorso di laboratorio](PROGRAMMA.md#percorso-di-laboratorio). In ogni modulo trovi una prova consigliata e una domanda da discutere.
+3. **Per preparare il progetto in R**, segui l’[esempio sulla pioggia](Progetto/). Il [notebook guida](Progetto/Progetto_pioggia.zip?raw=true) si aggiunge ai 127 capitoli e si apre con la stessa procedura. Se hai scaricato l’intero corso, apri `Indice.html` e scegli **Apri l’esempio**.
 
 ## Scegli il materiale
 
@@ -94,6 +102,8 @@ Nei moduli M03–M06 e M08–M12 ogni capitolo riunisce due esercizi. Le sigle N
 | L’HTML mostra ancora i risultati iniziali | È la copia di riferimento. Per vedere gli effetti delle modifiche riesegui il codice e genera una nuova pagina con **HTML ↓** in R Lab. |
 
 ## Verifiche di esecuzione
+
+Anche il notebook guida `Progetto_pioggia.Rmd` è stato eseguito in R Lab e in R locale e compilato in HTML. Il suo conteggio di sette blocchi è separato dai dati dei dodici moduli.
 
 Il 20 dicembre 2026 i 127 ZIP di capitolo sono stati importati ed eseguiti nell’app pubblicata **R Lab 2.3.2** con Chromium. In sessioni isolate, il motore **webR 0.6.0 con R 4.6.0** ha completato i blocchi attivi senza errori o avvisi R. Per il percorso RStudio, gli stessi ZIP sono stati estratti ed eseguiti in sessioni pulite di **R 4.5.0** e ricompilati con **R Markdown 2.29** e **knitr 1.50**. La verifica locale ha riguardato il codice e la compilazione. L’interfaccia grafica di RStudio non è stata provata.
 
